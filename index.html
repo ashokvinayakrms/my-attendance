@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My Attendance • Trichy HRO (v2.7.2)</title>
+  <title>My Attendance • Trichy HRO (v2.7.3)</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="Trichy HRO Cloud & Offline Attendance, Duty & Leave Tracker for SA, MTS & GDS" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -82,7 +82,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg font-extrabold tracking-tight">My Attendance</h1>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.2</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.3</span>
             </div>
             <p class="text-xs text-slate-300 mt-0.5">Trichy HRO • Cloud & Offline Duty Tracker</p>
           </div>
@@ -213,13 +213,13 @@
     <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-3 pb-3 shadow-md">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-inner shrink-0">
+          <div id="header-avatar-box" class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
             <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-bold tracking-tight truncate">My Attendance</h1>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.2</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.3</span>
             </div>
             <p class="text-[11px] text-slate-400 truncate" id="header-subtitle">Trichy HRO Staff • SA Cadre</p>
           </div>
@@ -298,7 +298,7 @@
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-slate-500">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500"></span>Duty</span>
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-indigo-600"></span>Night Set</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-purple-600"></span>Offg.</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-purple-600"></span>MTS Offg.</span>
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500"></span>WO/FNO</span>
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-600"></span>Leave/EH</span>
           </div>
@@ -331,7 +331,7 @@
           <div id="monthly-summary-grid" class="grid grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Cadre-Specific Leave Wallet -->
+        <!-- Cadre-Specific Leave Wallet (Read-Only View; Edit Opening Balances in Profile) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-1">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
@@ -340,31 +340,21 @@
             </h2>
             <span id="bal-cadre-title" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">SA</span>
           </div>
-          <p id="bal-cadre-subtitle" class="text-[11px] text-slate-500 mb-3">Tap any leave card to adjust opening balance</p>
+          <div class="flex items-center justify-between mb-3">
+            <p id="bal-cadre-subtitle" class="text-[11px] text-slate-500">Live remaining leave balances</p>
+            <button type="button" onclick="switchTab('profile')" class="text-[11px] font-bold text-indigo-600 hover:underline">Edit in Profile →</button>
+          </div>
 
           <div id="leave-balance-cards" class="grid grid-cols-2 gap-2.5"></div>
 
           <!-- GDS 6-Month Paid Leave Carry-Forward Tracker -->
           <div id="gds-pl-breakdown-box" class="hidden mt-3 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs space-y-2"></div>
 
-          <!-- Comp-Off Earned History -->
+          <!-- Comp-Off (CR) Earned History -->
           <div id="compoff-history-box" class="mt-3 pt-3 border-t border-slate-100">
-            <h3 class="text-xs font-bold text-slate-700 mb-1.5">Comp-Off Earned Log (+1 on EH / Weekly Off Duty)</h3>
+            <h3 class="text-xs font-bold text-slate-700 mb-1.5">Comp-Off (CR) Earned Log (+1 on EH / Weekly Off Duty)</h3>
             <div id="compoff-log-list" class="space-y-1 text-[11px] text-slate-600"></div>
           </div>
-        </div>
-
-        <!-- Officiating Duty Log (Shown when Offg. records exist) -->
-        <div id="offg-history-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-purple-200">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-purple-950 flex items-center gap-1.5">
-              <i data-lucide="award" class="w-4 h-4 text-purple-600"></i>
-              <span>Officiating Duty Log</span>
-            </h3>
-            <span id="offg-month-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">0 Days</span>
-          </div>
-          <p class="text-[11px] text-slate-500 mb-2">Dates marked as Officiating Duty in higher post/unit</p>
-          <div id="offg-log-list" class="space-y-1.5 text-xs"></div>
         </div>
       </section>
 
@@ -384,7 +374,7 @@
           </div>
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 flex items-start gap-2">
             <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-            <span>Working on an <strong>Effective Holiday (EH)</strong> automatically credits <strong>+1 Comp-Off</strong> (SA & MTS). Restricted Holidays (RH) can only be availed on official RH dates.</span>
+            <span>Working on an <strong>Effective Holiday (EH)</strong> credits <strong>+1 CR</strong> (SA, MTS & GDS MTS-Officiating). Regular GDS has holiday on EH (RMS/2 GDS works on EH and gets EH leave on EH+1).</span>
           </div>
         </div>
         <div id="all-holidays-container" class="space-y-2"></div>
@@ -429,7 +419,7 @@
 
       <!-- ==================== TAB 5: PROFILE ==================== -->
       <section id="tab-profile" class="hidden space-y-3">
-        <!-- Staff Details & Account Card -->
+        <!-- Staff Details, Photo & Account Card -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -437,6 +427,26 @@
               <span>Staff Profile & Cadre</span>
             </h2>
             <span id="profile-role-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Trichy HRO</span>
+          </div>
+
+          <!-- Profile Picture Upload & Preview -->
+          <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div id="profile-photo-preview" class="w-16 h-16 rounded-2xl bg-slate-900 text-white font-extrabold text-lg flex items-center justify-center shrink-0 overflow-hidden shadow-sm border border-slate-200">
+              <i data-lucide="user" class="w-7 h-7 text-amber-400"></i>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <p class="text-xs font-bold text-slate-800">Profile Picture</p>
+              <p class="text-[10px] text-slate-500">Shown in header & staff directory</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer active:scale-95 transition">
+                  <span>Upload Photo</span>
+                  <input type="file" id="profile-photo-input" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" id="btn-remove-photo" onclick="removeProfilePhoto()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
+                  Remove
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 gap-2.5">
@@ -466,6 +476,19 @@
               </select>
             </div>
           </div>
+        </div>
+
+        <!-- Opening / Initial Leave Balances Editor (Moved from Balances Tab) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Opening Leave Balances (<span id="profile-bal-cadre-tag">SA</span>)</span>
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Auto-Saved</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Set your current opening leave balances here. Changes reflect immediately in the Balances tab.</p>
+          <div id="profile-initial-balances-grid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Cloud Sync & Account Sign Out Card (Auto-Sync Only, No Manual Sync Button) -->
@@ -502,7 +525,7 @@
                 Regular GDS
               </button>
               <button type="button" id="def-gds-offg" onclick="setDefaultGdsMode('OFFG')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900">
-                Offg. in MTS/Mail Guard
+                Offg. in MTS
               </button>
             </div>
           </div>
@@ -524,10 +547,10 @@
               <select id="def-option" onchange="onDefaultOptionChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"></select>
             </div>
             <div id="def-batch-wrapper" class="hidden">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Set Batch (A / B)</label>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Set (Set A / Set B)</label>
               <select id="def-batch" onchange="onDefaultBatchChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
-                <option value="Batch A">Batch A</option>
-                <option value="Batch B">Batch B</option>
+                <option value="Set A">Set A</option>
+                <option value="Set B">Set B</option>
               </select>
             </div>
           </div>
@@ -600,7 +623,21 @@
           <div id="admin-allowed-list" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
         </div>
 
-        <!-- Admin 3: Quick Shortcut to Post Notice -->
+        <!-- Admin 3: Registered Staff Directory & Full Details Inspector -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="folder-search" class="w-4 h-4 text-sky-600"></i>
+              <span>Registered Staff Details</span>
+            </h3>
+            <button type="button" onclick="renderAdminStaffDirectory()" class="text-[11px] font-bold text-indigo-600 hover:underline">Refresh</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Tap any staff member to inspect their Profile, Cadre, Leave Balances & Monthly Attendance.</p>
+          <div id="admin-staff-directory-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+          <div id="admin-staff-inspector-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- Admin 4: Quick Shortcut to Post Notice -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
           <div>
             <h3 class="text-xs font-bold text-slate-900">Publish Staff Notice / Circular</h3>
@@ -701,7 +738,7 @@
                 Regular GDS Duty
               </button>
               <button type="button" id="sheet-gds-offg" onclick="setSheetGdsMode('OFFG')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900">
-                Offg. in MTS / Mail Guard
+                Offg. in MTS
               </button>
             </div>
           </div>
@@ -721,21 +758,12 @@
               <select id="sheet-option" onchange="onSheetOptionChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
             </div>
             <div id="sheet-batch-wrapper" class="hidden">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Set Batch</label>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Set (Set A / Set B)</label>
               <select id="sheet-batch" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
-                <option value="Batch A">Batch A</option>
-                <option value="Batch B">Batch B</option>
+                <option value="Set A">Set A</option>
+                <option value="Set B">Set B</option>
               </select>
             </div>
-          </div>
-
-          <!-- Officiating Duty Checkbox (SA & MTS) -->
-          <div id="sheet-offg-toggle-box" class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-200">
-            <div class="pr-2">
-              <span class="text-xs font-bold text-purple-950 block">Mark as Officiating Duty</span>
-              <span class="text-[10px] text-purple-700">Logs this shift in your Officiating Duty counter</span>
-            </div>
-            <input type="checkbox" id="sheet-is-offg" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
           </div>
 
           <div id="sheet-duty-rule-hint" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600"></div>
@@ -771,7 +799,7 @@
     <!-- ==================== CUSTOM MODAL (NO NATIVE ALERT/CONFIRM) ==================== -->
     <div id="modal-backdrop" onclick="closeCustomModal()" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[1px] z-50 hidden fade-animate"></div>
     <div id="custom-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[380px] bg-white rounded-3xl shadow-2xl z-50 hidden p-5 border border-slate-200 space-y-3.5">
-      <h3 id="modal-title" class="text-base font-bold text-slate-900">Adjust Balance</h3>
+      <h3 id="modal-title" class="text-base font-bold text-slate-900">Notice</h3>
       <p id="modal-desc" class="text-xs text-slate-600 leading-relaxed"></p>
       <div id="modal-input-wrap" class="hidden">
         <input type="number" id="modal-number-input" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
@@ -819,10 +847,15 @@
       appId: "1:226004163954:web:7880799f6569431ccf11eb"
     };
 
-    const OFFLINE_CACHE_KEY = 'trichy_hro_offline_cloud_v272';
+    const OFFLINE_CACHE_KEY = 'trichy_hro_offline_cloud_v273';
     const PRIMARY_DOMAIN = '@trichy-hro.app';
     const FALLBACK_DOMAIN = '@trichy-hro.internal';
     const GUARANTEED_ADMIN_EMP_IDS = ['10295777'];
+
+    function isGuaranteedAdmin(empId) {
+      const clean = String(empId || '').trim().toUpperCase();
+      return GUARANTEED_ADMIN_EMP_IDS.includes(clean);
+    }
 
     const isCanvasEnv = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -901,12 +934,8 @@
         : doc(db, 'notices', noticeId);
     }
 
-    function isGuaranteedAdmin(empId) {
-      return GUARANTEED_ADMIN_EMP_IDS.includes(String(empId || '').trim().toUpperCase());
-    }
-
     // =========================================================================
-    // 2. STRICT CADRE-ISOLATED MASTER ROSTER & HOLIDAY DATA (TRICHY HRO)
+    // 2. STRICT CADRE-ISOLATED ROSTERS & 2026 TRICHY HRO HOLIDAYS
     // =========================================================================
     const ROSTERS = {
       SA: {
@@ -915,17 +944,17 @@
             { id: 'sa_tmo1_ma', label: 'MA (06:00 AM – 02:00 PM)', short: 'TMO/1 MA', timing: '06:00 AM – 02:00 PM', autoRest: false }
           ],
           'TMO/2': [
-            { id: 'sa_tmo2_1300', label: 'Set 2 (01:00 PM – 09:40 PM)', short: 'TMO/2', timing: '01:00 PM – 09:40 PM', autoRest: false },
-            { id: 'sa_tmo2_1100', label: 'Set 2 (11:00 AM – 07:00 PM)', short: 'TMO/2 11-7', timing: '11:00 AM – 07:00 PM', autoRest: false }
+            { id: 'sa_tmo2_1300', label: 'Afternoon Set (01:00 PM – 09:40 PM)', short: 'TMO/2 A', timing: '01:00 PM – 09:40 PM', autoRest: false },
+            { id: 'sa_tmo2_1100', label: 'Mid Shift (11:00 AM – 07:00 PM)', short: 'TMO/2 M', timing: '11:00 AM – 07:00 PM', autoRest: false }
           ],
           'TMO/3': [
             { id: 'sa_tmo3_1900', label: 'Night Set (07:00 PM – 07:40 AM)', short: 'TMO/3 N1', timing: '07:00 PM – 07:40 AM', autoRest: true },
             { id: 'sa_tmo3_2000', label: 'Night Set (08:00 PM – 08:40 AM)', short: 'TMO/3 N2', timing: '08:00 PM – 08:40 AM', autoRest: true }
           ],
           'TMO Counter': [
-            { id: 'sa_tmo_cnt1', label: 'Counter 1 (06:00 AM – 02:00 PM)', short: 'TMO Cnt1', timing: '06:00 AM – 02:00 PM', autoRest: false },
-            { id: 'sa_tmo_cnt2', label: 'Counter 2 (02:00 PM – 09:40 PM)', short: 'TMO Cnt2', timing: '02:00 PM – 09:40 PM', autoRest: false },
-            { id: 'sa_tmo_cntn', label: 'Night Counter (06:00 PM – 06:40 AM)', short: 'TMO CntN', timing: '06:00 PM – 06:40 AM', autoRest: true }
+            { id: 'sa_tmoc_1', label: 'Counter 1 (06:00 AM – 02:00 PM)', short: 'TMO C1', timing: '06:00 AM – 02:00 PM', autoRest: false },
+            { id: 'sa_tmoc_2', label: 'Counter 2 (02:00 PM – 09:40 PM)', short: 'TMO C2', timing: '02:00 PM – 09:40 PM', autoRest: false },
+            { id: 'sa_tmoc_n', label: 'Night Counter (06:00 PM – 06:40 AM)', short: 'TMO CN', timing: '06:00 PM – 06:40 AM', autoRest: true }
           ]
         },
         RMS: {
@@ -933,7 +962,7 @@
             { id: 'sa_rms1', label: 'Morning Set (06:00 AM – 02:00 PM)', short: 'RMS/1', timing: '06:00 AM – 02:00 PM', autoRest: false }
           ],
           'RMS/2': [
-            { id: 'sa_rms2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'RMS/2 N', timing: '06:00 PM – 06:40 AM', autoRest: true }
+            { id: 'sa_rms2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'RMS/2', timing: '06:00 PM – 06:40 AM', autoRest: true }
           ]
         },
         ICH: {
@@ -941,7 +970,7 @@
             { id: 'sa_ich1', label: 'Morning Set (06:00 AM – 02:00 PM)', short: 'ICH/1', timing: '06:00 AM – 02:00 PM', autoRest: false }
           ],
           'ICH/2': [
-            { id: 'sa_ich2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'ICH/2 N', timing: '06:00 PM – 06:40 AM', autoRest: true }
+            { id: 'sa_ich2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'ICH/2', timing: '06:00 PM – 06:40 AM', autoRest: true }
           ]
         },
         PH: {
@@ -949,20 +978,18 @@
             { id: 'sa_ph1', label: 'Morning Set (06:00 AM – 02:00 PM)', short: 'PH/1', timing: '06:00 AM – 02:00 PM', autoRest: false }
           ],
           'PH/2': [
-            { id: 'sa_ph2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'PH/2 N', timing: '06:00 PM – 06:40 AM', autoRest: true }
+            { id: 'sa_ph2', label: 'Night Set (06:00 PM – 06:40 AM)', short: 'PH/2', timing: '06:00 PM – 06:40 AM', autoRest: true }
           ]
         },
         'HRO Booking Counter': {
-          'Counter 1': [
-            { id: 'sa_hro_cnt1', label: 'Counter 1 (06:00 AM – 02:00 PM)', short: 'HRO Cnt1', timing: '06:00 AM – 02:00 PM', autoRest: false }
-          ],
-          'Counter 2': [
-            { id: 'sa_hro_cnt2', label: 'Counter 2 (02:00 PM – 09:40 PM)', short: 'HRO Cnt2', timing: '02:00 PM – 09:40 PM', autoRest: false }
+          'HRO Counter': [
+            { id: 'sa_hroc_1', label: 'HRO Counter 1 (06:00 AM – 02:00 PM)', short: 'HRO C1', timing: '06:00 AM – 02:00 PM', autoRest: false },
+            { id: 'sa_hroc_2', label: 'HRO Counter 2 (02:00 PM – 09:40 PM)', short: 'HRO C2', timing: '02:00 PM – 09:40 PM', autoRest: false }
           ]
         },
         'HRO Office': {
-          'Admin / Accounts': [
-            { id: 'sa_hro_off', label: 'Office Shift (10:00 AM – 06:00 PM)', short: 'HRO Off', timing: '10:00 AM – 06:00 PM', autoRest: false }
+          'HRO General': [
+            { id: 'sa_hro_off', label: 'Office SA (09:30 AM – 05:30 PM)', short: 'HRO Off', timing: '09:30 AM – 05:30 PM', autoRest: false }
           ]
         }
       },
@@ -970,11 +997,9 @@
       MTS: {
         TMO: {
           'TMO/1': [
-            { id: 'mts_tmo1_mg', label: 'Mail Guard (06:00 AM – 02:00 PM)', short: 'TMO/1 MG', timing: '06:00 AM – 02:00 PM', autoRest: false },
             { id: 'mts_tmo1_mts', label: 'MTS (06:00 AM – 02:00 PM)', short: 'TMO/1 MTS', timing: '06:00 AM – 02:00 PM', autoRest: false }
           ],
           'TMO/2': [
-            { id: 'mts_tmo2_mg', label: 'Mail Guard (01:00 PM – 09:40 PM)', short: 'TMO/2 MG', timing: '01:00 PM – 09:40 PM', autoRest: false },
             { id: 'mts_tmo2_mts', label: 'MTS (01:00 PM – 09:40 PM)', short: 'TMO/2 MTS', timing: '01:00 PM – 09:40 PM', autoRest: false }
           ],
           'TMO/3': [
@@ -1086,16 +1111,21 @@
     // 3. USER-ISOLATED OFFLINE CACHE & CLOUD SYNC STATE
     // =========================================================================
     const DEFAULT_BALANCES = {
-      SA: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 0, PAT: 15, MAT: 180, CCL: 730 },
-      MTS: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 0, PAT: 15, MAT: 180, CCL: 730 },
-      GDS: { PL: 10, EMER: 5, MAT: 180 }
+      SA: { CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0, PAT: 15, MAT: 180, CCL: 730 },
+      MTS: { CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0, PAT: 15, MAT: 180, CCL: 730 },
+      GDS: { PL: 10, EMER: 5, MAT: 180, CR: 0 }
     };
 
     const DEFAULT_SHIFTS = {
-      SA: { unit: 'TMO', set: 'TMO/1', optionId: 'sa_tmo1_ma', batch: 'Batch A' },
-      MTS: { unit: 'TMO', set: 'TMO/1', optionId: 'mts_tmo1_mg', batch: 'Batch A' },
-      GDS: { gdsMode: 'REGULAR', unit: 'TMO', set: 'TMO/1', optionId: 'gds_tmo1', batch: 'Batch A' }
+      SA: { unit: 'TMO', set: 'TMO/1', optionId: 'sa_tmo1_ma', batch: 'Set A' },
+      MTS: { unit: 'TMO', set: 'TMO/1', optionId: 'mts_tmo1_mts', batch: 'Set A' },
+      GDS: { gdsMode: 'REGULAR', unit: 'TMO', set: 'TMO/1', optionId: 'gds_tmo1', batch: 'Set A' }
     };
+
+    function migrateBatchLabel(val) {
+      if (val === 'Batch B' || val === 'Set B') return 'Set B';
+      return 'Set A';
+    }
 
     function createCleanUserState(meta = {}) {
       const now = new Date();
@@ -1112,7 +1142,7 @@
       }
 
       return {
-        version: '2.7.2',
+        version: '2.7.3',
         activeCadre: cadre,
         holidayFilter: 'ALL',
         viewYear: now.getFullYear(),
@@ -1122,6 +1152,7 @@
           name: meta.name || '',
           empId: empIdClean,
           gender,
+          photoDataUrl: meta.photoDataUrl || '',
           cycleStart: meta.cycleStart || sharedCycleStart || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`,
           isAdmin: Boolean(meta.isAdmin) || isGuaranteedAdmin(empIdClean)
         },
@@ -1165,6 +1196,7 @@
         name: raw?.profile?.name || '',
         empId: empIdClean,
         gender: raw?.profile?.gender === 'FEMALE' ? 'FEMALE' : 'MALE',
+        photoDataUrl: raw?.profile?.photoDataUrl || '',
         cadre: raw?.activeCadre || legacyCadre,
         unit: raw?.profile?.unit,
         set: raw?.profile?.set,
@@ -1176,12 +1208,13 @@
         ...base,
         ...raw,
         activeCadre: ROSTERS[raw.activeCadre] ? raw.activeCadre : legacyCadre,
-        version: '2.7.2',
+        version: '2.7.3',
         profile: {
           ...base.profile,
           ...(raw.profile || {}),
           empId: empIdClean || base.profile.empId,
           gender: raw.profile?.gender === 'FEMALE' ? 'FEMALE' : 'MALE',
+          photoDataUrl: raw.profile?.photoDataUrl || '',
           isAdmin: Boolean(raw.profile?.isAdmin) || isGuaranteedAdmin(empIdClean),
           cycleStart: sharedCycleStart || raw.profile?.cycleStart || base.profile.cycleStart
         },
@@ -1200,7 +1233,8 @@
             balances: {
               PL: raw.cadres?.GDS?.balances?.PL ?? base.cadres.GDS.balances.PL,
               EMER: raw.cadres?.GDS?.balances?.EMER ?? base.cadres.GDS.balances.EMER,
-              MAT: raw.cadres?.GDS?.balances?.MAT ?? base.cadres.GDS.balances.MAT
+              MAT: raw.cadres?.GDS?.balances?.MAT ?? base.cadres.GDS.balances.MAT,
+              CR: raw.cadres?.GDS?.balances?.CR ?? raw.cadres?.GDS?.balances?.CO ?? 0
             },
             plOverrides: raw.cadres?.GDS?.plOverrides || {},
             defaultShift: { ...base.cadres.GDS.defaultShift, ...(raw.cadres?.GDS?.defaultShift || {}) },
@@ -1208,6 +1242,20 @@
           }
         }
       };
+
+      ['SA', 'MTS', 'GDS'].forEach(c => {
+        const cObj = normalized.cadres[c];
+        if (typeof cObj.balances.CO === 'number' && cObj.balances.CR === undefined) {
+          cObj.balances.CR = cObj.balances.CO;
+        }
+        delete cObj.balances.CO;
+        cObj.defaultShift.batch = migrateBatchLabel(cObj.defaultShift.batch);
+        Object.values(cObj.records || {}).forEach(rec => {
+          if (!rec) return;
+          if (rec.batch) rec.batch = migrateBatchLabel(rec.batch);
+          if (rec.kind === 'leave' && rec.leaveType === 'CO') rec.leaveType = 'CR';
+        });
+      });
 
       if (raw.records && typeof raw.records === 'object' && Object.keys(raw.records).length > 0) {
         if (Object.keys(normalized.cadres[legacyCadre].records).length === 0) {
@@ -1883,7 +1931,7 @@
       if (!opt) {
         def.optionId = sets[def.set][0].id;
       }
-      if (!def.batch) def.batch = 'Batch A';
+      def.batch = migrateBatchLabel(def.batch);
       return def;
     }
 
@@ -2157,22 +2205,34 @@
         : `${staffName || empId || 'Trichy HRO Staff'} • ${cadre}${adminTag}`;
       document.getElementById('header-subtitle').textContent = label;
 
+      const avatarBox = document.getElementById('header-avatar-box');
+      if (avatarBox) {
+        if (state.profile.photoDataUrl) {
+          avatarBox.innerHTML = `<img src="${state.profile.photoDataUrl}" alt="Avatar" class="w-full h-full object-cover" />`;
+        } else {
+          avatarBox.innerHTML = `<i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>`;
+        }
+      }
+
       const pill = document.getElementById('strip-cadre-pill');
       pill.textContent = cadre;
-      pill.className = 'text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border ';
-      if (cadre === 'SA') pill.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
-      else if (cadre === 'MTS') pill.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
-      else pill.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+      pill.className = 'text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border ' + (
+        cadre === 'SA'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : cadre === 'MTS'
+            ? 'bg-teal-50 text-teal-700 border-teal-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200'
+      );
 
       const def = validateDefaultShift(cadre);
       const gdsMode = cadre === 'GDS' ? (def.gdsMode || 'REGULAR') : 'REGULAR';
       const opt = findShiftOption(cadre, def.unit, def.set, def.optionId, gdsMode);
-      const batchTxt = opt?.autoRest ? ` (${def.batch})` : '';
-      const offgPrefix = (cadre === 'GDS' && gdsMode === 'OFFG') ? '[Offg.] ' : '';
-      const defaultTxt = opt ? `${offgPrefix}${def.set} • ${opt.label}${batchTxt}` : `${def.unit} • ${def.set}`;
+      const offgPrefix = (cadre === 'GDS' && gdsMode === 'OFFG') ? '[Offg MTS] ' : '';
+      const batchText = opt?.autoRest ? ` • ${migrateBatchLabel(def.batch)}` : '';
+      const shiftSummary = `${offgPrefix}${def.set} • ${opt ? opt.label : ''}${batchText}`;
 
-      document.getElementById('default-shift-label').textContent = defaultTxt;
-      document.getElementById('sheet-quick-default-text').textContent = defaultTxt;
+      document.getElementById('default-shift-label').textContent = shiftSummary;
+      document.getElementById('sheet-quick-default-text').textContent = shiftSummary;
     }
 
     function renderCalendar() {
@@ -2190,28 +2250,27 @@
       grid.innerHTML = '';
 
       for (let i = 0; i < firstDay; i++) {
-        const blank = document.createElement('div');
-        blank.className = 'cal-cell rounded-xl bg-slate-50/60';
-        grid.appendChild(blank);
+        const empty = document.createElement('div');
+        empty.className = 'cal-cell rounded-xl bg-slate-100/50';
+        grid.appendChild(empty);
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = formatDateStr(year, month, day);
-        const dt = new Date(year, month, day);
-        const dow = dt.getDay();
+        const dow = new Date(year, month, day).getDay();
         const rec = records[dateStr];
         const hol = getHoliday(dateStr);
         const isToday = dateStr === todayStr;
         const isSelected = dateStr === state.selectedDate;
 
-        let cellBg = 'bg-white border-slate-200/80 hover:border-slate-400';
+        let cellBg = 'bg-white hover:bg-slate-50 border-slate-200/80';
         let badgeHtml = '';
 
         if (rec) {
           if (rec.kind === 'duty') {
-            if (rec.isOfficiating) {
+            if (rec.isOfficiating && cadre === 'GDS') {
               cellBg = 'bg-purple-50 border-purple-300';
-              badgeHtml = `<span class="block w-full truncate text-[9px] font-bold px-1 py-0.5 rounded bg-purple-600 text-white leading-tight">Offg</span>`;
+              badgeHtml = `<span class="block w-full truncate text-[9px] font-bold px-1 py-0.5 rounded bg-purple-600 text-white leading-tight">${rec.short || 'MTS Offg'}</span>`;
             } else if (rec.autoRest) {
               cellBg = 'bg-indigo-50 border-indigo-200';
               badgeHtml = `<span class="block w-full truncate text-[9px] font-bold px-1 py-0.5 rounded bg-indigo-600 text-white leading-tight">${rec.short || 'Night'}</span>`;
@@ -2339,10 +2398,10 @@
       const statusEl = document.getElementById('sheet-current-status');
       if (rec) {
         if (rec.kind === 'duty') {
-          const offgTag = rec.isOfficiating ? ' [Officiating Duty]' : '';
+          const offgTag = (rec.isOfficiating && cadre === 'GDS') ? ' [MTS Officiating]' : '';
           statusEl.textContent = `Marked: ${rec.set} • ${rec.label}${rec.batch ? ` (${rec.batch})` : ''}${offgTag}`;
         } else if (rec.kind === 'leave') {
-          statusEl.textContent = `Marked: ${rec.leaveType} Leave`;
+          statusEl.textContent = `Marked: ${rec.leaveType}${rec.autoGenerated ? ' (RMS/2 EH+1 Leave)' : ' Leave'}`;
         } else if (rec.kind === 'off') {
           statusEl.textContent = `Marked: ${rec.offType}${rec.autoGenerated ? ' (Auto Night Set Rest)' : ''}`;
         }
@@ -2351,20 +2410,14 @@
       }
 
       const gdsBox = document.getElementById('sheet-gds-mode-box');
-      const offgToggleBox = document.getElementById('sheet-offg-toggle-box');
-      const offgCheck = document.getElementById('sheet-is-offg');
-
       if (cadre === 'GDS') {
         gdsBox.classList.remove('hidden');
-        offgToggleBox.classList.add('hidden');
         const initialGdsMode = rec?.kind === 'duty'
           ? (rec.gdsMode || 'REGULAR')
           : (state.cadres.GDS.defaultShift.gdsMode || 'REGULAR');
         setSheetGdsMode(initialGdsMode, rec);
       } else {
         gdsBox.classList.add('hidden');
-        offgToggleBox.classList.remove('hidden');
-        offgCheck.checked = Boolean(rec?.kind === 'duty' && rec.isOfficiating);
         populateSheetSelectors(rec);
       }
 
@@ -2480,16 +2533,26 @@
       const batchWrap = document.getElementById('sheet-batch-wrapper');
       const batchSel = document.getElementById('sheet-batch');
       const hint = document.getElementById('sheet-duty-rule-hint');
+      const hol = getHoliday(sheetState.dateStr);
+      const isEhDate = hol && hol.type === 'EH';
 
       if (opt?.autoRest) {
         batchWrap.classList.remove('hidden');
-        batchSel.value = existingRec?.batch || state.cadres[cadre].defaultShift.batch || 'Batch A';
+        batchSel.value = migrateBatchLabel(existingRec?.batch || state.cadres[cadre].defaultShift.batch);
         hint.innerHTML = `<strong>Night Set Rule:</strong> Logging this shift automatically marks <strong>${addDays(sheetState.dateStr, 1)}</strong> as <strong>REST</strong>.`;
       } else {
         batchWrap.classList.add('hidden');
-        hint.textContent = (cadre === 'GDS' && gdsMode === 'OFFG')
-          ? 'Officiating GDS Duty in MTS / Mail Guard post.'
-          : 'Standard duty entry.';
+        if (cadre === 'GDS' && gdsMode === 'OFFG') {
+          hint.innerHTML = isEhDate
+            ? `<strong>GDS MTS Officiating on EH:</strong> Allowed to work on EH and credits <strong>+1 CR</strong>.`
+            : `Officiating GDS Duty in MTS post.`;
+        } else if (cadre === 'GDS' && set === 'RMS/2' && isEhDate) {
+          hint.innerHTML = `<strong>RMS/2 GDS Exemption:</strong> Working on EH (${hol.name}) automatically grants <strong>EH Leave on ${addDays(sheetState.dateStr, 1)} (EH+1)</strong>.`;
+        } else if (cadre === 'GDS' && isEhDate) {
+          hint.innerHTML = `<span class="text-rose-700 font-bold">GDS EH Rule:</span> Regular GDS does not work on Effective Holidays (${hol.name}) — except RMS/2 (gets EH+1 leave) or MTS Officiating.`;
+        } else {
+          hint.textContent = 'Standard duty entry.';
+        }
       }
     };
 
@@ -2506,17 +2569,24 @@
           cState.balances[lt] = (cState.balances[lt] || 0) + 1;
         } else if (lt === 'CML') {
           cState.balances.HPL = (cState.balances.HPL || 0) + 2;
-        } else if (lt === 'CO') {
-          cState.balances.CO = (cState.balances.CO || 0) + 1;
+        } else if (lt === 'CR' || lt === 'CO') {
+          cState.balances.CR = (cState.balances.CR || 0) + 1;
         }
       } else if (existing.kind === 'duty') {
-        if (existing.earnedCompOff && (cadre === 'SA' || cadre === 'MTS')) {
-          cState.balances.CO = Math.max(0, (cState.balances.CO || 0) - 1);
+        if (existing.earnedCompOff) {
+          cState.balances.CR = Math.max(0, (cState.balances.CR || 0) - 1);
         }
         if (existing.autoRest) {
           const nextDay = addDays(dateStr, 1);
           const nextRec = cState.records[nextDay];
           if (nextRec && nextRec.kind === 'off' && nextRec.offType === 'REST' && nextRec.autoGenerated) {
+            delete cState.records[nextDay];
+          }
+        }
+        if (existing.grantedEhPlusOne) {
+          const nextDay = addDays(dateStr, 1);
+          const nextRec = cState.records[nextDay];
+          if (nextRec && nextRec.kind === 'leave' && nextRec.leaveType === 'EH' && nextRec.autoGenerated) {
             delete cState.records[nextDay];
           }
         }
@@ -2529,20 +2599,29 @@
       const opt = findShiftOption(cadre, unit, set, optionId, gdsMode);
       if (!opt) return;
 
+      const hol = getHoliday(dateStr);
+      const isEhWork = Boolean(hol && hol.type === 'EH');
+      const isGdsRms2Eh = cadre === 'GDS' && gdsMode === 'REGULAR' && set === 'RMS/2' && isEhWork;
+      const isGdsMtsOffg = cadre === 'GDS' && gdsMode === 'OFFG';
+
+      if (cadre === 'GDS' && isEhWork && !isGdsRms2Eh && !isGdsMtsOffg) {
+        showToast(`Regular GDS does not work on EH (${hol.name}). Use RMS/2 or Offg. in MTS, or avail EH.`, 'error');
+        return;
+      }
+
       const prevRec = cState.records[dateStr];
       const wasWeeklyOff = prevRec && prevRec.kind === 'off' && prevRec.offType === 'WO';
 
       revertExistingRecordEffects(cadre, dateStr);
 
-      const hol = getHoliday(dateStr);
-      const isEhWork = hol && hol.type === 'EH';
-      const earnsCompOff = (cadre === 'SA' || cadre === 'MTS') && (isEhWork || wasWeeklyOff);
+      const earnsCompOff = ((cadre === 'SA' || cadre === 'MTS') && (isEhWork || wasWeeklyOff))
+        || (isGdsMtsOffg && isEhWork);
 
       if (earnsCompOff) {
-        cState.balances.CO = (cState.balances.CO || 0) + 1;
+        cState.balances.CR = (cState.balances.CR || 0) + 1;
       }
 
-      const finalOfficiating = cadre === 'GDS' ? (gdsMode === 'OFFG') : Boolean(isOfficiating);
+      const finalOfficiating = isGdsMtsOffg;
 
       cState.records[dateStr] = {
         kind: 'duty',
@@ -2550,12 +2629,13 @@
         set,
         optionId: opt.id,
         label: opt.label,
-        short: finalOfficiating && cadre === 'GDS' ? `Offg ${opt.short}` : opt.short,
+        short: finalOfficiating ? `Offg ${opt.short}` : opt.short,
         timing: opt.timing,
         autoRest: Boolean(opt.autoRest),
-        batch: opt.autoRest ? (batch || 'Batch A') : null,
+        batch: opt.autoRest ? migrateBatchLabel(batch) : null,
         isOfficiating: finalOfficiating,
         gdsMode: cadre === 'GDS' ? gdsMode : null,
+        grantedEhPlusOne: isGdsRms2Eh,
         earnedCompOff: earnsCompOff,
         compOffReason: earnsCompOff ? (isEhWork ? `Worked EH (${hol.name})` : 'Worked on Weekly Off') : null
       };
@@ -2572,6 +2652,18 @@
         }
       }
 
+      if (isGdsRms2Eh) {
+        const nextDay = addDays(dateStr, 1);
+        if (!cState.records[nextDay]) {
+          cState.records[nextDay] = {
+            kind: 'leave',
+            leaveType: 'EH',
+            autoGenerated: true,
+            sourceDate: dateStr
+          };
+        }
+      }
+
       if (cadre === 'GDS') {
         cState.balances.PL = getGdsPlStatusForDate(dateStr).totalAvailable;
       }
@@ -2579,8 +2671,10 @@
       saveState();
       renderAll();
 
-      if (earnsCompOff) {
-        showToast(`Duty saved +1 Comp-Off credited!`, 'success');
+      if (isGdsRms2Eh) {
+        showToast(`RMS/2 EH duty saved & EH+1 (${addDays(dateStr, 1)}) marked as EH Leave!`, 'success');
+      } else if (earnsCompOff) {
+        showToast(`Duty saved +1 CR credited!`, 'success');
       } else if (opt.autoRest) {
         showToast(`Night Set saved & next day marked REST`, 'success');
       } else {
@@ -2595,9 +2689,7 @@
       const set = document.getElementById('sheet-set').value;
       const optionId = document.getElementById('sheet-option').value;
       const batch = document.getElementById('sheet-batch').value;
-      const isOfficiating = cadre === 'GDS'
-        ? (gdsMode === 'OFFG')
-        : document.getElementById('sheet-is-offg').checked;
+      const isOfficiating = cadre === 'GDS' && gdsMode === 'OFFG';
 
       commitDutyRecord(sheetState.dateStr, { unit, set, optionId, batch, isOfficiating, gdsMode });
       closeDateSheet();
@@ -2647,7 +2739,7 @@
           { code: 'EL', name: 'Earned Leave', balText: `Bal: ${bal.EL}`, enabled: bal.EL > 0, reason: '0 EL left' },
           { code: 'HPL', name: 'Half Pay Leave', balText: `Bal: ${bal.HPL}`, enabled: bal.HPL > 0, reason: '0 HPL left' },
           { code: 'CML', name: 'Commuted (2x HPL)', balText: `Max: ${Math.floor(bal.HPL / 2)}d`, enabled: bal.HPL >= 2, reason: 'Needs 2 HPL' },
-          { code: 'CO', name: 'Comp-Off', balText: `Bal: ${bal.CO}`, enabled: bal.CO > 0, reason: '0 Comp-Off left' },
+          { code: 'CR', name: 'Comp-Off (CR)', balText: `Bal: ${bal.CR ?? 0}`, enabled: (bal.CR ?? 0) > 0, reason: '0 CR left' },
           { code: 'RH', name: 'Restricted Holiday', balText: `Bal: ${bal.RH}`, enabled: hol?.type === 'RH' && bal.RH > 0, reason: hol?.type !== 'RH' ? 'RH dates only' : '0 RH left' },
           { code: 'EH', name: 'Effective Holiday', balText: 'Official Holiday', enabled: hol?.type === 'EH', reason: 'EH dates only' }
         ];
@@ -2677,15 +2769,17 @@
               name: 'Child Care Leave',
               balText: `Bal: ${cclBal}d`,
               enabled: cclBal > 0,
-              reason: '0 CCL left'
+              reason: '0 Child Care Leave left'
             }
           );
         }
       } else {
         const plStatus = getGdsPlStatusForDate(sheetState.dateStr);
         const plBalText = plStatus.carryForward > 0
-          ? `${plStatus.totalAvailable}d (${plStatus.carryForward} exp ${plStatus.prev.lastUsableLabel})`
-          : `${plStatus.totalAvailable}d (till ${plStatus.curr.lastUsableLabel})`;
+          ? `Bal: ${plStatus.totalAvailable} (${plStatus.carryForward} CF + ${plStatus.currRemaining})`
+          : `Bal: ${plStatus.totalAvailable} (${plStatus.curr.key})`;
+        const prevHol = getHoliday(addDays(sheetState.dateStr, -1));
+        const isRms2EhPlusOne = prevHol?.type === 'EH';
 
         options = [
           {
@@ -2704,12 +2798,22 @@
           },
           {
             code: 'EH',
-            name: 'Effective Holiday',
-            balText: 'Official Holiday',
-            enabled: hol?.type === 'EH',
-            reason: hol?.type !== 'EH' ? 'Date-locked to EH dates' : ''
+            name: isRms2EhPlusOne ? 'Effective Holiday (EH+1)' : 'Effective Holiday',
+            balText: isRms2EhPlusOne ? 'RMS/2 EH+1 Eligible' : 'Official EH Holiday',
+            enabled: hol?.type === 'EH' || isRms2EhPlusOne,
+            reason: 'EH dates (or EH+1 for RMS/2) only'
           }
         ];
+
+        if ((bal.CR ?? 0) > 0) {
+          options.push({
+            code: 'CR',
+            name: 'Comp-Off (MTS Offg.)',
+            balText: `Bal: ${bal.CR}`,
+            enabled: true,
+            reason: ''
+          });
+        }
 
         if (gender === 'FEMALE') {
           const matBal = bal.MAT ?? 180;
@@ -2771,17 +2875,18 @@
         return;
       }
 
-      if (['CL', 'EL', 'HPL', 'RH', 'EMER', 'CO', 'PAT', 'MAT', 'CCL'].includes(code)) {
-        const defaultStart = code === 'PAT' ? 15 : code === 'MAT' ? 180 : code === 'CCL' ? 730 : 0;
-        const curVal = typeof cState.balances[code] === 'number' ? cState.balances[code] : defaultStart;
-        cState.balances[code] = Math.max(0, curVal - 1);
+      if (['CL', 'EL', 'HPL', 'RH', 'EMER', 'CR', 'CO', 'PAT', 'MAT', 'CCL'].includes(code)) {
+        const balKey = code === 'CO' ? 'CR' : code;
+        const defaultStart = balKey === 'PAT' ? 15 : balKey === 'MAT' ? 180 : balKey === 'CCL' ? 730 : 0;
+        const curVal = typeof cState.balances[balKey] === 'number' ? cState.balances[balKey] : defaultStart;
+        cState.balances[balKey] = Math.max(0, curVal - 1);
       } else if (code === 'CML') {
         cState.balances.HPL = Math.max(0, (cState.balances.HPL || 0) - 2);
       }
 
       cState.records[dateStr] = {
         kind: 'leave',
-        leaveType: code,
+        leaveType: code === 'CO' ? 'CR' : code,
         autoGenerated: false
       };
 
@@ -2896,7 +3001,7 @@
     };
 
     // =========================================================================
-    // 13. BALANCES, MONTHLY SUMMARY & OFFICIATING LOG
+    // 13. BALANCES, MONTHLY SUMMARY & PROFILE BALANCE EDITOR
     // =========================================================================
     function renderBalances() {
       const cadre = state.activeCadre;
@@ -2915,17 +3020,13 @@
       let offgDays = 0;
       let offDays = 0;
       let leaveDays = 0;
-      const offgDates = [];
 
       Object.entries(cState.records).forEach(([d, r]) => {
         if (!d.startsWith(prefix) || !r) return;
         if (r.kind === 'duty') {
           dutyDays++;
           if (r.autoRest) nightSets++;
-          if (r.isOfficiating) {
-            offgDays++;
-            offgDates.push({ date: d, label: `${r.set} • ${r.label}` });
-          }
+          if (r.isOfficiating && cadre === 'GDS') offgDays++;
         } else if (r.kind === 'off') {
           offDays++;
         } else if (r.kind === 'leave') {
@@ -2936,7 +3037,7 @@
       const summaryStats = [
         { label: 'Duty Days', val: dutyDays, cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
         { label: 'Night Sets', val: nightSets, cls: 'bg-indigo-50 text-indigo-900 border-indigo-200' },
-        { label: 'Offg. Days', val: offgDays, cls: 'bg-purple-50 text-purple-900 border-purple-200' },
+        ...(cadre === 'GDS' ? [{ label: 'MTS Offg.', val: offgDays, cls: 'bg-purple-50 text-purple-900 border-purple-200' }] : []),
         { label: 'WO / FNO / Rest', val: offDays, cls: 'bg-amber-50 text-amber-900 border-amber-200' },
         { label: 'Leaves / EH', val: leaveDays, cls: 'bg-rose-50 text-rose-900 border-rose-200' },
         { label: 'Total Marked', val: dutyDays + offDays + leaveDays, cls: 'bg-slate-100 text-slate-900 border-slate-200' }
@@ -2951,17 +3052,17 @@
 
       const items = (cadre === 'SA' || cadre === 'MTS')
         ? [
-            { key: 'CL', label: 'Casual Leave (CL)', val: bal.CL, editable: true },
-            { key: 'EL', label: 'Earned Leave (EL)', val: bal.EL, editable: true },
-            { key: 'HPL', label: 'Half Pay Leave (HPL)', val: bal.HPL, editable: true },
-            { key: 'CML', label: 'Commuted Leave (2x HPL)', val: Math.floor(bal.HPL / 2), editable: false, hint: 'Derived from HPL' },
-            { key: 'RH', label: 'Restricted Holiday (RH)', val: bal.RH, editable: true },
-            { key: 'CO', label: 'Comp-Off Earned (CO)', val: bal.CO, editable: true, highlight: true },
+            { key: 'CL', label: 'Casual Leave (CL)', val: bal.CL },
+            { key: 'EL', label: 'Earned Leave (EL)', val: bal.EL },
+            { key: 'HPL', label: 'Half Pay Leave (HPL)', val: bal.HPL },
+            { key: 'CML', label: 'Commuted Leave (2x HPL)', val: Math.floor(bal.HPL / 2), hint: 'Derived from HPL' },
+            { key: 'RH', label: 'Restricted Holiday (RH)', val: bal.RH },
+            { key: 'CR', label: 'Comp-Off Earned (CR)', val: bal.CR ?? 0, highlight: true },
             ...(gender === 'MALE'
-              ? [{ key: 'PAT', label: 'Paternity Leave (15d)', val: bal.PAT ?? 15, editable: true }]
+              ? [{ key: 'PAT', label: 'Paternity Leave (15d)', val: bal.PAT ?? 15 }]
               : [
-                  { key: 'MAT', label: 'Maternity Leave (180d)', val: bal.MAT ?? 180, editable: true },
-                  { key: 'CCL', label: 'Child Care Leave (730d)', val: bal.CCL ?? 730, editable: true }
+                  { key: 'MAT', label: 'Maternity Leave (180d)', val: bal.MAT ?? 180 },
+                  { key: 'CCL', label: 'Child Care Leave (730d)', val: bal.CCL ?? 730 }
                 ])
           ]
         : (() => {
@@ -2973,24 +3074,23 @@
               ? `${plStatus.carryForward} carry-fwd (till ${plStatus.prev.lastUsableLabel}) + ${plStatus.currRemaining} (${plStatus.curr.key})`
               : `${plStatus.curr.key} • Lapses ${plStatus.curr.lapseLabel}`;
             return [
-              { key: 'PL', label: 'Paid Leave (10 / 6-Mo)', val: plStatus.totalAvailable, editable: true, hint: plSubHint, highlight: plStatus.carryForward > 0 },
-              { key: 'EMER', label: 'Emergency Leave', val: bal.EMER, editable: true },
+              { key: 'PL', label: 'Paid Leave (10 / 6-Mo)', val: plStatus.totalAvailable, hint: plSubHint, highlight: plStatus.carryForward > 0 },
+              { key: 'EMER', label: 'Emergency Leave', val: bal.EMER },
+              ...((bal.CR ?? 0) > 0 ? [{ key: 'CR', label: 'Comp-Off (MTS Offg.)', val: bal.CR, highlight: true }] : []),
               ...(gender === 'FEMALE'
-                ? [{ key: 'MAT', label: 'Maternity Leave (180d)', val: bal.MAT ?? 180, editable: true }]
+                ? [{ key: 'MAT', label: 'Maternity Leave (180d)', val: bal.MAT ?? 180 }]
                 : [])
             ];
           })();
 
       document.getElementById('leave-balance-cards').innerHTML = items.map(it => `
-        <button type="button" ${it.editable ? `onclick="promptEditBalance('${it.key}', '${it.label}')"` : 'disabled'}
-          class="p-3 rounded-2xl border text-left transition ${it.highlight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/80 border-slate-200/80'} ${it.editable ? 'hover:border-slate-400 active:scale-[0.98]' : 'opacity-80'}">
+        <div class="p-3 rounded-2xl border text-left ${it.highlight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/80 border-slate-200/80'}">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-700">${it.key}</span>
-            ${it.editable ? `<i data-lucide="pencil" class="w-3 h-3 text-slate-400"></i>` : ''}
           </div>
           <div class="text-xl font-extrabold text-slate-900 mt-1">${it.val} <span class="text-[11px] font-medium text-slate-500">days</span></div>
           <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">${it.hint || it.label}</p>
-        </button>
+        </div>
       `).join('');
 
       const gdsPlBox = document.getElementById('gds-pl-breakdown-box');
@@ -3026,107 +3126,177 @@
       }
 
       const compBox = document.getElementById('compoff-history-box');
-      if (cadre === 'GDS') {
+      const earnedEntries = Object.entries(cState.records)
+        .filter(([, r]) => r && r.kind === 'duty' && r.earnedCompOff)
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (cadre === 'GDS' && earnedEntries.length === 0) {
         compBox.classList.add('hidden');
       } else {
         compBox.classList.remove('hidden');
-        const earnedEntries = Object.entries(cState.records)
-          .filter(([, r]) => r && r.kind === 'duty' && r.earnedCompOff)
-          .sort((a, b) => b[0].localeCompare(a[0]));
-
         document.getElementById('compoff-log-list').innerHTML = earnedEntries.length === 0
-          ? `<p class="text-slate-400">No Comp-Off earned yet. Working on an EH or Weekly Off auto-credits +1 CO.</p>`
+          ? `<p class="text-slate-400">No Comp-Off (CR) earned yet. Working on an EH or Weekly Off auto-credits +1 CR.</p>`
           : earnedEntries.map(([d, r]) => `
               <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-emerald-50/70 border border-emerald-100">
                 <span class="font-semibold text-slate-800">${d} • ${r.compOffReason || 'Holiday Duty'}</span>
-                <span class="font-bold text-emerald-700">+1 CO</span>
+                <span class="font-bold text-emerald-700">+1 CR</span>
               </div>
             `).join('');
       }
-
-      const offgCard = document.getElementById('offg-history-card');
-      if (offgDays > 0) {
-        offgCard.classList.remove('hidden');
-        document.getElementById('offg-month-count-badge').textContent = `${offgDays} Day${offgDays > 1 ? 's' : ''}`;
-        document.getElementById('offg-log-list').innerHTML = offgDates
-          .sort((a, b) => a.date.localeCompare(b.date))
-          .map(item => `
-            <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-purple-50/70 border border-purple-100">
-              <span class="font-bold text-purple-950">${item.date}</span>
-              <span class="text-purple-800 truncate ml-2">${item.label}</span>
-            </div>
-          `).join('');
-      } else {
-        offgCard.classList.add('hidden');
-      }
     }
 
-    window.promptEditBalance = function (key, label) {
+    function renderProfileInitialBalancesEditor() {
+      const container = document.getElementById('profile-initial-balances-grid');
+      const tag = document.getElementById('profile-bal-cadre-tag');
+      if (!container || !tag) return;
+
       const cadre = state.activeCadre;
-      if (cadre === 'GDS' && key === 'PL') {
-        const prefix = `${state.viewYear}-${pad2(state.viewMonth + 1)}-`;
-        const refDate = (state.selectedDate && state.selectedDate.startsWith(prefix))
-          ? state.selectedDate
-          : formatDateStr(state.viewYear, state.viewMonth, 14);
+      const gender = state.profile.gender === 'FEMALE' ? 'FEMALE' : 'MALE';
+      const bal = state.cadres[cadre].balances;
+      tag.textContent = `${cadre} • ${gender === 'FEMALE' ? 'Female' : 'Male'}`;
+
+      if (cadre === 'GDS') {
+        const refDate = state.selectedDate || getTodayStr();
         const plStatus = getGdsPlStatusForDate(refDate);
-        openCustomModal({
-          title: `Adjust ${plStatus.curr.label} Paid Leave`,
-          desc: `Set opening Paid Leave quota (0 to 10 days) for ${plStatus.curr.label} (lapses ${plStatus.curr.lapseLabel}).`,
-          showInput: true,
-          initialValue: plStatus.currEntitlement,
-          actions: [
-            { label: 'Cancel', onClick: closeCustomModal },
-            {
-              label: 'Save Quota',
-              primary: true,
-              onClick: () => {
-                const rawVal = Number(document.getElementById('modal-number-input').value);
-                if (!Number.isNaN(rawVal) && rawVal >= 0) {
-                  const clamped = Math.min(10, Math.floor(rawVal));
-                  if (!state.cadres.GDS.plOverrides) state.cadres.GDS.plOverrides = {};
-                  state.cadres.GDS.plOverrides[plStatus.curr.key] = clamped;
-                  state.cadres.GDS.balances.PL = getGdsPlStatusForDate(refDate).totalAvailable;
-                  saveState();
-                  renderBalances();
-                  showToast(`Updated ${plStatus.curr.label} PL quota to ${clamped}`, 'success');
-                }
-                closeCustomModal();
-              }
-            }
-          ]
-        });
+        const fields = [
+          { key: 'GDS_PL_QUOTA', label: `Paid Leave (${plStatus.curr.label}, max 10)`, val: plStatus.currEntitlement, max: 10 },
+          { key: 'EMER', label: 'Emergency Leave (EMER)', val: bal.EMER ?? 5, max: 30 },
+          ...(gender === 'FEMALE' ? [{ key: 'MAT', label: 'Maternity Leave (MAT)', val: bal.MAT ?? 180, max: 180 }] : [])
+        ];
+        container.innerHTML = fields.map(f => `
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">${f.label}</label>
+            <input type="number" min="0" max="${f.max}" value="${f.val}" onchange="updateProfileInitialBalance('${f.key}', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        `).join('');
         return;
       }
 
-      const currentVal = state.cadres[cadre].balances[key] ?? 0;
-      openCustomModal({
-        title: `Edit ${label}`,
-        desc: `Enter updated ${key} balance for ${cadre} cadre:`,
-        showInput: true,
-        initialValue: currentVal,
-        actions: [
-          { label: 'Cancel', onClick: closeCustomModal },
-          {
-            label: 'Save Balance',
-            primary: true,
-            onClick: () => {
-              const rawVal = Number(document.getElementById('modal-number-input').value);
-              if (!Number.isNaN(rawVal) && rawVal >= 0) {
-                state.cadres[cadre].balances[key] = Math.floor(rawVal);
-                saveState();
-                renderBalances();
-                showToast(`Updated ${key} balance to ${Math.floor(rawVal)}`, 'success');
-              }
-              closeCustomModal();
-            }
-          }
-        ]
-      });
+      const fields = [
+        { key: 'CL', label: 'Casual Leave (CL)', val: bal.CL ?? 8 },
+        { key: 'EL', label: 'Earned Leave (EL)', val: bal.EL ?? 30 },
+        { key: 'HPL', label: 'Half Pay Leave (HPL)', val: bal.HPL ?? 20 },
+        { key: 'RH', label: 'Restricted Holiday (RH)', val: bal.RH ?? 2 },
+        { key: 'CR', label: 'Comp-Off (CR)', val: bal.CR ?? 0 },
+        ...(gender === 'MALE'
+          ? [{ key: 'PAT', label: 'Paternity Leave (PAT)', val: bal.PAT ?? 15 }]
+          : [
+              { key: 'MAT', label: 'Maternity Leave (MAT)', val: bal.MAT ?? 180 },
+              { key: 'CCL', label: 'Child Care Leave (CCL)', val: bal.CCL ?? 730 }
+            ])
+      ];
+
+      container.innerHTML = fields.map(f => `
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 mb-1">${f.label}</label>
+          <input type="number" min="0" value="${f.val}" onchange="updateProfileInitialBalance('${f.key}', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+      `).join('');
+    }
+
+    window.updateProfileInitialBalance = function (key, rawVal) {
+      const cadre = state.activeCadre;
+      const num = Math.max(0, Math.floor(Number(rawVal) || 0));
+
+      if (cadre === 'GDS' && key === 'GDS_PL_QUOTA') {
+        const refDate = state.selectedDate || getTodayStr();
+        const plStatus = getGdsPlStatusForDate(refDate);
+        const clamped = Math.min(10, num);
+        if (!state.cadres.GDS.plOverrides) state.cadres.GDS.plOverrides = {};
+        state.cadres.GDS.plOverrides[plStatus.curr.key] = clamped;
+        state.cadres.GDS.balances.PL = getGdsPlStatusForDate(refDate).totalAvailable;
+        saveState();
+        showToast(`Updated ${plStatus.curr.label} PL quota to ${clamped}d`, 'success');
+        return;
+      }
+
+      state.cadres[cadre].balances[key] = num;
+      saveState();
+      showToast(`Updated ${key} opening balance to ${num}d`, 'success');
+    };
+
+    window.handleProfilePhotoUpload = function (event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          state.profile.photoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          saveState();
+          renderProfile();
+          renderHeaderAndStrip();
+          refreshIcons();
+          showToast('Profile picture updated!', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeProfilePhoto = function () {
+      state.profile.photoDataUrl = '';
+      saveState();
+      renderProfile();
+      renderHeaderAndStrip();
+      refreshIcons();
+      showToast('Profile picture removed.', 'info');
     };
 
     // =========================================================================
-    // 14. NOTICES BOARD, PROFILE, DEFAULT SHIFT & ADMIN TAB
+    // 14. HOLIDAYS, NOTICES BOARD, PROFILE, DEFAULT SHIFT & ADMIN TAB
     // =========================================================================
+    window.setHolidayFilter = function (filter) {
+      state.holidayFilter = filter;
+      saveState();
+      renderHolidays();
+    };
+
+    function renderHolidays() {
+      const filter = state.holidayFilter || 'ALL';
+      ['ALL', 'EH', 'RH'].forEach(f => {
+        const btn = document.getElementById(`hfilter-${f}`);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-slate-600';
+      });
+
+      const list = HOLIDAYS_2026.filter(h => filter === 'ALL' || h.type === filter);
+      const container = document.getElementById('all-holidays-container');
+      if (!container) return;
+
+      container.innerHTML = list.map(h => {
+        const dt = parseDateStr(h.date);
+        const dayName = DAY_NAMES[dt.getDay()].slice(0, 3);
+        const isEh = h.type === 'EH';
+        return `
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl ${isEh ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-sky-50 text-sky-800 border-sky-200'} border flex flex-col items-center justify-center shrink-0">
+                <span class="text-xs font-extrabold leading-none">${pad2(dt.getDate())}</span>
+                <span class="text-[9px] font-bold uppercase mt-0.5">${MONTH_NAMES[dt.getMonth()].slice(0, 3)}</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${h.name}</p>
+                <p class="text-[11px] text-slate-500">${dayName}, ${h.date}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border shrink-0 ${isEh ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-sky-100 text-sky-800 border-sky-200'}">${h.type}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderNotices() {
       const isAdmin = Boolean(state.profile.isAdmin) || isGuaranteedAdmin(cloudCache.session?.empId || state.profile.empId);
       const composer = document.getElementById('notices-admin-composer');
@@ -3408,7 +3578,149 @@
         adminCycleInput.value = sharedCycleStart || state.profile.cycleStart || '2026-12-01';
       }
       renderAdminWhitelist();
+      renderAdminStaffDirectory();
     }
+
+    let cachedStaffDocs = [];
+
+    window.renderAdminStaffDirectory = async function () {
+      const listEl = document.getElementById('admin-staff-directory-list');
+      if (!listEl) return;
+
+      const isAdmin = Boolean(state.profile.isAdmin) || isGuaranteedAdmin(cloudCache.session?.empId || state.profile.empId);
+      if (!isAdmin) return;
+
+      if (!isFirebaseReady || !db || !navigator.onLine) {
+        listEl.innerHTML = `<p class="text-slate-400 py-1">Connect to internet to view registered staff details.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = `<p class="text-slate-400 py-1">Loading registered staff records...</p>`;
+      try {
+        const allowSnap = await getDocs(getAllowedEmpCollectionRef());
+        const registeredMap = [];
+        allowSnap.forEach(d => {
+          const data = d.data();
+          if (data && data.registeredUid) registeredMap.push(data);
+        });
+
+        const staffList = [];
+        for (const item of registeredMap) {
+          try {
+            const uSnap = await getDoc(getUserDocRef(item.registeredUid));
+            if (uSnap.exists()) {
+              staffList.push({ uid: item.registeredUid, empId: item.empId, data: normalizeAppState(uSnap.data()) });
+            }
+          } catch (e) {}
+        }
+
+        if (staffList.length === 0) {
+          staffList.push({
+            uid: cloudCache.session?.uid || 'self',
+            empId: state.profile.empId || '10295777',
+            data: state
+          });
+        }
+
+        cachedStaffDocs = staffList;
+        listEl.innerHTML = staffList.map((s, idx) => {
+          const p = s.data.profile || {};
+          const cadre = s.data.activeCadre || 'SA';
+          const avatarHtml = p.photoDataUrl
+            ? `<img src="${p.photoDataUrl}" alt="Photo" class="w-8 h-8 rounded-xl object-cover shrink-0" />`
+            : `<div class="w-8 h-8 rounded-xl bg-slate-900 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0">${(p.name || s.empId || 'S').slice(0, 2).toUpperCase()}</div>`;
+          return `
+            <button type="button" onclick="inspectStaffDetails(${idx})" class="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 flex items-center justify-between gap-2 text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escapeHtml(p.name || s.empId)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(s.empId)} • ${cadre} • ${p.gender === 'FEMALE' ? 'Female' : 'Male'}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-indigo-700 shrink-0">View Details →</span>
+            </button>
+          `;
+        }).join('');
+      } catch (e) {
+        listEl.innerHTML = `<p class="text-slate-400 py-1">Unable to load staff directory right now.</p>`;
+      }
+    };
+
+    window.inspectStaffDetails = function (idx) {
+      const entry = cachedStaffDocs[idx];
+      const panel = document.getElementById('admin-staff-inspector-panel');
+      if (!entry || !panel) return;
+
+      const s = entry.data;
+      const p = s.profile || {};
+      const cadre = s.activeCadre || 'SA';
+      const cObj = s.cadres?.[cadre] || { balances: {}, defaultShift: {}, records: {} };
+      const bal = cObj.balances || {};
+      const def = cObj.defaultShift || {};
+      const prefix = `${state.viewYear}-${pad2(state.viewMonth + 1)}-`;
+
+      let duties = 0;
+      let offs = 0;
+      let leaves = 0;
+      const recentEntries = [];
+
+      Object.entries(cObj.records || {})
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .forEach(([d, r]) => {
+          if (!r) return;
+          if (d.startsWith(prefix)) {
+            if (r.kind === 'duty') duties++;
+            else if (r.kind === 'off') offs++;
+            else if (r.kind === 'leave') leaves++;
+          }
+          if (recentEntries.length < 8) {
+            const desc = r.kind === 'duty'
+              ? `${r.set} (${r.short || r.label})`
+              : r.kind === 'leave'
+                ? `${r.leaveType} Leave`
+                : `${r.offType}`;
+            recentEntries.push(`${d}: ${desc}`);
+          }
+        });
+
+      const balSummary = cadre === 'GDS'
+        ? `PL: ${bal.PL ?? 10}d • EMER: ${bal.EMER ?? 5}d${p.gender === 'FEMALE' ? ` • MAT: ${bal.MAT ?? 180}d` : ''}${bal.CR ? ` • CR: ${bal.CR}d` : ''}`
+        : `CL: ${bal.CL ?? 8}d • EL: ${bal.EL ?? 30}d • HPL: ${bal.HPL ?? 20}d • RH: ${bal.RH ?? 2}d • CR: ${bal.CR ?? 0}d • ${p.gender === 'FEMALE' ? `MAT: ${bal.MAT ?? 180}d • CCL: ${bal.CCL ?? 730}d` : `PAT: ${bal.PAT ?? 15}d`}`;
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <div>
+            <h4 class="font-extrabold text-slate-900">${escapeHtml(p.name || entry.empId)} (${escapeHtml(entry.empId)})</h4>
+            <p class="text-[10px] text-slate-600">${cadre} • ${p.gender === 'FEMALE' ? 'Female' : 'Male'} • Default: ${escapeHtml(def.unit || '')} / ${escapeHtml(def.set || '')}</p>
+          </div>
+          <button type="button" onclick="document.getElementById('admin-staff-inspector-panel').classList.add('hidden')" class="text-[10px] font-bold text-slate-500 px-2 py-1 rounded-lg bg-white border border-slate-200">Close</button>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Leave Balances</div>
+          <div class="font-bold text-slate-800 mt-0.5">${balSummary}</div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-extrabold text-emerald-900">${duties}</div>
+            <div class="text-[10px] text-emerald-700">${MONTH_NAMES[state.viewMonth].slice(0, 3)} Duties</div>
+          </div>
+          <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-extrabold text-amber-900">${offs}</div>
+            <div class="text-[10px] text-amber-700">WO/FNO/Rest</div>
+          </div>
+          <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="font-extrabold text-rose-900">${leaves}</div>
+            <div class="text-[10px] text-rose-700">Leaves/EH</div>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold uppercase text-slate-400 mb-1">Recent Attendance Log</div>
+          <div class="text-[11px] text-slate-700 space-y-0.5">${recentEntries.length ? recentEntries.map(line => `<div>• ${escapeHtml(line)}</div>`).join('') : 'No attendance entries logged yet.'}</div>
+        </div>
+      `;
+    };
 
     function renderProfile() {
       const cadre = state.activeCadre;
@@ -3421,42 +3733,51 @@
 
       const roleBadge = document.getElementById('profile-role-badge');
       if (roleBadge) {
-        roleBadge.textContent = isAdmin ? 'Primary Admin' : 'Trichy HRO Staff';
+        roleBadge.textContent = isAdmin ? 'Primary Admin' : 'Trichy HRO';
         roleBadge.className = isAdmin
           ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800'
           : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
       }
 
-      document.getElementById('profile-default-cadre-label').textContent = cadre;
-      document.getElementById('profile-default-cadre-sub').textContent = cadre;
-
-      const roCard = document.getElementById('profile-cycle-readonly-card');
-      const roVal = document.getElementById('profile-cycle-readonly-val');
-      if (roCard && roVal) {
-        if (cadre === 'GDS') {
-          roCard.classList.add('hidden');
+      const photoPreview = document.getElementById('profile-photo-preview');
+      const removePhotoBtn = document.getElementById('btn-remove-photo');
+      if (photoPreview) {
+        if (state.profile.photoDataUrl) {
+          photoPreview.innerHTML = `<img src="${state.profile.photoDataUrl}" alt="Profile Photo" class="w-full h-full object-cover" />`;
+          if (removePhotoBtn) removePhotoBtn.classList.remove('hidden');
         } else {
-          roCard.classList.remove('hidden');
-          roVal.textContent = sharedCycleStart || state.profile.cycleStart || '2026-12-01';
+          const initials = (state.profile.name || state.profile.empId || 'TR').trim().slice(0, 2).toUpperCase();
+          photoPreview.innerHTML = `<span>${initials}</span>`;
+          if (removePhotoBtn) removePhotoBtn.classList.add('hidden');
         }
       }
 
+      renderProfileInitialBalancesEditor();
+
+      document.getElementById('profile-default-cadre-label').textContent = cadre;
+      document.getElementById('profile-default-cadre-sub').textContent = cadre;
+      document.getElementById('profile-cycle-readonly-val').textContent = sharedCycleStart || state.profile.cycleStart || '2026-12-01';
+
       const def = validateDefaultShift(cadre);
-      const gdsModeBox = document.getElementById('def-gds-mode-box');
+      const gdsBox = document.getElementById('def-gds-mode-box');
+      let gdsMode = 'REGULAR';
+
       if (cadre === 'GDS') {
-        gdsModeBox.classList.remove('hidden');
-        const mode = def.gdsMode || 'REGULAR';
-        document.getElementById('def-gds-regular').className = mode === 'REGULAR'
-          ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm'
-          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900';
-        document.getElementById('def-gds-offg').className = mode === 'OFFG'
-          ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-purple-700 text-white shadow-sm'
-          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900';
+        gdsBox.classList.remove('hidden');
+        gdsMode = def.gdsMode || 'REGULAR';
+        const regBtn = document.getElementById('def-gds-regular');
+        const offBtn = document.getElementById('def-gds-offg');
+        if (gdsMode === 'REGULAR') {
+          regBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm';
+          offBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900';
+        } else {
+          offBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-purple-700 text-white shadow-sm';
+          regBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-amber-900';
+        }
       } else {
-        gdsModeBox.classList.add('hidden');
+        gdsBox.classList.add('hidden');
       }
 
-      const gdsMode = cadre === 'GDS' ? (def.gdsMode || 'REGULAR') : 'REGULAR';
       const source = getRosterSource(cadre, gdsMode);
       const unitSel = document.getElementById('def-unit');
       unitSel.innerHTML = Object.keys(source).map(u => `<option value="${u}">${u}</option>`).join('');
@@ -3475,13 +3796,13 @@
       const batchWrap = document.getElementById('def-batch-wrapper');
       if (opt?.autoRest) {
         batchWrap.classList.remove('hidden');
-        document.getElementById('def-batch').value = def.batch || 'Batch A';
+        document.getElementById('def-batch').value = migrateBatchLabel(def.batch);
       } else {
         batchWrap.classList.add('hidden');
       }
 
       document.getElementById('def-rule-preview').textContent = opt?.autoRest
-        ? `Night Set (${def.batch}): Logging this shift automatically marks next day as REST.`
+        ? `Night Set (${migrateBatchLabel(def.batch)}): Logging this shift automatically marks next day as REST.`
         : `Daily / Day Shift: ${opt?.label || ''} (${opt?.timing || ''}) — no automatic next-day REST.`;
 
       updateSyncStatusUI();
@@ -3490,8 +3811,11 @@
     window.onDefaultUnitChange = function () {
       const cadre = state.activeCadre;
       const def = state.cadres[cadre].defaultShift;
+      const gdsMode = cadre === 'GDS' ? (def.gdsMode || 'REGULAR') : 'REGULAR';
+      const source = getRosterSource(cadre, gdsMode);
       def.unit = document.getElementById('def-unit').value;
-      validateDefaultShift(cadre);
+      def.set = Object.keys(source[def.unit])[0];
+      def.optionId = source[def.unit][def.set][0].id;
       saveState();
       renderProfile();
       renderHeaderAndStrip();
@@ -3500,8 +3824,10 @@
     window.onDefaultSetChange = function () {
       const cadre = state.activeCadre;
       const def = state.cadres[cadre].defaultShift;
+      const gdsMode = cadre === 'GDS' ? (def.gdsMode || 'REGULAR') : 'REGULAR';
+      const source = getRosterSource(cadre, gdsMode);
       def.set = document.getElementById('def-set').value;
-      validateDefaultShift(cadre);
+      def.optionId = source[def.unit][def.set][0].id;
       saveState();
       renderProfile();
       renderHeaderAndStrip();
@@ -3518,56 +3844,25 @@
 
     window.onDefaultBatchChange = function () {
       const cadre = state.activeCadre;
-      state.cadres[cadre].defaultShift.batch = document.getElementById('def-batch').value;
+      const def = state.cadres[cadre].defaultShift;
+      def.batch = migrateBatchLabel(document.getElementById('def-batch').value);
       saveState();
       renderProfile();
       renderHeaderAndStrip();
     };
 
     // =========================================================================
-    // 15. HOLIDAYS DIRECTORY & CUSTOM MODAL
+    // 15. CUSTOM MODAL HELPER (NO NATIVE ALERT / CONFIRM)
     // =========================================================================
-    window.setHolidayFilter = function (filter) {
-      state.holidayFilter = filter;
-      ['ALL', 'EH', 'RH'].forEach(f => {
-        const btn = document.getElementById(`hfilter-${f}`);
-        if (!btn) return;
-        btn.className = f === filter
-          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm'
-          : 'px-2.5 py-1 rounded-lg text-slate-600';
-      });
-      renderHolidays();
-    };
-
-    function renderHolidays() {
-      const filter = state.holidayFilter || 'ALL';
-      const list = HOLIDAYS_2026.filter(h => filter === 'ALL' || h.type === filter);
-      document.getElementById('all-holidays-container').innerHTML = list.map(h => {
-        const dt = parseDateStr(h.date);
-        const pillCls = h.type === 'EH'
-          ? 'bg-rose-100 text-rose-800 border-rose-200'
-          : 'bg-sky-100 text-sky-800 border-sky-200';
-        return `
-          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-slate-900">${h.name}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${DAY_NAMES[dt.getDay()]}, ${pad2(dt.getDate())} ${MONTH_NAMES[dt.getMonth()]} ${dt.getFullYear()}</p>
-            </div>
-            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl border shrink-0 ${pillCls}">${h.type}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openCustomModal({ title, desc, showInput = false, initialValue = 0, actions = [] }) {
+    function openCustomModal({ title, desc, showInput = false, defaultValue = 0, actions = [] }) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-desc').innerHTML = desc;
 
       const inputWrap = document.getElementById('modal-input-wrap');
-      const inputEl = document.getElementById('modal-number-input');
+      const numInput = document.getElementById('modal-number-input');
       if (showInput) {
         inputWrap.classList.remove('hidden');
-        inputEl.value = initialValue;
+        numInput.value = defaultValue;
       } else {
         inputWrap.classList.add('hidden');
       }
@@ -3575,21 +3870,20 @@
       const actionsEl = document.getElementById('modal-actions');
       actionsEl.innerHTML = '';
       actions.forEach(act => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = act.label;
-        b.className = act.danger
-          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700'
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = act.label;
+        btn.className = act.danger
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition'
           : act.primary
-            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800'
-            : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-        b.onclick = act.onClick;
-        actionsEl.appendChild(b);
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition'
+            : 'px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+        btn.onclick = () => act.onClick(Number(numInput.value));
+        actionsEl.appendChild(btn);
       });
 
       document.getElementById('modal-backdrop').classList.remove('hidden');
       document.getElementById('custom-modal').classList.remove('hidden');
-      if (showInput) setTimeout(() => inputEl.focus(), 50);
     }
 
     window.closeCustomModal = function () {
