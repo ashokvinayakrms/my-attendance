@@ -710,6 +710,7 @@
       getFirestore,
       doc,
       getDoc,
+      getDocFromServer,
       setDoc,
       deleteDoc,
       collection,
@@ -1617,12 +1618,18 @@
       appState.whitelist = getLocalWhitelist();
       let loadedFromCloud = false;
 
-      // 1. Always fetch latest Cloud record first so clearing cache never wipes profile data
+      // Helper: race server fetch against a 4-second timeout so cleared IndexedDB cache never hangs login
+      const fetchDocWithTimeout = (docRef, ms = 4000) => Promise.race([
+        getDocFromServer(docRef).catch(() => getDoc(docRef)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Cloud fetch timeout')), ms))
+      ]);
+
+      // 1. Always fetch latest Cloud record first so clearing cache restores profile data without hanging
       if (firebaseReady && fbDb) {
         setSyncStatus('syncing', 'Loading Cloud Profile...');
         try {
-          const staffSnap = await getDoc(doc(fbDb, 'staff_records', empId));
-          if (staffSnap.exists()) {
+          const staffSnap = await fetchDocWithTimeout(doc(fbDb, 'staff_records', empId), 4000);
+          if (staffSnap && staffSnap.exists()) {
             const d = staffSnap.data();
             if (d.profile) appState.profile = { ...appState.profile, ...d.profile };
             if (d.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...d.openingBalances };
@@ -1635,6 +1642,7 @@
           }
         } catch (err) {
           console.warn('Cloud fetch fallback:', err?.message);
+          setSyncStatus('synced', 'Syncing in Background...');
         }
       }
 
@@ -1659,7 +1667,7 @@
 
         // Only create an initial cloud record during explicit Sign Up (when fallbackProfile is passed)
         if (fallbackProfile && firebaseReady && fbDb) {
-          await autoSaveStaffState();
+          autoSaveStaffState();
         }
       }
 
