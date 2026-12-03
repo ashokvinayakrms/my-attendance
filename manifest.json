@@ -1,0 +1,11 @@
+{
+  "name": "My Attendance - Trichy HRO",
+  "short_name": "My Attendance",
+  "description": "Offline-first attendance, 28-day roster, and leave tracker for Trichy HRO / RMS staff.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "orientation": "portrait"
+}
