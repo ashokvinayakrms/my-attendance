@@ -1765,11 +1765,6 @@
         grid.appendChild(blank);
       }
 
-      let dayDuties = 0;
-      let nightDuties = 0;
-      let offsCount = 0;
-      let leavesCount = 0;
-
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${currentViewYear}-${String(currentViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const entry = appState.logs[ymd];
@@ -1783,10 +1778,8 @@
           if (entry.kind === 'DUTY') {
             const isNight = entry.setType === 'NIGHT';
             if (isNight) {
-              nightDuties += 1;
               bgClass = 'bg-indigo-700 border-indigo-800 text-white';
             } else {
-              dayDuties += 1;
               bgClass = 'bg-emerald-600 border-emerald-700 text-white';
             }
             tagHtml = `<span class="text-[8px] font-extrabold leading-tight truncate max-w-full px-0.5">${escapeHtml(entry.setKey)}</span>`;
@@ -1794,15 +1787,12 @@
               tagHtml += `<span class="text-[7px] font-extrabold px-1 rounded bg-amber-300 text-slate-950">+OT</span>`;
             }
           } else if (entry.kind === 'FNO') {
-            offsCount += 1;
             bgClass = 'bg-amber-500 border-amber-600 text-red-950';
             tagHtml = `<span class="text-[8px] font-extrabold">FNO</span>`;
           } else if (entry.kind === 'WO') {
-            offsCount += 1;
             bgClass = 'bg-teal-600 border-teal-700 text-white';
             tagHtml = `<span class="text-[8px] font-extrabold">WO</span>`;
           } else if (entry.kind === 'LEAVE') {
-            leavesCount += 1;
             bgClass = entry.leaveType === 'EH'
               ? 'bg-purple-600 border-purple-700 text-white'
               : entry.leaveType === 'RH'
@@ -1834,21 +1824,41 @@
         grid.appendChild(cell);
       }
 
+      // Calculate summary counts across the current 28-day cycle (cyc.startYMD -> cyc.endYMD)
+      let cycleDayDuties = 0;
+      let cycleNightDuties = 0;
+      let cycleOffsCount = 0;
+      let cycleLeavesCount = 0;
+
+      for (let i = 0; i < 28; i++) {
+        const cYmd = addDaysYMD(cyc.startYMD, i);
+        const cEntry = appState.logs[cYmd];
+        if (!cEntry) continue;
+        if (cEntry.kind === 'DUTY') {
+          if (cEntry.setType === 'NIGHT') cycleNightDuties += 1;
+          else cycleDayDuties += 1;
+        } else if (cEntry.kind === 'FNO' || cEntry.kind === 'WO') {
+          cycleOffsCount += 1;
+        } else if (cEntry.kind === 'LEAVE') {
+          cycleLeavesCount += 1;
+        }
+      }
+
       document.getElementById('monthly-summary-grid').innerHTML = `
         <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
-          <div class="text-sm font-extrabold text-emerald-700">${dayDuties}</div>
+          <div class="text-sm font-extrabold text-emerald-700">${cycleDayDuties}</div>
           <div class="text-[9px] font-bold text-slate-500">Day Duties</div>
         </div>
         <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
-          <div class="text-sm font-extrabold text-indigo-700">${nightDuties}</div>
+          <div class="text-sm font-extrabold text-indigo-700">${cycleNightDuties}</div>
           <div class="text-[9px] font-bold text-slate-500">Night Duties</div>
         </div>
         <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
-          <div class="text-sm font-extrabold text-amber-700">${offsCount}</div>
+          <div class="text-sm font-extrabold text-amber-700">${cycleOffsCount}</div>
           <div class="text-[9px] font-bold text-slate-500">WO / FNO</div>
         </div>
         <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
-          <div class="text-sm font-extrabold text-rose-700">${leavesCount}</div>
+          <div class="text-sm font-extrabold text-rose-700">${cycleLeavesCount}</div>
           <div class="text-[9px] font-bold text-slate-500">Leaves</div>
         </div>
       `;
