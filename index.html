@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My Attendance • Trichy HRO (v2.6.2)</title>
+  <title>My Attendance • Trichy HRO (v2.7.0)</title>
   <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="Offline-first Attendance & Leave Tracker PWA for Trichy HRO (SA, MTS, GDS)" />
+  <meta name="description" content="Offline-first & Cloud-Synced Attendance and Leave Tracker PWA for Trichy HRO (SA, MTS, GDS)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,501 +59,798 @@
   <!-- Mobile PWA App Shell (480px centered frame on desktop, full-bleed on mobile) -->
   <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-slate-50 shadow-2xl flex flex-col relative overflow-x-hidden border-x border-slate-200/80">
 
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-3.5 pb-3 shadow-md">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-inner shrink-0">
-            <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-base font-bold tracking-tight truncate">My Attendance</h1>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.6.2</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate" id="header-subtitle">Trichy HRO Staff • SA Cadre</p>
-          </div>
-        </div>
-
-        <!-- Auto-Backup Status Pill -->
-        <button type="button" onclick="switchTab('profile')" id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium shrink-0 active:scale-95 transition">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="sync-badge-text">Drive + Local</span>
-        </button>
-      </div>
-    </header>
-
     <!-- Toast Notification Banner -->
-    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
 
-    <!-- Main Scrollable Content -->
-    <main class="flex-1 pb-24 px-3.5 pt-3.5 space-y-3.5">
+    <!-- Custom In-App Modal Dialog -->
+    <div id="custom-modal-backdrop" onclick="closeCustomModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden"></div>
+    <div id="custom-modal-box" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[420px] bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 z-50 hidden"></div>
 
-      <!-- ==================== TAB 1: CALENDAR ==================== -->
-      <section id="tab-calendar" class="space-y-3">
-        <!-- Quick Default Duty Strip -->
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="active-cadre-tag" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">SA</span>
-              <span id="active-offg-tag" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-300">OFFG. MTS</span>
-              <span class="text-[11px] font-medium text-slate-500">Default Shift</span>
+    <!-- ==================== VIEW A: CLOUD AUTH SCREEN (SIGN IN / NEW SIGN UP) ==================== -->
+    <div id="auth-view" class="min-h-screen flex flex-col justify-between bg-slate-50 p-4">
+      <div class="pt-4 space-y-4">
+        <!-- Brand Header -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-inner shrink-0">
+              <i data-lucide="calendar-check-2" class="w-6 h-6 text-white"></i>
             </div>
-            <p id="default-shift-summary" class="text-xs font-semibold text-slate-800 truncate mt-0.5">TMO/1 • MA (06:00 AM – 02:00 PM)</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="jumpToToday()" title="Jump to Today" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 active:scale-95 transition">
-              Today
-            </button>
-            <button type="button" onclick="openDateSheet(getTodayOrSelectedStr())" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>Log</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Monthly Interactive Calendar Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <!-- Month Header Controls -->
-          <div class="px-3.5 py-3 flex items-center justify-between border-b border-slate-100">
-            <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <div class="text-center">
-              <h2 id="calendar-month-label" class="text-sm font-bold text-slate-900">December 2026</h2>
-              <p class="text-[10px] font-medium text-slate-500">Tap any date to mark Duty, Leave, or Off</p>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg font-extrabold tracking-tight">My Attendance</h1>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.0</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">Trichy HRO • Cloud & Offline Duty Tracker</p>
             </div>
-            <button type="button" onclick="changeMonth(1)" aria-label="Next Month" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
           </div>
-
-          <!-- Weekday Headers -->
-          <div class="grid grid-cols-7 bg-slate-50/90 border-b border-slate-100 text-center py-2">
-            <span class="text-[10px] font-extrabold uppercase text-rose-600">Sun</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Mon</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Tue</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Wed</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Thu</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Fri</span>
-            <span class="text-[10px] font-bold uppercase text-slate-500">Sat</span>
-          </div>
-
-          <!-- Dynamic Calendar Grid -->
-          <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
-
-          <!-- Compact Legend -->
-          <div class="px-3 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium text-slate-600">
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Duty</div>
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span> Night Set</div>
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600 inline-block"></span> Offg. MTS</div>
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span> REST / WO</div>
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Leave</div>
-            <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> EH / RH</div>
+          <div class="mt-3.5 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-300">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="wifi-off" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Works Offline After Login</span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Auto Cloud Sync</span>
+            </span>
           </div>
         </div>
 
-        <!-- Upcoming / Current Month Official Trichy HRO Holidays -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-500"></i>
-              <span>This Month's EH / RH Holidays</span>
-            </h3>
-            <button type="button" onclick="switchTab('holidays')" class="text-[10px] font-semibold text-indigo-600 hover:underline">View All 2026–27 →</button>
+        <!-- Firebase Setup Status Banner (if standalone & config not set yet) -->
+        <div id="firebase-config-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 space-y-2">
+          <div class="flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">Firebase Project Keys Needed</p>
+              <p class="text-[11px] text-amber-900 mt-0.5">Paste your <code class="font-mono bg-amber-100 px-1 rounded">firebaseConfig</code> to connect your Trichy HRO staff login & cloud database.</p>
+            </div>
           </div>
-          <div id="month-holidays-list" class="space-y-1.5"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: BALANCES & CYCLE ==================== -->
-      <section id="tab-balances" class="hidden space-y-3">
-        <!-- Month Selector & Live KPI Summary -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">Balances & 28-Day Cycle</h2>
-            <p id="summary-month-label" class="text-xs text-slate-500">December 2026 • SA Cadre</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="changeMonth(-1)" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <button type="button" onclick="changeMonth(1)" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Monthly Duty & Night-Set KPI Grid -->
-        <div id="summary-kpis" class="grid grid-cols-2 gap-2.5"></div>
-
-        <!-- Leave Balance Cards Header -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between">
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Live Leave Balances (<span id="bal-cadre-title">SA</span>)</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Auto-disabled at zero balance in Avail Leave.</p>
-          </div>
-          <button type="button" onclick="resetCadreBalances()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition">
-            Reset Defaults
+          <button type="button" onclick="openFirebaseConfigModal()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+            Paste Firebase Config Now
           </button>
         </div>
 
-        <!-- Cadre-Specific Balance Cards -->
-        <div id="balances-grid" class="grid grid-cols-2 gap-2.5"></div>
+        <!-- Auth Card -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+          <!-- Mode Switcher -->
+          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
+            <button type="button" onclick="setAuthMode('signin')" id="auth-tab-signin" class="py-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-sm">
+              Sign In
+            </button>
+            <button type="button" onclick="setAuthMode('signup')" id="auth-tab-signup" class="py-2 rounded-xl text-xs font-bold transition text-slate-500">
+              New Sign Up
+            </button>
+          </div>
 
-        <!-- Cadre Rule Callout -->
-        <div id="balances-rule-note" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1"></div>
+          <!-- Error Box -->
+          <div id="auth-error-box" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800"></div>
 
-        <!-- Leave & Off Breakdown -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Monthly Leave & Off Breakdown</h3>
-          <div id="summary-breakdown" class="space-y-2 text-xs"></div>
-        </div>
-
-        <!-- Recent Activity Log -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span>Recent Activity (<span id="summary-cadre-name">SA</span>)</span>
-          </h3>
-          <div id="recent-activity-list" class="space-y-1.5 text-xs"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: HOLIDAYS (2026 & 2027) ==================== -->
-      <section id="tab-holidays" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <!-- SIGN IN FORM -->
+          <form id="signin-form" onsubmit="handleSignInSubmit(event)" class="space-y-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Trichy Postal Circle Holidays</h2>
-              <p class="text-[11px] text-slate-500">2026 & 2027 Effective (EH) & Restricted (RH) Holidays</p>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Employee ID</label>
+              <input type="text" id="signin-empid" required autocomplete="username" placeholder="e.g., 10294812" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
             </div>
-            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Date-Locked</span>
-          </div>
 
-          <!-- Year & Type Filters -->
-          <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
-            <button type="button" onclick="setHolidayFilter('ALL')" id="hol-filter-ALL" class="py-1.5 rounded-lg text-[11px] font-bold transition">All</button>
-            <button type="button" onclick="setHolidayFilter('2026')" id="hol-filter-2026" class="py-1.5 rounded-lg text-[11px] font-bold transition">2026</button>
-            <button type="button" onclick="setHolidayFilter('2027')" id="hol-filter-2027" class="py-1.5 rounded-lg text-[11px] font-bold transition">2027</button>
-            <button type="button" onclick="setHolidayFilter('EH')" id="hol-filter-EH" class="py-1.5 rounded-lg text-[11px] font-bold transition">EH Only</button>
-          </div>
-        </div>
-
-        <div id="all-holidays-container" class="space-y-2"></div>
-      </section>
-
-      <!-- ==================== TAB 4: PROFILE & BACKUP ==================== -->
-      <section id="tab-profile" class="hidden space-y-3">
-        <!-- Staff Details Card -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="id-card" class="w-4 h-4 text-indigo-600"></i>
-              <span>Staff Profile & Cadre</span>
-            </h2>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Trichy HRO</span>
-          </div>
-
-          <div class="grid grid-cols-1 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Staff Name</label>
-              <input type="text" id="profile-name" oninput="saveProfileMeta()" placeholder="e.g., R. Karthikeyan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+              <div class="relative">
+                <input type="password" id="signin-password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <button type="button" onclick="togglePasswordVisibility('signin-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 px-1.5 py-0.5">
+                  Show
+                </button>
+              </div>
             </div>
+
+            <button type="submit" id="btn-signin-submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4 text-amber-400"></i>
+              <span>Sign In to My Attendance</span>
+            </button>
+
+            <div class="pt-1 flex items-center justify-between text-[11px]">
+              <button type="button" onclick="showForgotPasswordHelp()" class="font-semibold text-indigo-600 hover:underline">
+                Login / Password Help
+              </button>
+              <button type="button" onclick="openFirebaseConfigModal()" class="font-medium text-slate-400 hover:text-slate-600">
+                Firebase Keys
+              </button>
+            </div>
+          </form>
+
+          <!-- NEW SIGN UP FORM -->
+          <form id="signup-form" onsubmit="handleSignUpSubmit(event)" class="hidden space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Staff Full Name</label>
+              <input type="text" id="signup-name" required placeholder="e.g., R. Karthikeyan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Employee ID</label>
-                <input type="text" id="profile-empid" oninput="saveProfileMeta()" placeholder="e.g., 10294812" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Employee ID</label>
+                <input type="text" id="signup-empid" required placeholder="e.g., 10294812" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Active Cadre</label>
-                <select id="profile-cadre-select" onchange="setActiveCadre(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900">
-                  <option value="SA">SA (Sorting Assistant)</option>
-                  <option value="MTS">MTS (Multitasking Staff)</option>
-                  <option value="GDS">GDS (Gramin Dak Sevak)</option>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Cadre</label>
+                <select id="signup-cadre" onchange="onSignUpCadreChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="SA">SA (Sorting Asst.)</option>
+                  <option value="MTS">MTS</option>
+                  <option value="GDS">GDS</option>
                 </select>
               </div>
             </div>
-          </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Primary Unit</label>
+                <select id="signup-unit" onchange="onSignUpUnitChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Set</label>
+                <select id="signup-set" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Create Password (Min 6 chars)</label>
+              <div class="relative">
+                <input type="password" id="signup-password" required minlength="6" autocomplete="new-password" placeholder="Create a strong password" class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <button type="button" onclick="togglePasswordVisibility('signup-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 px-1.5 py-0.5">
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-signup-submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Create Account & Start</span>
+            </button>
+
+            <p class="text-[10.5px] text-slate-500 leading-relaxed">
+              First registered user becomes <strong>Primary Admin</strong>. Subsequent staff Employee IDs must be pre-approved by Admin.
+            </p>
+          </form>
         </div>
+      </div>
 
-        <!-- Default Shift Configuration (Strictly Filtered by Active Cadre) -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
-              <span>Default Duty Shift (<span id="profile-default-cadre-label">SA</span>)</span>
+      <footer class="text-center py-3 text-[11px] text-slate-400">
+        Trichy HRO RMS • Offline-First + Firebase Cloud Sync
+      </footer>
+    </div>
+
+    <!-- ==================== VIEW B: MAIN LOGGED-IN APP SHELL ==================== -->
+    <div id="main-app-view" class="hidden flex-1 flex flex-col">
+
+      <!-- Top App Header -->
+      <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-3.5 pb-3 shadow-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-inner shrink-0">
+              <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-base font-bold tracking-tight truncate">My Attendance</h1>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">v2.7.0</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate" id="header-subtitle">Trichy HRO Staff • SA Cadre</p>
+            </div>
+          </div>
+
+          <!-- Cloud / Offline Sync Status Pill -->
+          <button type="button" onclick="manualSyncNow()" id="sync-badge" title="Tap to sync now" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium shrink-0 active:scale-95 transition">
+            <span id="sync-badge-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="sync-badge-text">Cloud Synced</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="flex-1 pb-24 px-3.5 pt-3.5 space-y-3.5">
+
+        <!-- ==================== TAB 1: CALENDAR ==================== -->
+        <section id="tab-calendar" class="space-y-3">
+          <!-- Quick Default Duty Strip -->
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="active-cadre-tag" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">SA</span>
+                <span id="active-offg-tag" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-300">OFFG. MTS</span>
+                <span class="text-[11px] font-medium text-slate-500">Default Shift</span>
+              </div>
+              <p id="default-shift-summary" class="text-xs font-semibold text-slate-800 truncate mt-0.5">TMO/1 • MA (06:00 AM – 02:00 PM)</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="jumpToToday()" title="Jump to Today" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 active:scale-95 transition">
+                Today
+              </button>
+              <button type="button" onclick="openDateSheet(getTodayOrSelectedStr())" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Log</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly Interactive Calendar Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-3.5 py-3 flex items-center justify-between border-b border-slate-100">
+              <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div class="text-center">
+                <h2 id="calendar-month-label" class="text-sm font-bold text-slate-900">December 2026</h2>
+                <p class="text-[10px] font-medium text-slate-500">Tap any date to mark Duty, Leave, or Off</p>
+              </div>
+              <button type="button" onclick="changeMonth(1)" aria-label="Next Month" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 bg-slate-50/90 border-b border-slate-100 text-center py-2">
+              <span class="text-[10px] font-extrabold uppercase text-rose-600">Sun</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Mon</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Tue</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Wed</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Thu</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Fri</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Sat</span>
+            </div>
+
+            <!-- Dynamic Calendar Grid -->
+            <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+
+            <!-- Compact Legend -->
+            <div class="px-3 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium text-slate-600">
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Duty</div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span> Night Set</div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600 inline-block"></span> Offg. MTS</div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span> REST / WO</div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Leave</div>
+              <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> EH / RH</div>
+            </div>
+          </div>
+
+          <!-- Upcoming / Current Month Official Trichy HRO Holidays -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>This Month's EH / RH Holidays</span>
+              </h3>
+              <button type="button" onclick="switchTab('holidays')" class="text-[10px] font-semibold text-indigo-600 hover:underline">View All 2026–27 →</button>
+            </div>
+            <div id="month-holidays-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: BALANCES & CYCLE ==================== -->
+        <section id="tab-balances" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Balances & 28-Day Cycle</h2>
+              <p id="summary-month-label" class="text-xs text-slate-500">December 2026 • SA Cadre</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeMonth(-1)" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="changeMonth(1)" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly Duty & Night-Set KPI Grid -->
+          <div id="summary-kpis" class="grid grid-cols-2 gap-2.5"></div>
+
+          <!-- Leave Balance Cards Header -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Live Leave Balances (<span id="bal-cadre-title">SA</span>)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Auto-disabled at zero balance in Avail Leave.</p>
+            </div>
+            <button type="button" onclick="confirmResetCadreBalances()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition">
+              Reset Defaults
+            </button>
+          </div>
+
+          <!-- Cadre-Specific Balance Cards -->
+          <div id="balances-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+          <!-- Cadre Rule Callout -->
+          <div id="balances-rule-note" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1"></div>
+
+          <!-- Leave & Off Breakdown -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Monthly Leave & Off Breakdown</h3>
+            <div id="summary-breakdown" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Recent Activity Log -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Recent Activity (<span id="summary-cadre-name">SA</span>)</span>
             </h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Shows strictly <span class="font-semibold" id="profile-default-cadre-sub">SA</span> units, sub-roles, and timings.</p>
+            <div id="recent-activity-list" class="space-y-1.5 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: HOLIDAYS (2026 & 2027) ==================== -->
+        <section id="tab-holidays" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Trichy Postal Circle Holidays</h2>
+                <p class="text-[11px] text-slate-500">2026 & 2027 Effective (EH) & Restricted (RH) Holidays</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Date-Locked</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" onclick="setHolidayFilter('ALL')" id="hol-filter-ALL" class="py-1.5 rounded-lg text-[11px] font-bold transition">All</button>
+              <button type="button" onclick="setHolidayFilter('2026')" id="hol-filter-2026" class="py-1.5 rounded-lg text-[11px] font-bold transition">2026</button>
+              <button type="button" onclick="setHolidayFilter('2027')" id="hol-filter-2027" class="py-1.5 rounded-lg text-[11px] font-bold transition">2027</button>
+              <button type="button" onclick="setHolidayFilter('EH')" id="hol-filter-EH" class="py-1.5 rounded-lg text-[11px] font-bold transition">EH Only</button>
+            </div>
           </div>
 
-          <!-- GDS Default Mode Selector (Regular GDS vs Officiating MTS) -->
-          <div id="def-gds-mode-wrap" class="hidden">
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">GDS Duty Mode</label>
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-              <button type="button" onclick="setDefaultGdsMode('REGULAR')" id="def-gds-mode-REGULAR" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Regular GDS</button>
-              <button type="button" onclick="setDefaultGdsMode('OFFG_MTS')" id="def-gds-mode-OFFG_MTS" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Officiating MTS</button>
-            </div>
-          </div>
+          <div id="all-holidays-container" class="space-y-2"></div>
+        </section>
 
-          <div class="space-y-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">1. Unit</label>
-              <select id="def-unit" onchange="onDefaultUnitChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
+        <!-- ==================== TAB 4: PROFILE, SYNC & ADMIN ==================== -->
+        <section id="tab-profile" class="hidden space-y-3">
+          <!-- Staff Details & Account Card -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="id-card" class="w-4 h-4 text-indigo-600"></i>
+                <span>Staff Profile & Cadre</span>
+              </h2>
+              <span id="profile-role-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Trichy HRO</span>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">2. Set / Section</label>
-              <select id="def-set" onchange="onDefaultSetChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">3. Role & Timing</label>
-              <select id="def-option" onchange="onDefaultOptionChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
-            </div>
-            <div id="def-batch-wrapper" class="hidden">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">4. Night Rotation Batch</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="setDefaultBatch('Set A')" id="def-batch-A" class="py-2 rounded-xl border text-xs font-semibold transition">Set A</button>
-                <button type="button" onclick="setDefaultBatch('Set B')" id="def-batch-B" class="py-2 rounded-xl border text-xs font-semibold transition">Set B</button>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Staff Name</label>
+                <input type="text" id="profile-name" oninput="saveProfileMeta()" placeholder="e.g., R. Karthikeyan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Employee ID</label>
+                  <input type="text" id="profile-empid" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Active Cadre</label>
+                  <select id="profile-cadre-select" onchange="setActiveCadre(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <option value="SA">SA (Sorting Assistant)</option>
+                    <option value="MTS">MTS (Multitasking Staff)</option>
+                    <option value="GDS">GDS (Gramin Dak Sevak)</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
 
-          <div id="def-rule-preview" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600"></div>
-        </div>
-
-        <!-- 28-Day Cycle / Weekly Off Helper -->
-        <div id="cycle-helper-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="repeat" class="w-4 h-4 text-sky-600"></i>
-            <span>28-Day Cycle & Weekly Off Helper</span>
-          </h3>
-          <p class="text-[11px] text-slate-500" id="cycle-helper-desc">Set your Weekly Off day or 28-day cycle anchor date to highlight scheduled offs.</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Weekly Off Day</label>
-              <select id="profile-wo-day" onchange="saveProfileMeta()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
-                <option value="">None (Rotating)</option>
-                <option value="0">Sunday</option>
-                <option value="1">Monday</option>
-                <option value="2">Tuesday</option>
-                <option value="3">Wednesday</option>
-                <option value="4">Thursday</option>
-                <option value="5">Friday</option>
-                <option value="6">Saturday</option>
-              </select>
+          <!-- Cloud Sync & Offline Status Card -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i>
+                <span>Offline & Cloud Sync</span>
+              </h3>
+              <span id="profile-sync-status-text" class="text-[11px] font-bold text-emerald-700">Synced</span>
             </div>
-            <div id="fno-anchor-wrap">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">28-Day Cycle Start</label>
-              <input type="date" id="profile-cycle-start" onchange="saveProfileMeta()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Backup, Restore & Safe PWA Update -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="database-backup" class="w-4 h-4 text-amber-600"></i>
-              <span>Data Backup & App Updates</span>
-            </h3>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-700">
-              <input type="checkbox" id="profile-drive-sync" onchange="toggleDriveAutoBackup()" class="rounded text-slate-900 focus:ring-slate-900" />
-              <span>Drive Auto-Sync</span>
-            </label>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition flex items-center justify-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Export JSON</span>
-            </button>
-            <label class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-200 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Restore JSON</span>
-              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-            </label>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-semibold text-slate-800">My Attendance • v2.6.2</p>
-              <p class="text-[10px] text-slate-500">Refreshes cache safely; preserves all local records.</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="resetDemoData()" class="px-2.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100 active:scale-95 transition">
-                Reset Demo
+            <p id="profile-last-sync-time" class="text-[11px] text-slate-500">All entries are saved offline on this device and automatically uploaded whenever internet is connected.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="manualSyncNow()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                <span>Sync Now</span>
               </button>
-              <button type="button" onclick="checkForAppUpdates()" id="btn-check-update" class="px-2.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 active:scale-95 transition flex items-center gap-1">
+              <button type="button" onclick="confirmSignOut()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Default Shift Configuration (Strictly Filtered by Active Cadre) -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+                <span>Default Duty Shift (<span id="profile-default-cadre-label">SA</span>)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Shows strictly <span class="font-semibold" id="profile-default-cadre-sub">SA</span> units, sub-roles, and timings.</p>
+            </div>
+
+            <!-- GDS Default Mode Selector (Regular GDS vs Officiating MTS) -->
+            <div id="def-gds-mode-wrap" class="hidden">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">GDS Duty Mode</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" onclick="setDefaultGdsMode('REGULAR')" id="def-gds-mode-REGULAR" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Regular GDS</button>
+                <button type="button" onclick="setDefaultGdsMode('OFFG_MTS')" id="def-gds-mode-OFFG_MTS" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Officiating MTS</button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">1. Unit</label>
+                <select id="def-unit" onchange="onDefaultUnitChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">2. Set / Section</label>
+                <select id="def-set" onchange="onDefaultSetChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">3. Role & Timing</label>
+                <select id="def-option" onchange="onDefaultOptionChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white"></select>
+              </div>
+              <div id="def-batch-wrapper" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">4. Night Rotation Batch</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="setDefaultBatch('Set A')" id="def-batch-A" class="py-2 rounded-xl border text-xs font-semibold transition">Set A</button>
+                  <button type="button" onclick="setDefaultBatch('Set B')" id="def-batch-B" class="py-2 rounded-xl border text-xs font-semibold transition">Set B</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="def-rule-preview" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600"></div>
+          </div>
+
+          <!-- 28-Day Cycle / Weekly Off Helper -->
+          <div id="cycle-helper-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="repeat" class="w-4 h-4 text-sky-600"></i>
+              <span>28-Day Cycle & Weekly Off Helper</span>
+            </h3>
+            <p class="text-[11px] text-slate-500" id="cycle-helper-desc">Set your Weekly Off day or 28-day cycle anchor date to highlight scheduled offs.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Weekly Off Day</label>
+                <select id="profile-wo-day" onchange="saveProfileMeta()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                  <option value="">None (Rotating)</option>
+                  <option value="0">Sunday</option>
+                  <option value="1">Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                </select>
+              </div>
+              <div id="fno-anchor-wrap">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">28-Day Cycle Start</label>
+                <input type="date" id="profile-cycle-start" onchange="saveProfileMeta()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ADMIN PANEL: ALLOWED EMPLOYEE IDS (Shown only for Primary Admin) -->
+          <div id="admin-whitelist-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                <span>Admin: Staff Sign-Up Whitelist</span>
+              </h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Admin Only</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Add Employee IDs here to authorize Trichy HRO staff to create their accounts in <strong>New Sign Up</strong>.</p>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="admin-new-empid" placeholder="Employee ID" class="col-span-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              <input type="text" id="admin-new-name" placeholder="Staff Name" class="col-span-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              <button type="button" onclick="adminAddAllowedEmployee()" class="col-span-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                + Approve ID
+              </button>
+            </div>
+            <div id="admin-allowed-list" class="space-y-1.5 max-h-44 overflow-y-auto text-xs"></div>
+          </div>
+
+          <!-- Backup, Restore & PWA Kit -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="database-backup" class="w-4 h-4 text-amber-600"></i>
+                <span>JSON Backup & PWA Kit</span>
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export JSON</span>
+              </button>
+              <label class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-200 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Restore JSON</span>
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">My Attendance • v2.7.0</p>
+                <p class="text-[10px] text-slate-500">Refresh app cache safely without losing records.</p>
+              </div>
+              <button type="button" onclick="checkForAppUpdates()" id="btn-check-update" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 active:scale-95 transition flex items-center gap-1 shrink-0">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span>Update</span>
               </button>
             </div>
-          </div>
 
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-semibold text-slate-800">GitHub Pages & PWABuilder Kit</p>
-              <p class="text-[10px] text-slate-500">Downloads manifest.json, sw.js & 512px app icon.</p>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">GitHub Pages & PWABuilder Kit</p>
+                <p class="text-[10px] text-slate-500">Downloads manifest.json, sw.js & 512px icon.</p>
+              </div>
+              <button type="button" onclick="downloadGitHubPwaBundle()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 active:scale-95 transition flex items-center gap-1.5 shrink-0 shadow-sm">
+                <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                <span>Download PWA Kit</span>
+              </button>
             </div>
-            <button type="button" onclick="downloadGitHubPwaBundle()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 active:scale-95 transition flex items-center gap-1.5 shrink-0 shadow-sm">
-              <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
-              <span>Download PWA Kit</span>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-30 grid grid-cols-4 gap-1 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+        <button type="button" onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-900 bg-slate-100 font-semibold transition">
+          <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
+          <span class="text-[11px]">Calendar</span>
+        </button>
+        <button type="button" onclick="switchTab('balances')" id="nav-balances" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="wallet-cards" class="w-4 h-4 mb-0.5"></i>
+          <span class="text-[11px]">Balances</span>
+        </button>
+        <button type="button" onclick="switchTab('holidays')" id="nav-holidays" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
+          <span class="text-[11px]">Holidays</span>
+        </button>
+        <button type="button" onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="user-cog" class="w-4 h-4 mb-0.5"></i>
+          <span class="text-[11px]">Profile</span>
+        </button>
+      </nav>
+
+      <!-- ==================== DATE-TAP BOTTOM SHEET MODAL ==================== -->
+      <div id="date-sheet-backdrop" onclick="closeDateSheet()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden transition-opacity"></div>
+
+      <div id="date-sheet" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white rounded-t-3xl shadow-2xl z-50 hidden sheet-animate max-h-[88vh] flex flex-col border-t border-slate-200">
+        <!-- Sheet Handle & Header -->
+        <div class="px-4 pt-2.5 pb-3 border-b border-slate-100 shrink-0">
+          <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="sheet-date-title" class="text-base font-bold text-slate-900">Friday, 25 Dec 2026</h3>
+                <span id="sheet-cadre-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">SA</span>
+              </div>
+              <p id="sheet-date-subtitle" class="text-xs text-slate-500 mt-0.5">No entry recorded yet</p>
+            </div>
+            <button type="button" onclick="closeDateSheet()" aria-label="Close" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+              <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
-        </div>
-      </section>
 
-    </main>
+          <div id="sheet-holiday-banner" class="hidden mt-2.5 px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2"></div>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-30 grid grid-cols-4 gap-1 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-      <button type="button" onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-900 bg-slate-100 font-semibold transition">
-        <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[11px]">Calendar</span>
-      </button>
-      <button type="button" onclick="switchTab('balances')" id="nav-balances" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
-        <i data-lucide="wallet-cards" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[11px]">Balances</span>
-      </button>
-      <button type="button" onclick="switchTab('holidays')" id="nav-holidays" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
-        <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[11px]">Holidays</span>
-      </button>
-      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
-        <i data-lucide="user-cog" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[11px]">Profile</span>
-      </button>
-    </nav>
-
-    <!-- ==================== DATE-TAP BOTTOM SHEET MODAL ==================== -->
-    <div id="date-sheet-backdrop" onclick="closeDateSheet()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden transition-opacity"></div>
-
-    <div id="date-sheet" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white rounded-t-3xl shadow-2xl z-50 hidden sheet-animate max-h-[88vh] flex flex-col border-t border-slate-200">
-      <!-- Sheet Handle & Header -->
-      <div class="px-4 pt-2.5 pb-3 border-b border-slate-100 shrink-0">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 id="sheet-date-title" class="text-base font-bold text-slate-900">Friday, 25 Dec 2026</h3>
-              <span id="sheet-cadre-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">SA</span>
-            </div>
-            <p id="sheet-date-subtitle" class="text-xs text-slate-500 mt-0.5">No entry recorded yet</p>
+          <div class="mt-3 grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" onclick="setSheetMode('duty')" id="sheet-tab-duty" class="py-1.5 rounded-lg text-xs font-semibold transition">Mark Duty</button>
+            <button type="button" onclick="setSheetMode('leave')" id="sheet-tab-leave" class="py-1.5 rounded-lg text-xs font-semibold transition">Avail Leave</button>
+            <button type="button" onclick="setSheetMode('off')" id="sheet-tab-off" class="py-1.5 rounded-lg text-xs font-semibold transition">Mark Off</button>
           </div>
-          <button type="button" onclick="closeDateSheet()" aria-label="Close" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
         </div>
 
-        <!-- Holiday / Special Day Banner inside Sheet -->
-        <div id="sheet-holiday-banner" class="hidden mt-2.5 px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2"></div>
-
-        <!-- Sheet Action Tabs -->
-        <div class="mt-3 grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="setSheetMode('duty')" id="sheet-tab-duty" class="py-1.5 rounded-lg text-xs font-semibold transition">Mark Duty</button>
-          <button type="button" onclick="setSheetMode('leave')" id="sheet-tab-leave" class="py-1.5 rounded-lg text-xs font-semibold transition">Avail Leave</button>
-          <button type="button" onclick="setSheetMode('off')" id="sheet-tab-off" class="py-1.5 rounded-lg text-xs font-semibold transition">Mark Off</button>
-        </div>
-      </div>
-
-      <!-- Sheet Scrollable Body -->
-      <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
-
-        <!-- MODE 1: MARK DUTY -->
-        <div id="sheet-panel-duty" class="space-y-3">
-          <!-- GDS Duty Mode Switcher (Regular GDS vs Officiating MTS) -->
-          <div id="sheet-gds-mode-wrapper" class="hidden bg-purple-50/80 border border-purple-200 rounded-2xl p-2.5 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1">
-                <i data-lucide="briefcase" class="w-3.5 h-3.5 text-purple-700"></i>
-                <span>GDS Duty Mode</span>
-              </span>
-              <span class="text-[10px] font-semibold text-purple-700">Officiating MTS Supported</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
-              <button type="button" onclick="setSheetGdsMode('REGULAR')" id="sheet-gds-mode-REGULAR" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Regular GDS Duty</button>
-              <button type="button" onclick="setSheetGdsMode('OFFG_MTS')" id="sheet-gds-mode-OFFG_MTS" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Officiating MTS Duty</button>
-            </div>
-          </div>
-
-          <!-- 1-Tap Quick Mark Default Duty -->
-          <button type="button" id="btn-quick-default-duty" onclick="applyQuickDefaultDuty()" class="w-full p-3 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white text-left shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-                <i data-lucide="zap" class="w-3 h-3"></i>
-                <span>1-Tap Quick Mark Default Duty</span>
+        <!-- Sheet Scrollable Body -->
+        <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+          <!-- MODE 1: MARK DUTY -->
+          <div id="sheet-panel-duty" class="space-y-3">
+            <!-- GDS Duty Mode Switcher (Regular GDS vs Officiating MTS) -->
+            <div id="sheet-gds-mode-wrapper" class="hidden bg-purple-50/80 border border-purple-200 rounded-2xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1">
+                  <i data-lucide="briefcase" class="w-3.5 h-3.5 text-purple-700"></i>
+                  <span>GDS Duty Mode</span>
+                </span>
+                <span class="text-[10px] font-semibold text-purple-700">Officiating MTS Supported</span>
               </div>
-              <p id="quick-default-label" class="text-xs font-semibold truncate mt-0.5">TMO/1 • MA (06:00 AM – 02:00 PM)</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">Apply</span>
-          </button>
-
-          <!-- Cascading Roster Selectors -->
-          <div class="space-y-2.5 pt-1">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Unit</label>
-              <select id="sheet-unit" onchange="onSheetUnitChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Set / Section</label>
-              <select id="sheet-set" onchange="onSheetSetChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Role & Duty Timing</label>
-              <select id="sheet-option" onchange="onSheetOptionChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
-            </div>
-
-            <!-- Night Set A / B Selector (Shown ONLY when option.hasSetAB is true) -->
-            <div id="sheet-batch-wrapper" class="hidden">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Rotation Set</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="setSheetBatch('Set A')" id="sheet-batch-A" class="py-2.5 rounded-xl border text-xs font-bold transition">Set A</button>
-                <button type="button" onclick="setSheetBatch('Set B')" id="sheet-batch-B" class="py-2.5 rounded-xl border text-xs font-bold transition">Set B</button>
+              <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
+                <button type="button" onclick="setSheetGdsMode('REGULAR')" id="sheet-gds-mode-REGULAR" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Regular GDS Duty</button>
+                <button type="button" onclick="setSheetGdsMode('OFFG_MTS')" id="sheet-gds-mode-OFFG_MTS" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Officiating MTS Duty</button>
               </div>
             </div>
+
+            <!-- 1-Tap Quick Mark Default Duty -->
+            <button type="button" id="btn-quick-default-duty" onclick="applyQuickDefaultDuty()" class="w-full p-3 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white text-left shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                  <i data-lucide="zap" class="w-3 h-3"></i>
+                  <span>1-Tap Quick Mark Default Duty</span>
+                </div>
+                <p id="quick-default-label" class="text-xs font-semibold truncate mt-0.5">TMO/1 • MA (06:00 AM – 02:00 PM)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-bold shrink-0">Apply</span>
+            </button>
+
+            <!-- Cascading Roster Selectors -->
+            <div class="space-y-2.5 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Unit</label>
+                <select id="sheet-unit" onchange="onSheetUnitChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Set / Section</label>
+                <select id="sheet-set" onchange="onSheetSetChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Role & Duty Timing</label>
+                <select id="sheet-option" onchange="onSheetOptionChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"></select>
+              </div>
+
+              <div id="sheet-batch-wrapper" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Night Rotation Set</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="setSheetBatch('Set A')" id="sheet-batch-A" class="py-2.5 rounded-xl border text-xs font-bold transition">Set A</button>
+                  <button type="button" onclick="setSheetBatch('Set B')" id="sheet-batch-B" class="py-2.5 rounded-xl border text-xs font-bold transition">Set B</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sheet-duty-preview" class="p-3 rounded-2xl border text-xs space-y-1"></div>
+
+            <button type="button" id="btn-save-duty" onclick="saveDutyEntry()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition">
+              Save Duty Entry
+            </button>
           </div>
 
-          <!-- Live Automation & Eligibility Preview -->
-          <div id="sheet-duty-preview" class="p-3 rounded-2xl border text-xs space-y-1"></div>
+          <!-- MODE 2: AVAIL LEAVE -->
+          <div id="sheet-panel-leave" class="hidden space-y-3">
+            <p class="text-[11px] text-slate-500">Select a leave type below. Zero-balance leaves and non-matching EH/RH dates are locked automatically.</p>
+            <div id="sheet-leave-grid" class="grid grid-cols-2 gap-2"></div>
+            <div id="sheet-leave-note" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600"></div>
+          </div>
 
-          <button type="button" id="btn-save-duty" onclick="saveDutyEntry()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition">
-            Save Duty Entry
+          <!-- MODE 3: MARK OFF (REST / WO / FNO) -->
+          <div id="sheet-panel-off" class="hidden space-y-3">
+            <p class="text-[11px] text-slate-500" id="sheet-off-hint">Mark a scheduled off day. For SA/MTS, marking duty later on a REST/WO/FNO date awards +1 Comp-Off.</p>
+            <div id="sheet-off-grid" class="grid grid-cols-1 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Sheet Footer: Clear / Reset Date -->
+        <div id="sheet-clear-footer" class="px-4 py-3 border-t border-slate-100 bg-slate-50 shrink-0 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Need to undo this date?</span>
+          <button type="button" onclick="clearDateEntry()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear / Reset Date</span>
           </button>
         </div>
-
-        <!-- MODE 2: AVAIL LEAVE -->
-        <div id="sheet-panel-leave" class="hidden space-y-3">
-          <p class="text-[11px] text-slate-500">Select a leave type below. Zero-balance leaves and non-matching EH/RH dates are locked automatically.</p>
-          <div id="sheet-leave-grid" class="grid grid-cols-2 gap-2"></div>
-          <div id="sheet-leave-note" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600"></div>
-        </div>
-
-        <!-- MODE 3: MARK OFF (REST / WO / FNO) -->
-        <div id="sheet-panel-off" class="hidden space-y-3">
-          <p class="text-[11px] text-slate-500" id="sheet-off-hint">Mark a scheduled off day. For SA/MTS, marking duty later on a REST/WO/FNO date awards +1 Comp-Off.</p>
-          <div id="sheet-off-grid" class="grid grid-cols-1 gap-2"></div>
-        </div>
-
       </div>
 
-      <!-- Sheet Footer: Clear / Reset Date -->
-      <div id="sheet-clear-footer" class="px-4 py-3 border-t border-slate-100 bg-slate-50 shrink-0 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-500">Need to undo this date?</span>
-        <button type="button" onclick="clearDateEntry()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 active:scale-95 transition flex items-center gap-1">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          <span>Clear / Reset Date</span>
-        </button>
-      </div>
     </div>
-
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // =========================================================================
-    // 1. OFFICIAL TRICHY HRO / POSTAL HOLIDAYS (2026 & 2027)
+    // 1. FIREBASE CONFIGURATION (AUTO-DETECTS CANVAS OR GITHUB PAGES CONFIG)
+    // =========================================================================
+    // Paste your Firebase Web App config object below before uploading to GitHub
+    // (or tap "Paste Firebase Config Now" directly on the app's login screen):
+    const HARDCODED_FIREBASE_CONFIG = null;
+    /* Example:
+    const HARDCODED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.firebasestorage.app",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef"
+    };
+    */
+
+    const FB_CONFIG_STORAGE_KEY = 'trichy_hro_firebase_config_v1';
+    const OFFLINE_CACHE_KEY = 'trichy_hro_offline_cloud_v270';
+    const INTERNAL_DOMAIN = '@trichy-hro.internal';
+
+    const isCanvasEnv = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    let firebaseApp = null;
+    let auth = null;
+    let db = null;
+    let isFirebaseReady = false;
+
+    function resolveFirebaseConfig() {
+      if (isCanvasEnv) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {
+          console.error('Invalid __firebase_config:', e);
+        }
+      }
+      if (HARDCODED_FIREBASE_CONFIG && HARDCODED_FIREBASE_CONFIG.apiKey) {
+        return HARDCODED_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function initFirebaseClient() {
+      const cfg = resolveFirebaseConfig();
+      const banner = document.getElementById('firebase-config-banner');
+      if (!cfg || !cfg.apiKey) {
+        isFirebaseReady = false;
+        if (banner) banner.classList.remove('hidden');
+        return false;
+      }
+      try {
+        firebaseApp = initializeApp(cfg);
+        auth = getAuth(firebaseApp);
+        db = getFirestore(firebaseApp);
+        isFirebaseReady = true;
+        if (banner) banner.classList.add('hidden');
+        return true;
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        isFirebaseReady = false;
+        if (banner) banner.classList.remove('hidden');
+        return false;
+      }
+    }
+
+    function getUserDocRef(uid) {
+      return isCanvasEnv
+        ? doc(db, 'artifacts', appId, 'users', uid, 'attendance_data', 'state')
+        : doc(db, 'users', uid);
+    }
+
+    function getMetaDocRef() {
+      return isCanvasEnv
+        ? doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'meta')
+        : doc(db, 'app_config', 'meta');
+    }
+
+    function getAllowedEmpDocRef(empId) {
+      return isCanvasEnv
+        ? doc(db, 'artifacts', appId, 'public', 'data', 'allowed_employees', empId)
+        : doc(db, 'allowed_employees', empId);
+    }
+
+    function getAllowedEmpCollectionRef() {
+      return isCanvasEnv
+        ? collection(db, 'artifacts', appId, 'public', 'data', 'allowed_employees')
+        : collection(db, 'allowed_employees');
+    }
+
+    // =========================================================================
+    // 2. OFFICIAL TRICHY HRO / POSTAL HOLIDAYS (2026 & 2027)
     // =========================================================================
     const HOLIDAYS = {
-      // 2026
       '2026-01-01': { type: 'RH', name: "New Year's Day" },
       '2026-01-15': { type: 'EH', name: 'Pongal' },
       '2026-01-16': { type: 'RH', name: 'Thiruvalluvar Day' },
@@ -573,7 +870,6 @@
       '2026-11-24': { type: 'EH', name: "Guru Nanak's Birthday" },
       '2026-12-24': { type: 'RH', name: 'Christmas Eve' },
       '2026-12-25': { type: 'EH', name: 'Christmas Day' },
-      // 2027
       '2027-01-01': { type: 'RH', name: "New Year's Day" },
       '2027-01-15': { type: 'EH', name: 'Pongal' },
       '2027-01-16': { type: 'RH', name: 'Thiruvalluvar Day' },
@@ -590,7 +886,7 @@
     };
 
     // =========================================================================
-    // 2. STRICTLY SEPARATED CADRE ROSTERS (SA, MTS, GDS)
+    // 3. STRICTLY SEPARATED CADRE ROSTERS (SA, MTS, GDS)
     // =========================================================================
     const ROSTERS = {
       SA: {
@@ -738,8 +1034,8 @@
     };
 
     const DEFAULT_BALANCES = {
-      SA: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 1 },
-      MTS: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 1 },
+      SA: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 0 },
+      MTS: { CL: 8, EL: 30, HPL: 20, RH: 2, CO: 0 },
       GDS: { PL: 10, EMER: 5 }
     };
 
@@ -750,43 +1046,66 @@
     };
 
     // =========================================================================
-    // 3. STATE & STORAGE MANAGEMENT (v2.6.2)
+    // 4. OFFLINE-FIRST + CLOUD SYNC STATE ENGINE (v2.7.0)
     // =========================================================================
-    const STORAGE_KEY = 'trichy_hro_attendance_v262';
-
-    let state = {
-      version: '2.6.2',
-      activeCadre: 'SA',
-      holidayFilter: 'ALL',
-      viewYear: 2026,
-      viewMonth: 11, // December 2026
-      selectedDate: '2026-12-03',
-      profile: {
-        name: 'R. Karthikeyan',
-        empId: 'HRO-2601',
-        weeklyOffDay: '0',
-        cycleStart: '2026-12-01',
-        driveAutoSync: true
-      },
-      cadres: {
-        SA: {
-          balances: { ...DEFAULT_BALANCES.SA },
-          defaultShift: { ...DEFAULT_SHIFTS.SA },
-          records: {}
-        },
-        MTS: {
-          balances: { ...DEFAULT_BALANCES.MTS },
-          defaultShift: { ...DEFAULT_SHIFTS.MTS },
-          records: {}
-        },
-        GDS: {
-          balances: { ...DEFAULT_BALANCES.GDS },
-          plOverrides: {},
-          defaultShift: { ...DEFAULT_SHIFTS.GDS },
-          records: {}
-        }
+    function createCleanUserState(meta = {}) {
+      const now = new Date();
+      const cadre = ROSTERS[meta.cadre] ? meta.cadre : 'SA';
+      const defShifts = structuredClone(DEFAULT_SHIFTS);
+      if (meta.unit && ROSTERS[cadre][meta.unit]) {
+        defShifts[cadre].unit = meta.unit;
+        const sets = ROSTERS[cadre][meta.unit];
+        const chosenSet = (meta.set && sets[meta.set]) ? meta.set : Object.keys(sets)[0];
+        defShifts[cadre].set = chosenSet;
+        defShifts[cadre].optionId = sets[chosenSet][0].id;
       }
+
+      return {
+        version: '2.7.0',
+        activeCadre: cadre,
+        holidayFilter: 'ALL',
+        viewYear: now.getFullYear(),
+        viewMonth: now.getMonth(),
+        selectedDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+        profile: {
+          name: meta.name || '',
+          empId: meta.empId || '',
+          weeklyOffDay: '0',
+          cycleStart: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`,
+          isAdmin: Boolean(meta.isAdmin)
+        },
+        cadres: {
+          SA: {
+            balances: { ...DEFAULT_BALANCES.SA },
+            defaultShift: { ...defShifts.SA },
+            records: {}
+          },
+          MTS: {
+            balances: { ...DEFAULT_BALANCES.MTS },
+            defaultShift: { ...defShifts.MTS },
+            records: {}
+          },
+          GDS: {
+            balances: { ...DEFAULT_BALANCES.GDS },
+            plOverrides: {},
+            defaultShift: { ...defShifts.GDS },
+            records: {}
+          }
+        }
+      };
+    }
+
+    let cloudCache = {
+      session: null,
+      pendingSync: false,
+      lastSyncedAt: 0,
+      localUpdatedAt: 0,
+      appState: createCleanUserState()
     };
+
+    let state = cloudCache.appState;
+    let isSyncingNow = false;
+    let syncDebounceTimer = null;
 
     let sheetState = {
       dateStr: '2026-12-03',
@@ -798,92 +1117,704 @@
       batch: 'Set A'
     };
 
-    function seedDemoData() {
-      state.cadres.SA.records = {
-        '2026-12-01': { kind: 'duty', unit: 'TMO', set: 'TMO/1', optionId: 'sa-tmo1-ma', label: 'MA', timing: '06:00 AM – 02:00 PM' },
-        '2026-12-02': { kind: 'duty', unit: 'TMO', set: 'TMO/3', optionId: 'sa-tmo3-cma', label: 'CMA', timing: '08:00 PM – 08:40 AM', batch: 'Set A' },
-        '2026-12-03': { kind: 'off', offType: 'REST', autoGenerated: true, sourceDate: '2026-12-02' },
-        '2026-12-06': { kind: 'off', offType: 'WO' },
-        '2026-12-24': { kind: 'leave', leaveType: 'RH' }
+    // Seamless migration from earlier Firestore user documents + v2.7.0 normalization
+    function normalizeAppState(raw) {
+      const legacyCadre = ROSTERS[raw?.profile?.cadre] ? raw.profile.cadre : 'SA';
+      const base = createCleanUserState({
+        name: raw?.profile?.name || '',
+        empId: raw?.profile?.empId || '',
+        cadre: raw?.activeCadre || legacyCadre,
+        unit: raw?.profile?.unit,
+        set: raw?.profile?.set,
+        isAdmin: Boolean(raw?.profile?.isAdmin)
+      });
+      if (!raw || typeof raw !== 'object') return base;
+
+      const normalized = {
+        ...base,
+        ...raw,
+        activeCadre: ROSTERS[raw.activeCadre] ? raw.activeCadre : legacyCadre,
+        version: '2.7.0',
+        profile: { ...base.profile, ...(raw.profile || {}) },
+        cadres: {
+          SA: {
+            balances: { ...base.cadres.SA.balances, ...(raw.cadres?.SA?.balances || {}) },
+            defaultShift: { ...base.cadres.SA.defaultShift, ...(raw.cadres?.SA?.defaultShift || {}) },
+            records: raw.cadres?.SA?.records || {}
+          },
+          MTS: {
+            balances: { ...base.cadres.MTS.balances, ...(raw.cadres?.MTS?.balances || {}) },
+            defaultShift: { ...base.cadres.MTS.defaultShift, ...(raw.cadres?.MTS?.defaultShift || {}) },
+            records: raw.cadres?.MTS?.records || {}
+          },
+          GDS: {
+            balances: {
+              PL: raw.cadres?.GDS?.balances?.PL ?? base.cadres.GDS.balances.PL,
+              EMER: raw.cadres?.GDS?.balances?.EMER ?? base.cadres.GDS.balances.EMER
+            },
+            plOverrides: raw.cadres?.GDS?.plOverrides || {},
+            defaultShift: { ...base.cadres.GDS.defaultShift, ...(raw.cadres?.GDS?.defaultShift || {}) },
+            records: raw.cadres?.GDS?.records || {}
+          }
+        }
       };
-      state.cadres.MTS.records = {
-        '2026-12-01': { kind: 'duty', unit: 'RMS', set: 'RMS/1', optionId: 'mts-rms1', label: 'Day Duty', timing: '08:00 AM – 04:00 PM' },
-        '2026-12-02': { kind: 'duty', unit: 'RMS', set: 'RMS/2', optionId: 'mts-rms2-720', label: 'Late Night MTS (7:20 PM)', timing: '07:20 PM – 08:00 AM', batch: 'Set B' },
-        '2026-12-03': { kind: 'off', offType: 'REST', autoGenerated: true, sourceDate: '2026-12-02' }
-      };
-      state.cadres.GDS.records = {
-        '2026-12-01': { kind: 'duty', gdsMode: 'REGULAR', unit: 'TMO', set: 'TMO/1', optionId: 'gds-tmo1', label: 'Morning Duty', timing: '08:00 AM – 01:00 PM' },
-        '2026-12-02': { kind: 'duty', gdsMode: 'OFFG_MTS', unit: 'PH', set: 'PH/2', optionId: 'mts-ph2-smts', label: 'SMTS (Daily 6-hr)', timing: '11:00 PM – 05:00 AM', batch: 'Set A' },
-        '2026-12-25': { kind: 'duty', gdsMode: 'REGULAR', unit: 'RMS', set: 'RMS/2', optionId: 'gds-rms2', label: 'Early Morning Set', timing: '01:00 AM – 05:00 AM' },
-        '2026-12-26': { kind: 'leave', leaveType: 'EH', autoGenerated: true, sourceDate: '2026-12-25' }
-      };
+
+      // If upgrading an existing user document that stored balances at root:
+      if (!raw.cadres && raw.balances && typeof raw.balances === 'object') {
+        const targetCadre = normalized.activeCadre;
+        if (targetCadre === 'SA' || targetCadre === 'MTS') {
+          const b = raw.balances;
+          normalized.cadres[targetCadre].balances = {
+            CL: b.CL ?? b.cl ?? DEFAULT_BALANCES[targetCadre].CL,
+            EL: b.EL ?? b.el ?? (typeof b.elBase === 'number' ? b.elBase + (b.elAdvance || 0) : DEFAULT_BALANCES[targetCadre].EL),
+            HPL: b.HPL ?? b.hpl ?? DEFAULT_BALANCES[targetCadre].HPL,
+            RH: b.RH ?? b.rh ?? DEFAULT_BALANCES[targetCadre].RH,
+            CO: b.CO ?? b.compOff ?? DEFAULT_BALANCES[targetCadre].CO
+          };
+        }
+      }
+
+      return normalized;
+    }
+
+    function loadOfflineCache() {
+      try {
+        const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.session && parsed.session.uid) {
+          cloudCache = {
+            session: parsed.session,
+            pendingSync: Boolean(parsed.pendingSync),
+            lastSyncedAt: Number(parsed.lastSyncedAt) || 0,
+            localUpdatedAt: Number(parsed.localUpdatedAt) || 0,
+            appState: normalizeAppState(parsed.appState)
+          };
+          state = cloudCache.appState;
+          return cloudCache;
+        }
+      } catch (e) {
+        console.warn('Could not read offline cache:', e);
+      }
+      return null;
+    }
+
+    function persistOfflineCache() {
+      try {
+        cloudCache.appState = state;
+        localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(cloudCache));
+      } catch (e) {
+        console.warn('Could not persist offline cache:', e);
+      }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Could not persist to localStorage:', e);
+      cloudCache.localUpdatedAt = Date.now();
+      cloudCache.pendingSync = true;
+      persistOfflineCache();
+      updateSyncStatusUI();
+
+      if (navigator.onLine && cloudCache.session && isFirebaseReady) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          syncWithCloud(false);
+        }, 900);
       }
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          seedDemoData();
-          saveState();
-          return;
+    function updateSyncStatusUI() {
+      const badge = document.getElementById('sync-badge');
+      const dot = document.getElementById('sync-badge-dot');
+      const text = document.getElementById('sync-badge-text');
+      const profStatus = document.getElementById('profile-sync-status-text');
+      const profTime = document.getElementById('profile-last-sync-time');
+
+      if (!badge || !dot || !text) return;
+
+      const online = navigator.onLine;
+      if (isSyncingNow) {
+        badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-medium shrink-0 transition';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping';
+        text.textContent = 'Syncing...';
+        if (profStatus) { profStatus.textContent = 'Syncing to Cloud...'; profStatus.className = 'text-[11px] font-bold text-sky-600'; }
+        return;
+      }
+
+      if (!online) {
+        if (cloudCache.pendingSync) {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold shrink-0 transition';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+          text.textContent = 'Offline • Queued';
+          if (profStatus) { profStatus.textContent = 'Offline (Changes Queued)'; profStatus.className = 'text-[11px] font-bold text-amber-700'; }
+        } else {
+          badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-700/80 border border-slate-600 text-slate-200 text-[11px] font-medium shrink-0 transition';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300';
+          text.textContent = 'Offline Ready';
+          if (profStatus) { profStatus.textContent = 'Offline Ready (Up to Date)'; profStatus.className = 'text-[11px] font-bold text-slate-600'; }
         }
-        const parsed = JSON.parse(raw);
-        state = {
-          ...state,
-          ...parsed,
-          profile: { ...state.profile, ...(parsed.profile || {}) },
-          cadres: {
-            SA: {
-              balances: { ...DEFAULT_BALANCES.SA, ...(parsed.cadres?.SA?.balances || {}) },
-              defaultShift: { ...DEFAULT_SHIFTS.SA, ...(parsed.cadres?.SA?.defaultShift || {}) },
-              records: parsed.cadres?.SA?.records || {}
-            },
-            MTS: {
-              balances: { ...DEFAULT_BALANCES.MTS, ...(parsed.cadres?.MTS?.balances || {}) },
-              defaultShift: { ...DEFAULT_SHIFTS.MTS, ...(parsed.cadres?.MTS?.defaultShift || {}) },
-              records: parsed.cadres?.MTS?.records || {}
-            },
-            GDS: {
-              balances: {
-                PL: parsed.cadres?.GDS?.balances?.PL ?? DEFAULT_BALANCES.GDS.PL,
-                EMER: parsed.cadres?.GDS?.balances?.EMER ?? DEFAULT_BALANCES.GDS.EMER
-              },
-              plOverrides: parsed.cadres?.GDS?.plOverrides || {},
-              defaultShift: { ...DEFAULT_SHIFTS.GDS, ...(parsed.cadres?.GDS?.defaultShift || {}) },
-              records: parsed.cadres?.GDS?.records || {}
-            }
-          }
-        };
-      } catch (e) {
-        console.error('Failed to load saved attendance state:', e);
-        seedDemoData();
+      } else if (cloudCache.pendingSync) {
+        badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold shrink-0 transition';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = 'Pending Upload';
+        if (profStatus) { profStatus.textContent = 'Pending Cloud Upload'; profStatus.className = 'text-[11px] font-bold text-amber-700'; }
+      } else {
+        badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium shrink-0 transition';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        text.textContent = 'Cloud Synced';
+        if (profStatus) { profStatus.textContent = 'Cloud Synced'; profStatus.className = 'text-[11px] font-bold text-emerald-700'; }
+      }
+
+      if (profTime) {
+        profTime.textContent = cloudCache.lastSyncedAt > 0
+          ? `Last cloud backup: ${new Date(cloudCache.lastSyncedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+          : 'Works offline anytime; automatically uploads to cloud when internet connects.';
       }
     }
 
-    function resetDemoData() {
-      state.cadres.SA.balances = { ...DEFAULT_BALANCES.SA };
-      state.cadres.MTS.balances = { ...DEFAULT_BALANCES.MTS };
-      state.cadres.GDS.balances = { ...DEFAULT_BALANCES.GDS };
-      state.cadres.GDS.plOverrides = {};
-      state.cadres.SA.defaultShift = { ...DEFAULT_SHIFTS.SA };
-      state.cadres.MTS.defaultShift = { ...DEFAULT_SHIFTS.MTS };
-      state.cadres.GDS.defaultShift = { ...DEFAULT_SHIFTS.GDS };
-      seedDemoData();
-      saveState();
-      renderAll();
-      showToast('Demo data & default balances restored', 'success');
+    async function syncWithCloud(showFeedback = false) {
+      if (!isFirebaseReady || !db || !cloudCache.session?.uid) return;
+      if (!navigator.onLine) {
+        if (showFeedback) showToast('No internet connection. Changes stay safely saved offline.', 'warn');
+        updateSyncStatusUI();
+        return;
+      }
+      if (isSyncingNow) return;
+
+      isSyncingNow = true;
+      updateSyncStatusUI();
+
+      try {
+        const uid = cloudCache.session.uid;
+        const userRef = getUserDocRef(uid);
+        const snap = await getDoc(userRef);
+
+        if (cloudCache.pendingSync || !snap.exists()) {
+          const nowTs = Date.now();
+          await setDoc(userRef, {
+            ...state,
+            updatedAt: nowTs
+          }, { merge: true });
+          cloudCache.pendingSync = false;
+          cloudCache.lastSyncedAt = nowTs;
+          cloudCache.localUpdatedAt = nowTs;
+          persistOfflineCache();
+          if (showFeedback) showToast('Uploaded offline entries to Firebase Cloud!', 'success');
+        } else {
+          const cloudData = snap.data();
+          const cloudUpdated = Number(cloudData.updatedAt) || 0;
+          if (cloudUpdated > cloudCache.localUpdatedAt) {
+            state = normalizeAppState(cloudData);
+            cloudCache.appState = state;
+            cloudCache.localUpdatedAt = cloudUpdated;
+            cloudCache.lastSyncedAt = Date.now();
+            cloudCache.pendingSync = false;
+            persistOfflineCache();
+            renderAll();
+            if (showFeedback) showToast('Synced latest records from Cloud!', 'success');
+          } else {
+            cloudCache.lastSyncedAt = Date.now();
+            persistOfflineCache();
+            if (showFeedback) showToast('Already up to date with Cloud!', 'success');
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud sync deferred:', err);
+        if (showFeedback) showToast('Sync paused (check connection). Data safe locally.', 'warn');
+      } finally {
+        isSyncingNow = false;
+        updateSyncStatusUI();
+      }
     }
+
+    window.manualSyncNow = function () {
+      syncWithCloud(true);
+    };
 
     // =========================================================================
-    // 4. DATE & ROSTER HELPERS
+    // 5. FIREBASE AUTHENTICATION (SIGN IN, NEW SIGN UP & ADMIN WHITELIST)
+    // =========================================================================
+    function showAuthView() {
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('main-app-view').classList.add('hidden');
+      populateSignUpUnitOptions();
+      refreshIcons();
+    }
+
+    function showMainAppView() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('main-app-view').classList.remove('hidden');
+      renderAll();
+      updateSyncStatusUI();
+    }
+
+    window.setAuthMode = function (mode) {
+      const signinTab = document.getElementById('auth-tab-signin');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const signinForm = document.getElementById('signin-form');
+      const signupForm = document.getElementById('signup-form');
+      hideAuthError();
+
+      if (mode === 'signin') {
+        signinTab.className = 'py-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+        signupTab.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-500';
+        signinForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+      } else {
+        signupTab.className = 'py-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+        signinTab.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-500';
+        signupForm.classList.remove('hidden');
+        signinForm.classList.add('hidden');
+        populateSignUpUnitOptions();
+      }
+    };
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      const box = document.getElementById('auth-error-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || '';
+      const suffix = code ? ` [${code}]` : '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return `Invalid Employee ID or Password${suffix}. Tap 'Show' to check your password, or tap 'Login / Password Help'.`;
+      }
+      if (code === 'auth/email-already-in-use') {
+        return `This Employee ID is already registered${suffix}. Switch to 'Sign In' to log in.`;
+      }
+      if (code === 'auth/invalid-email') {
+        return `Invalid Employee ID format${suffix}. Enter letters and numbers only without spaces.`;
+      }
+      if (code === 'auth/weak-password') {
+        return `Password must be at least 6 characters long${suffix}.`;
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return `Email/Password sign-in is disabled in Firebase Console → Authentication → Sign-in method${suffix}.`;
+      }
+      if (code === 'auth/too-many-requests') {
+        return `Too many failed attempts${suffix}. Wait a few minutes and try again.`;
+      }
+      if (code === 'auth/network-request-failed') {
+        return `No internet connection${suffix}. Connect to mobile data or Wi-Fi to sign in.`;
+      }
+      return (err?.message || 'Authentication failed. Please try again.') + suffix;
+    }
+
+    window.togglePasswordVisibility = function (inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    };
+
+    window.populateSignUpUnitOptions = function () {
+      const cadre = document.getElementById('signup-cadre')?.value || 'SA';
+      const unitSel = document.getElementById('signup-unit');
+      if (!unitSel) return;
+      const units = Object.keys(ROSTERS[cadre] || ROSTERS.SA);
+      unitSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+      onSignUpUnitChange();
+    };
+
+    window.onSignUpCadreChange = function () {
+      populateSignUpUnitOptions();
+    };
+
+    window.onSignUpUnitChange = function () {
+      const cadre = document.getElementById('signup-cadre')?.value || 'SA';
+      const unit = document.getElementById('signup-unit')?.value;
+      const setSel = document.getElementById('signup-set');
+      if (!setSel || !unit) return;
+      const sets = Object.keys(ROSTERS[cadre]?.[unit] || {});
+      setSel.innerHTML = sets.map(s => `<option value="${s}">${s}</option>`).join('');
+    };
+
+    window.handleSignInSubmit = async function (event) {
+      event.preventDefault();
+      hideAuthError();
+
+      if (!isFirebaseReady) {
+        openFirebaseConfigModal();
+        return;
+      }
+      if (!navigator.onLine) {
+        showAuthError('You are currently offline. Connect to mobile data or Wi-Fi once to sign in—after that, the app works offline anytime.');
+        return;
+      }
+
+      const empId = document.getElementById('signin-empid').value.trim().toUpperCase().replace(/\s+/g, '');
+      const password = document.getElementById('signin-password').value;
+      if (!empId || !password) return;
+
+      const btn = document.getElementById('btn-signin-submit');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      try {
+        const email = `${empId.toLowerCase()}${INTERNAL_DOMAIN}`;
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+
+        const userSnap = await getDoc(getUserDocRef(uid));
+        let loadedState;
+        if (userSnap.exists()) {
+          loadedState = normalizeAppState(userSnap.data());
+          if (!loadedState.profile.empId) loadedState.profile.empId = empId;
+        } else {
+          loadedState = createCleanUserState({ empId, name: empId });
+          await setDoc(getUserDocRef(uid), { ...loadedState, updatedAt: Date.now() });
+        }
+
+        try {
+          const metaSnap = await getDoc(getMetaDocRef());
+          if (metaSnap.exists()) {
+            const meta = metaSnap.data();
+            if (meta.primaryAdminUid === uid || meta.primaryAdminEmpId === empId || (Array.isArray(meta.adminUids) && meta.adminUids.includes(uid))) {
+              loadedState.profile.isAdmin = true;
+            }
+          }
+        } catch (e) {}
+
+        state = loadedState;
+        cloudCache = {
+          session: { uid, empId, email },
+          pendingSync: false,
+          lastSyncedAt: Date.now(),
+          localUpdatedAt: Date.now(),
+          appState: state
+        };
+        persistOfflineCache();
+        showMainAppView();
+        showToast(`Welcome back, ${state.profile.name || empId}!`, 'success');
+      } catch (err) {
+        showAuthError(formatAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    };
+
+    window.handleSignUpSubmit = async function (event) {
+      event.preventDefault();
+      hideAuthError();
+
+      if (!isFirebaseReady) {
+        openFirebaseConfigModal();
+        return;
+      }
+      if (!navigator.onLine) {
+        showAuthError('Internet connection is required to register a new Employee ID.');
+        return;
+      }
+
+      const name = document.getElementById('signup-name').value.trim();
+      const empId = document.getElementById('signup-empid').value.trim().toUpperCase().replace(/\s+/g, '');
+      const cadre = document.getElementById('signup-cadre').value;
+      const unit = document.getElementById('signup-unit').value;
+      const set = document.getElementById('signup-set').value;
+      const password = document.getElementById('signup-password').value;
+
+      if (!name || !empId || !password) return;
+
+      const btn = document.getElementById('btn-signup-submit');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      try {
+        const metaRef = getMetaDocRef();
+        const metaSnap = await getDoc(metaRef);
+        const isFirstUser = !metaSnap.exists();
+
+        if (!isFirstUser) {
+          const allowSnap = await getDoc(getAllowedEmpDocRef(empId));
+          if (!allowSnap.exists() || allowSnap.data()?.active === false) {
+            showAuthError(`Employee ID "${empId}" is not yet approved in the Trichy HRO Admin Whitelist. Ask your Primary Admin to approve your Employee ID first.`);
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+            return;
+          }
+        }
+
+        const email = `${empId.toLowerCase()}${INTERNAL_DOMAIN}`;
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+        let isAdminUser = isFirstUser;
+
+        if (isFirstUser) {
+          await setDoc(metaRef, {
+            primaryAdminUid: uid,
+            primaryAdminEmpId: empId,
+            adminUids: [uid],
+            createdAt: Date.now()
+          });
+          await setDoc(getAllowedEmpDocRef(empId), {
+            empId,
+            name,
+            unit,
+            cadre,
+            active: true,
+            registeredUid: uid,
+            addedAt: Date.now()
+          });
+        } else {
+          if (metaSnap.data().primaryAdminEmpId === empId) {
+            isAdminUser = true;
+            await updateDoc(metaRef, {
+              primaryAdminUid: uid,
+              adminUids: [uid]
+            }).catch(() => {});
+          }
+          await updateDoc(getAllowedEmpDocRef(empId), {
+            registeredUid: uid,
+            name
+          }).catch(() => {});
+        }
+
+        const initialUserState = createCleanUserState({
+          name,
+          empId,
+          cadre,
+          unit,
+          set,
+          isAdmin: isAdminUser
+        });
+
+        await setDoc(getUserDocRef(uid), {
+          ...initialUserState,
+          updatedAt: Date.now()
+        });
+
+        state = initialUserState;
+        cloudCache = {
+          session: { uid, empId, email },
+          pendingSync: false,
+          lastSyncedAt: Date.now(),
+          localUpdatedAt: Date.now(),
+          appState: state
+        };
+        persistOfflineCache();
+        showMainAppView();
+        showToast(isFirstUser ? 'Primary Admin Account Created!' : 'Account Created & Synced!', 'success');
+      } catch (err) {
+        showAuthError(formatAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    };
+
+    window.confirmSignOut = function () {
+      const pendingNote = cloudCache.pendingSync
+        ? '<p class="text-rose-700 font-semibold mt-2">Warning: You have offline changes not yet uploaded to Cloud. Tap "Sync Now" before signing out so you do not lose them.</p>'
+        : '<p class="text-slate-500 mt-2">Your attendance records are safely backed up in Firebase Cloud. You will need internet to sign back in.</p>';
+
+      openCustomModal(`
+        <h3 class="text-base font-bold text-slate-900">Sign Out of My Attendance?</h3>
+        <div class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+          Signed in as <strong>${state.profile.name || cloudCache.session?.empId}</strong> (${cloudCache.session?.empId || ''}).
+          ${pendingNote}
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" onclick="closeCustomModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="executeSignOut()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Sign Out</button>
+        </div>
+      `);
+    };
+
+    window.executeSignOut = async function () {
+      closeCustomModal();
+      try {
+        if (isFirebaseReady && auth) {
+          await signOut(auth).catch(() => {});
+        }
+      } finally {
+        localStorage.removeItem(OFFLINE_CACHE_KEY);
+        cloudCache = {
+          session: null,
+          pendingSync: false,
+          lastSyncedAt: 0,
+          localUpdatedAt: 0,
+          appState: createCleanUserState()
+        };
+        state = cloudCache.appState;
+        showAuthView();
+        showToast('Signed out cleanly.', 'info');
+      }
+    };
+
+    // =========================================================================
+    // 6. CUSTOM MODALS (PASSWORD HELP, FIREBASE CONFIG, CONFIRMATIONS)
+    // =========================================================================
+    window.openCustomModal = function (htmlContent) {
+      const backdrop = document.getElementById('custom-modal-backdrop');
+      const box = document.getElementById('custom-modal-box');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      box.classList.remove('hidden');
+    };
+
+    window.closeCustomModal = function () {
+      document.getElementById('custom-modal-backdrop').classList.add('hidden');
+      document.getElementById('custom-modal-box').classList.add('hidden');
+    };
+
+    window.showForgotPasswordHelp = function () {
+      openCustomModal(`
+        <h3 class="text-base font-extrabold text-slate-900">Password & Login Help</h3>
+        <div class="text-xs text-slate-600 leading-relaxed mt-2 space-y-1.5">
+          <p>• <strong>First time logging in?</strong> Switch to <strong>New Sign Up</strong> to register your Employee ID and password.</p>
+          <p>• <strong>Check Employee ID:</strong> Enter your exact Employee ID (the part before <code class="bg-slate-100 px-1 rounded">@trichy-hro.internal</code> in Firebase Users).</p>
+          <p>• <strong>Resetting a Forgotten Password:</strong> Admin opens <em>Firebase Console → Authentication → Users</em>, deletes the old user row, and you create a new password in <strong>New Sign Up</strong> (your cloud attendance history stays linked if Admin re-approves your ID).</p>
+        </div>
+        <div class="mt-4 flex justify-end">
+          <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Got It</button>
+        </div>
+      `);
+    };
+
+    function parseFirebaseConfigInput(rawText) {
+      let cleaned = rawText.trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const jsonified = cleaned
+          .replace(/\/\/.*$/gm, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        return JSON.parse(jsonified);
+      }
+    }
+
+    window.openFirebaseConfigModal = function () {
+      const existing = resolveFirebaseConfig();
+      const prefill = existing ? JSON.stringify(existing, null, 2) : '';
+      openCustomModal(`
+        <h3 class="text-base font-extrabold text-slate-900">Connect Firebase Project</h3>
+        <p class="text-[11px] text-slate-500 mt-1">Paste your <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> object from Firebase Console → Project Settings.</p>
+        <textarea id="fb-config-textarea" rows="7" placeholder='{\n  "apiKey": "AIzaSy...",\n  "authDomain": "your-app.firebaseapp.com",\n  "projectId": "your-app",\n  "appId": "1:123:web:abc"\n}' class="w-full mt-2.5 p-2.5 rounded-xl border border-slate-200 font-mono text-[11px] bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900">${prefill}</textarea>
+        <div id="fb-config-modal-err" class="hidden text-[11px] font-semibold text-rose-600 mt-1.5"></div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" onclick="closeCustomModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save & Connect</button>
+        </div>
+      `);
+    };
+
+    window.saveFirebaseConfigFromModal = function () {
+      const raw = document.getElementById('fb-config-textarea')?.value || '';
+      const errEl = document.getElementById('fb-config-modal-err');
+      try {
+        const parsed = parseFirebaseConfigInput(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          throw new Error('Config must include apiKey and projectId.');
+        }
+        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+        closeCustomModal();
+        if (initFirebaseClient()) {
+          showToast('Firebase connected! You can now Sign In or Sign Up.', 'success');
+        }
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Invalid config format. Paste the { apiKey: "...", ... } block from Firebase Console.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    };
+
+    // =========================================================================
+    // 7. ADMIN WHITELIST MANAGEMENT
+    // =========================================================================
+    async function loadAdminWhitelist() {
+      const listEl = document.getElementById('admin-allowed-list');
+      if (!listEl || !isFirebaseReady || !navigator.onLine) {
+        if (listEl) listEl.innerHTML = '<p class="text-slate-400">Connect to internet to view/edit staff whitelist.</p>';
+        return;
+      }
+      try {
+        const snap = await getDocs(getAllowedEmpCollectionRef());
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (a.empId || a.id).localeCompare(b.empId || b.id));
+
+        if (rows.length === 0) {
+          listEl.innerHTML = '<p class="text-slate-400">No Employee IDs added yet.</p>';
+          return;
+        }
+        listEl.innerHTML = rows.map(r => {
+          const eid = r.empId || r.id;
+          return `
+            <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="min-w-0">
+                <span class="font-bold text-slate-900">${eid}</span>
+                <span class="text-slate-500 ml-1.5 truncate">${r.name || ''}</span>
+              </div>
+              <button type="button" onclick="adminRemoveAllowedEmployee('${eid}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">
+                Remove
+              </button>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        listEl.innerHTML = '<p class="text-slate-400">Unable to load whitelist right now.</p>';
+      }
+    }
+
+    window.adminAddAllowedEmployee = async function () {
+      if (!isFirebaseReady || !navigator.onLine) {
+        showToast('Internet connection required to update whitelist.', 'warn');
+        return;
+      }
+      const empInput = document.getElementById('admin-new-empid');
+      const nameInput = document.getElementById('admin-new-name');
+      const empId = empInput.value.trim().toUpperCase().replace(/\s+/g, '');
+      const name = nameInput.value.trim();
+      if (!empId) {
+        showToast('Enter an Employee ID to approve.', 'warn');
+        return;
+      }
+      try {
+        await setDoc(getAllowedEmpDocRef(empId), {
+          empId,
+          name: name || empId,
+          active: true,
+          addedAt: Date.now()
+        });
+        empInput.value = '';
+        nameInput.value = '';
+        showToast(`Approved Employee ID ${empId} for sign-up!`, 'success');
+        loadAdminWhitelist();
+      } catch (e) {
+        showToast('Failed to add Employee ID.', 'error');
+      }
+    };
+
+    window.adminRemoveAllowedEmployee = async function (empId) {
+      if (!isFirebaseReady || !navigator.onLine) return;
+      try {
+        await deleteDoc(getAllowedEmpDocRef(empId));
+        showToast(`Removed ${empId} from whitelist.`, 'info');
+        loadAdminWhitelist();
+      } catch (e) {
+        showToast('Could not remove Employee ID.', 'error');
+      }
+    };
+
+    // =========================================================================
+    // 8. DATE & ROSTER HELPERS
     // =========================================================================
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -914,11 +1845,11 @@
       });
     }
 
-    function getTodayOrSelectedStr() {
+    window.getTodayOrSelectedStr = function () {
       if (state.selectedDate) return state.selectedDate;
       const now = new Date();
       return formatDateStr(now.getFullYear(), now.getMonth(), now.getDate());
-    }
+    };
 
     function getHoliday(dateStr) {
       return HOLIDAYS[dateStr] || null;
@@ -967,7 +1898,7 @@
     }
 
     // =========================================================================
-    // 5. GDS HALF-YEARLY PAID LEAVE (10 / 6 MONTHS) + 45-DAY LAPSE ENGINE
+    // 9. GDS HALF-YEARLY PAID LEAVE (10 / 6 MONTHS) + 45-DAY LAPSE ENGINE
     // =========================================================================
     function getPlPeriodForDate(dateStr) {
       const [y, m] = dateStr.split('-').map(Number);
@@ -1057,9 +1988,9 @@
     }
 
     // =========================================================================
-    // 6. TOAST & TAB NAVIGATION
+    // 10. TOAST & TAB NAVIGATION
     // =========================================================================
-    function showToast(message, type = 'info') {
+    window.showToast = function (message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const styles = {
@@ -1077,9 +2008,9 @@
         el.style.transform = 'translateY(-6px)';
         setTimeout(() => el.remove(), 220);
       }, 2800);
-    }
+    };
 
-    function switchTab(tabName) {
+    window.switchTab = function (tabName) {
       ['calendar', 'balances', 'holidays', 'profile'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const navBtn = document.getElementById(`nav-${t}`);
@@ -1099,7 +2030,7 @@
       if (tabName === 'holidays') renderHolidays();
       if (tabName === 'profile') renderProfile();
       refreshIcons();
-    }
+    };
 
     function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1108,9 +2039,9 @@
     }
 
     // =========================================================================
-    // 7. CALENDAR RENDERING & MONTH CONTROLS
+    // 11. CALENDAR RENDERING & MONTH CONTROLS
     // =========================================================================
-    function changeMonth(delta) {
+    window.changeMonth = function (delta) {
       let m = state.viewMonth + delta;
       let y = state.viewYear;
       if (m < 0) {
@@ -1122,25 +2053,26 @@
       }
       state.viewYear = y;
       state.viewMonth = m;
-      saveState();
+      persistOfflineCache();
       renderAll();
-    }
+    };
 
-    function jumpToToday() {
+    window.jumpToToday = function () {
       const now = new Date();
       state.viewYear = now.getFullYear();
       state.viewMonth = now.getMonth();
       state.selectedDate = formatDateStr(now.getFullYear(), now.getMonth(), now.getDate());
-      saveState();
+      persistOfflineCache();
       renderAll();
-    }
+    };
 
     function renderHeaderAndStrip() {
       const cadre = state.activeCadre;
       const staffName = (state.profile.name || '').trim();
+      const empId = state.profile.empId || cloudCache.session?.empId || '';
       document.getElementById('header-subtitle').textContent = staffName
-        ? `${staffName} • ${cadre} Cadre`
-        : `Trichy HRO Staff • ${cadre} Cadre`;
+        ? `${staffName} (${empId}) • ${cadre}`
+        : `${empId || 'Trichy HRO'} • ${cadre} Cadre`;
 
       document.getElementById('active-cadre-tag').textContent = cadre;
       const def = validateDefaultShift(cadre);
@@ -1156,11 +2088,6 @@
       const batchText = resolved.option.hasSetAB ? ` • ${def.batch}` : '';
       document.getElementById('default-shift-summary').textContent =
         `${resolved.set} • ${resolved.option.label} (${resolved.option.timing})${batchText}`;
-
-      const syncText = document.getElementById('sync-badge-text');
-      if (syncText) {
-        syncText.textContent = state.profile.driveAutoSync ? 'Drive + Local' : 'Local Only';
-      }
     }
 
     function renderCalendar() {
@@ -1261,7 +2188,6 @@
 
       document.getElementById('calendar-grid').innerHTML = cellsHtml;
 
-      // Render Month's Holidays List
       const monthPrefix = `${y}-${pad2(m + 1)}-`;
       const monthHols = Object.entries(HOLIDAYS)
         .filter(([k]) => k.startsWith(monthPrefix))
@@ -1284,9 +2210,9 @@
     }
 
     // =========================================================================
-    // 8. DATE-TAP BOTTOM SHEET LOGIC (DUTY, LEAVE, OFF)
+    // 12. DATE-TAP BOTTOM SHEET LOGIC (DUTY, LEAVE, OFF)
     // =========================================================================
-    function openDateSheet(dateStr) {
+    window.openDateSheet = function (dateStr) {
       state.selectedDate = dateStr;
       sheetState.dateStr = dateStr;
 
@@ -1311,7 +2237,6 @@
         document.getElementById('sheet-date-subtitle').textContent = 'No entry recorded yet';
       }
 
-      // Holiday / Special Day Banner
       const holBanner = document.getElementById('sheet-holiday-banner');
       const hol = getHoliday(dateStr);
       const prevEhDate = isDayAfterEH(dateStr);
@@ -1332,7 +2257,6 @@
         holBanner.classList.add('hidden');
       }
 
-      // Initialize sheet duty selectors from existing duty or cadre default
       if (existing && existing.kind === 'duty') {
         sheetState.gdsMode = cadre === 'GDS' ? (existing.gdsMode || 'REGULAR') : 'REGULAR';
         const resolved = getOptionDetails(cadre, sheetState.gdsMode, existing.unit, existing.set, existing.optionId);
@@ -1348,7 +2272,6 @@
         sheetState.batch = def.batch || 'Set A';
       }
 
-      // Update Quick Default Duty button label
       const defResolved = getOptionDetails(cadre, def.gdsMode, def.unit, def.set, def.optionId);
       const defBatchTxt = defResolved.option.hasSetAB ? ` • ${def.batch}` : '';
       const defOffgTxt = (cadre === 'GDS' && def.gdsMode === 'OFFG_MTS') ? ' [Offg. MTS]' : '';
@@ -1366,14 +2289,14 @@
       document.getElementById('date-sheet').classList.remove('hidden');
       renderCalendar();
       refreshIcons();
-    }
+    };
 
-    function closeDateSheet() {
+    window.closeDateSheet = function () {
       document.getElementById('date-sheet-backdrop').classList.add('hidden');
       document.getElementById('date-sheet').classList.add('hidden');
-    }
+    };
 
-    function setSheetMode(mode) {
+    window.setSheetMode = function (mode) {
       sheetState.mode = mode;
       ['duty', 'leave', 'off'].forEach(m => {
         const tabBtn = document.getElementById(`sheet-tab-${m}`);
@@ -1389,9 +2312,9 @@
           panel.classList.add('hidden');
         }
       });
-    }
+    };
 
-    function setSheetGdsMode(mode) {
+    window.setSheetGdsMode = function (mode) {
       sheetState.gdsMode = mode;
       const roster = getRosterSource('GDS', mode);
       const firstUnit = Object.keys(roster)[0];
@@ -1401,7 +2324,7 @@
       sheetState.set = firstSet;
       sheetState.optionId = firstOpt.id;
       populateSheetSelectors();
-    }
+    };
 
     function populateSheetSelectors() {
       const cadre = state.activeCadre;
@@ -1441,30 +2364,30 @@
       updateSheetBatchAndPreview();
     }
 
-    function onSheetUnitChange() {
+    window.onSheetUnitChange = function () {
       sheetState.unit = document.getElementById('sheet-unit').value;
       const roster = getRosterSource(state.activeCadre, sheetState.gdsMode);
       sheetState.set = Object.keys(roster[sheetState.unit])[0];
       sheetState.optionId = roster[sheetState.unit][sheetState.set][0].id;
       populateSheetSelectors();
-    }
+    };
 
-    function onSheetSetChange() {
+    window.onSheetSetChange = function () {
       sheetState.set = document.getElementById('sheet-set').value;
       const roster = getRosterSource(state.activeCadre, sheetState.gdsMode);
       sheetState.optionId = roster[sheetState.unit][sheetState.set][0].id;
       populateSheetSelectors();
-    }
+    };
 
-    function onSheetOptionChange() {
+    window.onSheetOptionChange = function () {
       sheetState.optionId = document.getElementById('sheet-option').value;
       updateSheetBatchAndPreview();
-    }
+    };
 
-    function setSheetBatch(batchName) {
+    window.setSheetBatch = function (batchName) {
       sheetState.batch = batchName;
       updateSheetBatchAndPreview();
-    }
+    };
 
     function evaluateDutyEligibility(cadre, dateStr, gdsMode, resolvedOpt) {
       const hol = getHoliday(dateStr);
@@ -1508,7 +2431,6 @@
         };
       }
 
-      // SA or MTS
       const existing = state.cadres[cadre].records[dateStr];
       const earnsCO = (hol && hol.type === 'EH') || (existing && existing.kind === 'off');
       const notes = [];
@@ -1596,7 +2518,7 @@
       }
     }
 
-    function saveDutyEntry() {
+    window.saveDutyEntry = function () {
       const cadre = state.activeCadre;
       const dateStr = sheetState.dateStr;
       const cState = state.cadres[cadre];
@@ -1631,7 +2553,6 @@
         earnedCO
       };
 
-      // Auto-mark next day REST for night-set shifts
       if (resolved.option.autoRest) {
         const nextStr = addDays(dateStr, 1);
         if (!cState.records[nextStr]) {
@@ -1644,7 +2565,6 @@
         }
       }
 
-      // GDS RMS/2 working on EH auto-marks EH leave on EH + 1
       if (cadre === 'GDS' && sheetState.gdsMode === 'REGULAR' && resolved.option.isGdsRms2 && hol && hol.type === 'EH') {
         const nextStr = addDays(dateStr, 1);
         cState.records[nextStr] = {
@@ -1664,9 +2584,9 @@
           : `Saved ${resolved.set} (${resolved.option.label}) on ${dateStr}`,
         'success'
       );
-    }
+    };
 
-    function applyQuickDefaultDuty() {
+    window.applyQuickDefaultDuty = function () {
       const cadre = state.activeCadre;
       const def = validateDefaultShift(cadre);
       sheetState.gdsMode = cadre === 'GDS' ? (def.gdsMode || 'REGULAR') : 'REGULAR';
@@ -1675,7 +2595,7 @@
       sheetState.optionId = def.optionId;
       sheetState.batch = def.batch || 'Set A';
       saveDutyEntry();
-    }
+    };
 
     function renderSheetLeaveOptions() {
       const cadre = state.activeCadre;
@@ -1752,7 +2672,7 @@
         : 'SA/MTS Rule: Commuted Leave (CML) deducts 2x HPL. EH and RH can only be availed on matching holiday dates.';
     }
 
-    function applyLeaveEntry(code) {
+    window.applyLeaveEntry = function (code) {
       const cadre = state.activeCadre;
       const dateStr = sheetState.dateStr;
       const cState = state.cadres[cadre];
@@ -1795,7 +2715,7 @@
       closeDateSheet();
       renderAll();
       showToast(`Availed ${code} on ${dateStr}`, 'warn');
-    }
+    };
 
     function renderSheetOffOptions() {
       const cadre = state.activeCadre;
@@ -1825,7 +2745,7 @@
       `).join('');
     }
 
-    function applyOffEntry(offType) {
+    window.applyOffEntry = function (offType) {
       const cadre = state.activeCadre;
       const dateStr = sheetState.dateStr;
       revertExistingRecordEffects(cadre, dateStr);
@@ -1838,9 +2758,9 @@
       closeDateSheet();
       renderAll();
       showToast(`Marked ${offType} on ${dateStr}`, 'info');
-    }
+    };
 
-    function clearDateEntry() {
+    window.clearDateEntry = function () {
       const cadre = state.activeCadre;
       const dateStr = sheetState.dateStr;
       const cState = state.cadres[cadre];
@@ -1857,10 +2777,10 @@
       closeDateSheet();
       renderAll();
       showToast(`Cleared entry on ${dateStr}`, 'info');
-    }
+    };
 
     // =========================================================================
-    // 9. BALANCES & MONTHLY SUMMARY TAB
+    // 13. BALANCES & MONTHLY SUMMARY TAB
     // =========================================================================
     function renderBalances() {
       const cadre = state.activeCadre;
@@ -1992,7 +2912,6 @@
         `;
       }
 
-      // Breakdown list
       const allTags = [
         ...Object.entries(leaveBreakdown).map(([k, v]) => ({ label: `Leave: ${k}`, count: v, cls: 'bg-amber-100 text-amber-800' })),
         ...Object.entries(offBreakdown).map(([k, v]) => ({ label: `Off: ${k}`, count: v, cls: 'bg-sky-100 text-sky-800' }))
@@ -2006,7 +2925,6 @@
             </div>
           `).join('');
 
-      // Recent Activity List
       const recent = Object.entries(cState.records || {})
         .sort(([a], [b]) => b.localeCompare(a))
         .slice(0, 8);
@@ -2027,7 +2945,7 @@
           }).join('');
     }
 
-    function adjustBalance(key, delta) {
+    window.adjustBalance = function (key, delta) {
       const cadre = state.activeCadre;
       if (cadre === 'GDS' && key === 'PL') {
         const prefix = `${state.viewYear}-${pad2(state.viewMonth + 1)}-`;
@@ -2050,9 +2968,22 @@
       state.cadres[cadre].balances[key] = Math.max(0, cur + delta);
       saveState();
       renderBalances();
-    }
+    };
 
-    function resetCadreBalances() {
+    window.confirmResetCadreBalances = function () {
+      const cadre = state.activeCadre;
+      openCustomModal(`
+        <h3 class="text-base font-bold text-slate-900">Reset ${cadre} Leave Balances?</h3>
+        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">This resets your <strong>${cadre}</strong> leave balances back to the standard default counts without deleting your calendar duty/leave entries.</p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" onclick="closeCustomModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="executeResetCadreBalances()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Reset Defaults</button>
+        </div>
+      `);
+    };
+
+    window.executeResetCadreBalances = function () {
+      closeCustomModal();
       const cadre = state.activeCadre;
       state.cadres[cadre].balances = { ...DEFAULT_BALANCES[cadre] };
       if (cadre === 'GDS') {
@@ -2061,15 +2992,15 @@
       saveState();
       renderBalances();
       showToast(`Reset ${cadre} balances to defaults`, 'info');
-    }
+    };
 
     // =========================================================================
-    // 10. HOLIDAYS TAB (2026 & 2027)
+    // 14. HOLIDAYS TAB (2026 & 2027)
     // =========================================================================
-    function setHolidayFilter(filterVal) {
+    window.setHolidayFilter = function (filterVal) {
       state.holidayFilter = filterVal;
       renderHolidays();
-    }
+    };
 
     function renderHolidays() {
       ['ALL', '2026', '2027', 'EH'].forEach(f => {
@@ -2102,38 +3033,37 @@
       `).join('');
     }
 
-    function jumpToHolidayDate(dateStr) {
+    window.jumpToHolidayDate = function (dateStr) {
       const dt = parseDateLocal(dateStr);
       state.viewYear = dt.getFullYear();
       state.viewMonth = dt.getMonth();
       state.selectedDate = dateStr;
       switchTab('calendar');
       openDateSheet(dateStr);
-    }
+    };
 
     // =========================================================================
-    // 11. PROFILE, DEFAULT SHIFT & BACKUP TAB
+    // 15. PROFILE, DEFAULT SHIFT & BACKUP TAB
     // =========================================================================
-    function setActiveCadre(newCadre) {
+    window.setActiveCadre = function (newCadre) {
       if (!ROSTERS[newCadre]) return;
       state.activeCadre = newCadre;
       validateDefaultShift(newCadre);
       saveState();
       renderAll();
       showToast(`Switched active cadre to ${newCadre}`, 'info');
-    }
+    };
 
-    function saveProfileMeta() {
+    window.saveProfileMeta = function () {
       state.profile.name = document.getElementById('profile-name').value;
-      state.profile.empId = document.getElementById('profile-empid').value;
       state.profile.weeklyOffDay = document.getElementById('profile-wo-day').value;
       state.profile.cycleStart = document.getElementById('profile-cycle-start').value;
       saveState();
       renderHeaderAndStrip();
       renderCalendar();
-    }
+    };
 
-    function setDefaultGdsMode(mode) {
+    window.setDefaultGdsMode = function (mode) {
       const def = validateDefaultShift('GDS');
       def.gdsMode = mode;
       const roster = getRosterSource('GDS', mode);
@@ -2143,16 +3073,28 @@
       saveState();
       renderProfile();
       renderHeaderAndStrip();
-    }
+    };
 
     function renderProfile() {
       const cadre = state.activeCadre;
       document.getElementById('profile-name').value = state.profile.name || '';
-      document.getElementById('profile-empid').value = state.profile.empId || '';
+      document.getElementById('profile-empid').value = state.profile.empId || cloudCache.session?.empId || '';
       document.getElementById('profile-cadre-select').value = cadre;
       document.getElementById('profile-wo-day').value = state.profile.weeklyOffDay ?? '';
       document.getElementById('profile-cycle-start').value = state.profile.cycleStart || '2026-12-01';
-      document.getElementById('profile-drive-sync').checked = Boolean(state.profile.driveAutoSync);
+
+      const roleBadge = document.getElementById('profile-role-badge');
+      const adminCard = document.getElementById('admin-whitelist-card');
+      if (state.profile.isAdmin) {
+        roleBadge.textContent = 'Primary Admin';
+        roleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+        adminCard.classList.remove('hidden');
+        loadAdminWhitelist();
+      } else {
+        roleBadge.textContent = 'Trichy HRO Staff';
+        roleBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        adminCard.classList.add('hidden');
+      }
 
       document.getElementById('profile-default-cadre-label').textContent = cadre;
       document.getElementById('profile-default-cadre-sub').textContent = cadre;
@@ -2216,9 +3158,11 @@
       document.getElementById('def-rule-preview').textContent = resolved.option.autoRest
         ? `Night Set (${def.batch}): Logging this shift automatically marks next day as REST.`
         : `Daily / Day Shift: ${resolved.option.label} (${resolved.option.timing}) — no automatic next-day REST.`;
+
+      updateSyncStatusUI();
     }
 
-    function onDefaultUnitChange() {
+    window.onDefaultUnitChange = function () {
       const cadre = state.activeCadre;
       const def = validateDefaultShift(cadre);
       def.unit = document.getElementById('def-unit').value;
@@ -2228,9 +3172,9 @@
       saveState();
       renderProfile();
       renderHeaderAndStrip();
-    }
+    };
 
-    function onDefaultSetChange() {
+    window.onDefaultSetChange = function () {
       const cadre = state.activeCadre;
       const def = validateDefaultShift(cadre);
       def.set = document.getElementById('def-set').value;
@@ -2239,40 +3183,33 @@
       saveState();
       renderProfile();
       renderHeaderAndStrip();
-    }
+    };
 
-    function onDefaultOptionChange() {
+    window.onDefaultOptionChange = function () {
       const cadre = state.activeCadre;
       const def = validateDefaultShift(cadre);
       def.optionId = document.getElementById('def-option').value;
       saveState();
       renderProfile();
       renderHeaderAndStrip();
-    }
+    };
 
-    function setDefaultBatch(batchName) {
+    window.setDefaultBatch = function (batchName) {
       const cadre = state.activeCadre;
       const def = validateDefaultShift(cadre);
       def.batch = batchName;
       saveState();
       renderProfile();
       renderHeaderAndStrip();
-    }
+    };
 
-    function toggleDriveAutoBackup() {
-      state.profile.driveAutoSync = document.getElementById('profile-drive-sync').checked;
-      saveState();
-      renderHeaderAndStrip();
-      showToast(state.profile.driveAutoSync ? 'Drive + Local auto-backup enabled' : 'Local-only storage mode active', 'info');
-    }
-
-    function exportBackupJSON() {
+    window.exportBackupJSON = function () {
       try {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `trichy-hro-attendance-v2.6.2-${state.activeCadre}.json`;
+        a.download = `trichy-hro-attendance-v2.7.0-${state.profile.empId || state.activeCadre}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2281,9 +3218,9 @@
       } catch (e) {
         showToast('Failed to export JSON backup', 'error');
       }
-    }
+    };
 
-    function importBackupJSON(event) {
+    window.importBackupJSON = function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2294,18 +3231,22 @@
             showToast('Invalid attendance backup file', 'error');
             return;
           }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          loadState();
+          const preservedEmpId = state.profile.empId;
+          const preservedIsAdmin = state.profile.isAdmin;
+          state = normalizeAppState(parsed);
+          if (preservedEmpId) state.profile.empId = preservedEmpId;
+          if (preservedIsAdmin) state.profile.isAdmin = true;
+          saveState();
           renderAll();
-          showToast('Attendance backup restored!', 'success');
+          showToast('Attendance backup restored & queued for Cloud Sync!', 'success');
         } catch (err) {
           showToast('Could not parse JSON backup file', 'error');
         }
       };
       reader.readAsText(file);
-    }
+    };
 
-    async function checkForAppUpdates() {
+    window.checkForAppUpdates = async function () {
       const btn = document.getElementById('btn-check-update');
       if (btn) btn.disabled = true;
       try {
@@ -2317,13 +3258,13 @@
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map(r => r.update()));
         }
-        showToast('App v2.6.2 is up to date! Local attendance records safe.', 'success');
+        showToast('App v2.7.0 is up to date! Offline & Cloud records safe.', 'success');
       } catch (e) {
-        showToast('Running latest offline build v2.6.2.', 'info');
+        showToast('Running latest build v2.7.0.', 'info');
       } finally {
         if (btn) btn.disabled = false;
       }
-    }
+    };
 
     function triggerBlobDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -2336,12 +3277,12 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function downloadGitHubPwaBundle() {
+    window.downloadGitHubPwaBundle = function () {
       try {
         const manifestObj = {
           name: 'My Attendance - Trichy HRO',
           short_name: 'My Attendance',
-          description: 'Offline-first Attendance & Leave Tracker for Trichy HRO (SA, MTS, GDS)',
+          description: 'Offline-first & Cloud-Synced Attendance and Leave Tracker for Trichy HRO (SA, MTS, GDS)',
           start_url: './index.html',
           scope: './',
           display: 'standalone',
@@ -2359,7 +3300,7 @@
         };
 
         const swCode = [
-          "const CACHE_NAME = 'trichy-hro-attendance-v2.6.2';",
+          "const CACHE_NAME = 'trichy-hro-attendance-v2.7.0';",
           "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];",
           "",
           "self.addEventListener('install', (event) => {",
@@ -2375,6 +3316,8 @@
           "",
           "self.addEventListener('fetch', (event) => {",
           "  if (event.request.method !== 'GET') return;",
+          "  const url = event.request.url;",
+          "  if (url.includes('googleapis.com') || url.includes('firebaseio.com')) return;",
           "  event.respondWith(",
           "    fetch(event.request)",
           "      .then((res) => {",
@@ -2421,14 +3364,14 @@
           }, 'image/png');
         }
 
-        showToast('Downloaded manifest.json, sw.js & icon-512.png!', 'success');
+        showToast('Downloaded v2.7.0 manifest.json, sw.js & icon-512.png!', 'success');
       } catch (e) {
         showToast('Could not generate PWA bundle files', 'error');
       }
-    }
+    };
 
     // =========================================================================
-    // 12. MASTER RENDER & INITIALIZATION
+    // 16. MASTER RENDER, ONLINE/OFFLINE LISTENERS & BOOTSTRAP
     // =========================================================================
     function renderAll() {
       renderHeaderAndStrip();
@@ -2439,10 +3382,55 @@
       refreshIcons();
     }
 
+    window.addEventListener('online', () => {
+      updateSyncStatusUI();
+      if (cloudCache.session?.uid) {
+        syncWithCloud(true);
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateSyncStatusUI();
+      if (cloudCache.session?.uid) {
+        showToast('Offline mode active. Entries save locally & upload automatically when online.', 'warn');
+      }
+    });
+
     window.onload = function () {
       try {
-        loadState();
-        renderAll();
+        initFirebaseClient();
+
+        const cached = loadOfflineCache();
+        if (cached && cached.session && cached.session.uid) {
+          showMainAppView();
+        } else {
+          showAuthView();
+        }
+
+        if (isFirebaseReady && auth) {
+          onAuthStateChanged(auth, async (fbUser) => {
+            if (fbUser) {
+              const currentCached = loadOfflineCache();
+              if (!currentCached || currentCached.session?.uid !== fbUser.uid) {
+                const empIdFromEmail = (fbUser.email || '').split('@')[0].toUpperCase();
+                state = createCleanUserState({ empId: empIdFromEmail, name: empIdFromEmail });
+                cloudCache = {
+                  session: { uid: fbUser.uid, empId: empIdFromEmail, email: fbUser.email || '' },
+                  pendingSync: false,
+                  lastSyncedAt: 0,
+                  localUpdatedAt: 0,
+                  appState: state
+                };
+                persistOfflineCache();
+                showMainAppView();
+              }
+              if (navigator.onLine) {
+                await syncWithCloud(false);
+              }
+            }
+          });
+        }
+
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
             .then((reg) => { reg.update().catch(() => {}); })
@@ -2450,6 +3438,7 @@
         }
       } catch (err) {
         console.error('Initialization error:', err);
+        showAuthView();
       }
     };
   </script>
