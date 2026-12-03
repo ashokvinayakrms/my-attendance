@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>My Attendance — Trichy HRO Roster & Leave Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --eh-bg: #f3e8ff;
+      --eh-text: #6b21a8;
+      --eh-solid: #7e22ce;
+      --rh-bg: #ccfbf1;
+      --rh-text: #115e59;
+      --rh-solid: #0f766e;
+      --fno-solid: #d97706;
+      --duty-day-solid: #15803d;
+      --duty-eve-solid: #0284c7;
+      --duty-night-solid: #4338ca;
+      --leave-solid: #e11d48;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      line-height: 1.4;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 16px; }
+      #app-shell {
+        height: 860px;
+        max-height: 94dvh;
+        border-radius: 32px;
+        border: 7px solid #1e293b;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .unit-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #facc15;
+      color: #1e3a8a;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: #dbeafe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 230px;
+      margin-top: 1px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .sync-dot.syncing { background: #facc15; animation: pulse 1.2s infinite; }
+    .sync-dot.offline { background: #fb923c; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: absolute;
+      top: 68px;
+      left: 14px;
+      right: 14px;
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast-box {
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: var(--shadow-md);
+      max-width: 100%;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .toast-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+    .toast-dot.warn { background: #facc15; }
+    .toast-dot.error { background: #fb7185; }
+    .toast-dot.success { background: #4ade80; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Viewport */
+    .main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 90px;
+      scrollbar-width: none;
+    }
+    .main-viewport::-webkit-scrollbar { display: none; }
+
+    .stack { display: flex; flex-direction: column; gap: 13px; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Forms & Inputs */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .uppercase { text-transform: uppercase; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 40px;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 11px; border-radius: 10px; min-height: 32px; }
+
+    .btn-primary { background: var(--primary); color: #ffffff; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-purple { background: var(--eh-solid); color: #ffffff; }
+    .btn-teal { background: var(--rh-solid); color: #ffffff; }
+    .btn-emerald { background: #047857; color: #ffffff; }
+    .btn-amber { background: #d97706; color: #ffffff; }
+    .btn-soft { background: var(--bg-subtle); color: #334155; border: 1px solid var(--border-strong); }
+    .btn-danger-soft { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+
+    /* Segmented Tabs */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-gold { background: #fef08a; color: #854d0e; }
+    .badge-purple { background: var(--eh-bg); color: var(--eh-text); }
+    .badge-teal { background: var(--rh-bg); color: var(--rh-text); }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; }
+    .badge-slate { background: #e2e8f0; color: #475569; }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .cal-wday {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+    .cal-wday.sun { color: #dc2626; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-blank {
+      height: 68px;
+      border-radius: 11px;
+      background: #f8fafc;
+    }
+
+    .cal-cell {
+      height: 68px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .cal-cell:active { transform: scale(0.95); }
+    .cal-cell.today { box-shadow: inset 0 0 0 2px var(--primary); }
+    .cal-cell.sun { background: #fffafa; border-color: #fecaca; }
+    .cal-cell.eh { background: #faf5ff; border-color: #d8b4fe; }
+    .cal-cell.rh { background: #f0fdfa; border-color: #99f6e4; }
+    .cal-cell.duty-day { background: #f0fdf4; border-color: #86efac; }
+    .cal-cell.duty-eve { background: #f0f9ff; border-color: #7dd3fc; }
+    .cal-cell.duty-night { background: #eef2ff; border-color: #a5b4fc; }
+    .cal-cell.fno { background: #fffbeb; border-color: #fcd34d; }
+    .cal-cell.wo { background: #f0fdfa; border-color: #5eead4; }
+    .cal-cell.leave { background: #fff1f2; border-color: #fda4af; }
+    .cal-cell.eh-availed { background: #f3e8ff; border-color: #c084fc; }
+    .cal-cell.proj { border-style: dashed; }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .cal-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .cal-num.sun { color: #dc2626; }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .cal-tag {
+      display: block;
+      width: 100%;
+      padding: 2px 3px;
+      border-radius: 5px;
+      font-size: 8.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag-day { background: var(--duty-day-solid); color: #fff; }
+    .tag-eve { background: var(--duty-eve-solid); color: #fff; }
+    .tag-night { background: var(--duty-night-solid); color: #fff; }
+    .tag-fno { background: var(--fno-solid); color: #fff; }
+    .tag-wo { background: var(--rh-solid); color: #fff; }
+    .tag-eh { background: var(--eh-solid); color: #fff; }
+    .tag-rh { background: var(--rh-solid); color: #fff; }
+    .tag-leave { background: var(--leave-solid); color: #fff; }
+    .tag-proj-fno { background: #fde68a; color: #78350f; }
+    .tag-proj-wo { background: #ccfbf1; color: #115e59; }
+    .tag-proj-duty { background: #e2e8f0; color: #475569; }
+
+    .cal-subtag {
+      display: block;
+      font-size: 7.5px;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 2px;
+      color: var(--eh-text);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* Stat Boxes */
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 4px;
+      text-align: center;
+    }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--text-main); }
+    .stat-lbl { font-size: 9.5px; font-weight: 700; color: var(--text-muted); margin-top: 1px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 6px 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .nav-pill { background: var(--primary-soft); }
+    .nav-label { font-size: 10px; font-weight: 800; }
+
+    .nav-dot {
+      position: absolute;
+      top: 3px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e11d48;
+      border: 2px solid #ffffff;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 40;
+    }
+
+    .drawer-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 12px 16px 24px;
+      max-height: 86%;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .drawer-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .list-scroll {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scrollbar-width: none;
+    }
+    .list-scroll::-webkit-scrollbar { display: none; }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+    }
+
+    .admin-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .admin-tab-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .admin-tab-btn.active {
+      background: #facc15;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <polyline points="9 16 11 18 15 14"></polyline>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="header-title-row">
+            <h1 class="header-title">My Attendance</h1>
+            <span class="unit-pill">Trichy HRO</span>
+          </div>
+          <div id="header-subtitle" class="header-sub">Employee ID Cloud Portal</div>
+        </div>
+      </div>
+      <div class="sync-pill">
+        <span id="header-sync-dot" class="sync-dot syncing"></span>
+        <span id="header-sync-text">Connecting</span>
+      </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-wrap hidden">
+      <div class="toast-box">
+        <span id="toast-dot" class="toast-dot"></span>
+        <span id="toast-msg">Saved</span>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-viewport" class="main-viewport"></main>
+
+    <!-- 4-Tab Bottom Navigation -->
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <button type="button" class="nav-btn active" data-tab="calendar" onclick="switchTab('calendar')">
+        <div class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <span class="nav-label">Calendar</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="leaves" onclick="switchTab('leaves')">
+        <div class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <span class="nav-label">Leaves & EH</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="notices" onclick="switchTab('notices')">
+        <div class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="nav-notice-dot" class="nav-dot hidden"></span>
+        </div>
+        <span id="nav-notices-label" class="nav-label">Notices</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <div class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <span class="nav-label">Profile</span>
+      </button>
+    </nav>
+
+    <!-- Date Bottom Drawer -->
+    <div id="date-drawer-backdrop" class="drawer-backdrop hidden" onclick="closeDateDrawer()"></div>
+    <div id="date-drawer" class="drawer-sheet hidden"></div>
+  </div>
+
+  <!-- Firebase v11.6.1 Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * =========================================================================
+     * 1. LIVE FIREBASE CONFIGURATION & OFFLINE PERSISTENCE
+     * =========================================================================
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA9LSb5dic3nX5VboanSSLq3ZxH9ZcOmC4",
+      authDomain: "my-attendance-hro-trichy.firebaseapp.com",
+      projectId: "my-attendance-hro-trichy",
+      storageBucket: "my-attendance-hro-trichy.firebasestorage.app",
+      messagingSenderId: "226004163954",
+      appId: "1:226004163954:web:7880799f6569431ccf11eb"
+    };
+
+    const APP_VERSION = "v2.1.0";
+    const LEGACY_KEYS = ["my_attendance_tracker_v1", "trichy_hro_tracker_v2", "my_attendance_demo_v210"];
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
+    } catch (err) {
+      db = getFirestore(app);
+    }
+
+    /**
+     * =========================================================================
+     * 2. DOMAIN CONSTANTS (TRICHY HRO / RMS)
+     * =========================================================================
+     */
+    const UNITS = ["RMS", "ICH", "PH", "TMO", "HRO"];
+    const CADRES = ["SA", "MTS", "GDS"];
+    const SETS = ["Set 1", "Set 2", "Set 3", "General"];
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    const DUTY_OPTIONS = [
+      { id: "DAY",     label: "Morning / Day Duty",   short: "DAY",   tagClass: "tag-day",   cellClass: "duty-day" },
+      { id: "EVENING", label: "Evening Duty",         short: "EVE",   tagClass: "tag-eve",   cellClass: "duty-eve" },
+      { id: "NIGHT",   label: "Night / Set Duty",     short: "NIGHT", tagClass: "tag-night", cellClass: "duty-night" },
+      { id: "WO",      label: "Weekly Off (WO)",      short: "WO",    tagClass: "tag-wo",    cellClass: "wo" },
+      { id: "FNO",     label: "Fortnight Off (FNO)",  short: "FNO",   tagClass: "tag-fno",   cellClass: "fno" }
+    ];
+
+    const LEAVE_META = {
+      EH:       { code: "EH",    name: "Avail Effective Holiday (EH)", quotaKey: null },
+      CL:       { code: "CL",    name: "Casual Leave (CL)",            quotaKey: "cl" },
+      RH:       { code: "RH",    name: "Restricted Holiday (RH)",      quotaKey: "rh" },
+      EL:       { code: "EL",    name: "Earned Leave (EL)",            quotaKey: "el" },
+      HPL:      { code: "HPL",   name: "Half Pay Leave (HPL)",         quotaKey: "hpl" },
+      COMMUTED: { code: "CMT",   name: "Commuted Leave",               quotaKey: "commuted" },
+      COMPOFF:  { code: "C-OFF", name: "Compensatory Off (Comp-Off)",  quotaKey: "compOff" }
+    };
+
+    const FEEDBACK_CATEGORIES = [
+      "Bug Report",
+      "Rule / Leave Issue",
+      "Feature Request",
+      "Calendar / Holiday Issue",
+      "Other"
+    ];
+
+    const DEFAULT_HOLIDAYS = [
+      { id: "h_2026_01_15", date: "2026-01-15", type: "RH", name: "Pongal / Makar Sankranti" },
+      { id: "h_2026_01_26", date: "2026-01-26", type: "EH", name: "Republic Day" },
+      { id: "h_2026_04_14", date: "2026-04-14", type: "RH", name: "Tamil New Year" },
+      { id: "h_2026_08_15", date: "2026-08-15", type: "EH", name: "Independence Day" },
+      { id: "h_2026_10_02", date: "2026-10-02", type: "EH", name: "Gandhi Jayanti" },
+      { id: "h_2026_11_08", date: "2026-11-08", type: "EH", name: "Deepavali" },
+      { id: "h_2026_12_24", date: "2026-12-24", type: "RH", name: "Christmas Eve" },
+      { id: "h_2026_12_25", date: "2026-12-25", type: "EH", name: "Christmas Day" }
+    ];
+
+    const DEFAULT_NOTICES = [
+      {
+        id: "notice_init_v210",
+        title: "My Attendance Cloud Roster & Leave Portal Active",
+        priority: "Normal",
+        body: "Welcome to My Attendance (Trichy HRO). Your 28-day roster cycle, leave balances, and Comp-Off credits sync automatically across devices.",
+        createdAt: "2026-12-03"
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & LISTENERS
+     * =========================================================================
+     */
+    const DEFAULT_USER_DOC = {
+      profile: {
+        empId: "",
+        name: "",
+        unit: "TMO",
+        cadre: "SA",
+        set: "Set 1",
+        weeklyOffDay: 0,
+        cycleAnchorDate: "2026-11-26",
+        cyclePattern: "SET_ROTATION", // "SET_ROTATION" | "FIXED_SET"
+        fnoEnabled: true,
+        fnoOffset1: 12,
+        fnoOffset2: 26
+      },
+      quotas: {
+        cl: 8,
+        rh: 2,
+        el: 300,
+        hpl: 40,
+        commuted: 20,
+        openingCompOff: 0
+      },
+      logs: {},
+      lastSeenNoticeId: ""
+    };
+
+    const nowDate = new Date();
+    let state = {
+      authReady: false,
+      authTab: "login",
+      user: null,
+      isAdmin: false,
+      currentTab: "calendar",
+      adminSubTab: "holidays",
+      feedbackFilter: "ALL",
+      viewYear: nowDate.getFullYear(),
+      viewMonth: nowDate.getMonth(),
+      syncState: "syncing",
+      userDoc: JSON.parse(JSON.stringify(DEFAULT_USER_DOC)),
+      holidays: [...DEFAULT_HOLIDAYS],
+      notices: [...DEFAULT_NOTICES],
+      allowedEmployees: [],
+      myFeedback: [],
+      allFeedback: [],
+      legacyFound: null
+    };
+
+    let unsubscribers = [];
+    let swRegistration = null;
+
+    function clearListeners() {
+      unsubscribers.forEach(fn => { if (typeof fn === "function") fn(); });
+      unsubscribers = [];
+    }
+
+    /**
+     * =========================================================================
+     * 4. UTILITY & ROSTER / BALANCE CALCULATION HELPERS
+     * =========================================================================
+     */
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function toISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return "";
+      return parseISO(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      return parseISO(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    }
+
+    function formatCreatedTime(createdAt) {
+      if (!createdAt) return "Just now";
+      if (typeof createdAt === "string") return createdAt;
+      if (typeof createdAt.toDate === "function") {
+        return createdAt.toDate().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+      if (createdAt.seconds) {
+        return new Date(createdAt.seconds * 1000).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+      return "Recent";
+    }
+
+    function getSortedHolidays() {
+      return [...(state.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getHolidayOn(iso) {
+      return getSortedHolidays().find(h => h.date === iso) || null;
+    }
+
+    function isEHDate(iso) {
+      const h = getHolidayOn(iso);
+      return h && h.type === "EH" ? h : null;
+    }
+
+    function isRHDate(iso) {
+      const h = getHolidayOn(iso);
+      return h && h.type === "RH" ? h : null;
+    }
+
+    function getCycleDay(iso) {
+      const anchor = parseISO(state.userDoc.profile.cycleAnchorDate || "2026-11-26");
+      const target = parseISO(iso);
+      const diff = Math.floor((target.getTime() - anchor.getTime()) / 86400000);
+      return (((diff % 28) + 28) % 28) + 1;
+    }
+
+    function getProjectedRoster(iso) {
+      const p = state.userDoc.profile;
+      const cycleDay = getCycleDay(iso);
+
+      if (p.fnoEnabled !== false) {
+        const o1 = Number(p.fnoOffset1) || 12;
+        const o2 = Number(p.fnoOffset2) || 26;
+        if (cycleDay === o1 || cycleDay === o2) {
+          return { code: "FNO", label: "FNO", tagClass: "tag-proj-fno" };
+        }
+      }
+
+      const wk = Number(p.weeklyOffDay);
+      if (!isNaN(wk) && parseISO(iso).getDay() === wk) {
+        return { code: "WO", label: "WO", tagClass: "tag-proj-wo" };
+      }
+
+      if (p.set === "General") {
+        return { code: "DAY", label: "DAY", tagClass: "tag-proj-duty" };
+      }
+
+      // 28-day rotational pattern or fixed set shift
+      if (p.cyclePattern === "SET_ROTATION") {
+        const weekIdx = Math.floor((cycleDay - 1) / 7); // 0, 1, 2, 3
+        const setOffset = p.set === "Set 2" ? 1 : (p.set === "Set 3" ? 2 : 0);
+        const rot = (weekIdx + setOffset) % 3;
+        const shift = rot === 0 ? "DAY" : (rot === 1 ? "EVE" : "NIGHT");
+        return { code: shift, label: shift, tagClass: "tag-proj-duty" };
+      } else {
+        const shift = p.set === "Set 2" ? "EVE" : (p.set === "Set 3" ? "NIGHT" : "DAY");
+        return { code: shift, label: shift, tagClass: "tag-proj-duty" };
+      }
+    }
+
+    function isDutyWorkedCode(code) {
+      return code === "DAY" || code === "EVENING" || code === "NIGHT";
+    }
+
+    function computeLeaveAndCompOffStats() {
+      const logs = state.userDoc.logs || {};
+      const q = { ...DEFAULT_USER_DOC.quotas, ...(state.userDoc.quotas || {}) };
+
+      let clUsed = 0;
+      let rhUsed = 0;
+      let elUsed = 0;
+      let hplUsed = 0;
+      let commutedUsed = 0;
+      let ehAvailedCount = 0;
+      let compOffEarned = 0;
+      let compOffAvailed = 0;
+
+      Object.keys(logs).forEach(iso => {
+        const item = logs[iso];
+        if (!item) return;
+
+        if (item.kind === "duty" && isDutyWorkedCode(item.code)) {
+          if (isEHDate(iso)) compOffEarned += 1;
+        } else if (item.kind === "leave") {
+          switch (item.leaveType) {
+            case "CL": clUsed += 1; break;
+            case "RH": rhUsed += 1; break;
+            case "EL": elUsed += 1; break;
+            case "HPL": hplUsed += 1; break;
+            case "COMMUTED": commutedUsed += 1; break;
+            case "COMPOFF": compOffAvailed += 1; break;
+            case "EH": ehAvailedCount += 1; break; // 0 leave deduction
+          }
+        }
+      });
+
+      const openingCO = Number(q.openingCompOff) || 0;
+      return {
+        cl: { quota: Number(q.cl) || 8, used: clUsed, remaining: (Number(q.cl) || 8) - clUsed },
+        rh: { quota: Number(q.rh) || 2, used: rhUsed, remaining: (Number(q.rh) || 2) - rhUsed },
+        el: { quota: Number(q.el) || 300, used: elUsed, remaining: (Number(q.el) || 300) - elUsed },
+        hpl: { quota: Number(q.hpl) || 40, used: hplUsed, remaining: (Number(q.hpl) || 40) - hplUsed },
+        commuted: { quota: Number(q.commuted) || 20, used: commutedUsed, remaining: (Number(q.commuted) || 20) - commutedUsed },
+        ehAvailedCount,
+        compOff: {
+          opening: openingCO,
+          earned: compOffEarned,
+          availed: compOffAvailed,
+          available: openingCO + compOffEarned - compOffAvailed
+        }
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 5. TOAST & SYNC PILL UI
+     * =========================================================================
+     */
+    let toastTimer = null;
+    window.showToast = function(message, tone = "info") {
+      const wrap = document.getElementById("toast-container");
+      const dot = document.getElementById("toast-dot");
+      const msg = document.getElementById("toast-msg");
+      if (!wrap || !dot || !msg) return;
+
+      msg.textContent = message;
+      dot.className = "toast-dot " + (tone === "warn" ? "warn" : tone === "error" ? "error" : tone === "success" ? "success" : "");
+      wrap.classList.remove("hidden");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => wrap.classList.add("hidden"), 3400);
+    };
+
+    function updateSyncPill() {
+      const dot = document.getElementById("header-sync-dot");
+      const txt = document.getElementById("header-sync-text");
+      if (!dot || !txt) return;
+
+      if (!navigator.onLine) {
+        dot.className = "sync-dot offline";
+        txt.textContent = "Offline Cache";
+      } else if (state.syncState === "syncing") {
+        dot.className = "sync-dot syncing";
+        txt.textContent = "Syncing";
+      } else {
+        dot.className = "sync-dot";
+        txt.textContent = state.user ? "Cloud Synced" : "Cloud Ready";
+      }
+    }
+
+    window.addEventListener("online", () => { updateSyncPill(); showToast("Back online — cloud sync active", "success"); });
+    window.addEventListener("offline", () => { updateSyncPill(); showToast("Offline mode — changes cached locally", "warn"); });
+
+    /**
+     * =========================================================================
+     * 6. FIREBASE AUTHENTICATION, ADMIN BOOTSTRAP & ALLOWLIST
+     * =========================================================================
+     */
+    function empIdToEmail(empId) {
+      const clean = String(empId || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      return `${clean.toLowerCase()}@trichy-hro.app`;
+    }
+
+    window.setAuthTab = function(tab) {
+      state.authTab = tab;
+      renderApp();
+    };
+
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const empId = document.getElementById("login-empid").value.trim().toUpperCase();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-submit-btn");
+
+      if (!empId || !password) {
+        showToast("Enter your Employee ID and Password", "warn");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, empIdToEmail(empId), password);
+        showToast(`Welcome back, ${empId}`, "success");
+      } catch (err) {
+        console.error(err);
+        const msg = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found"
+          ? "Invalid Employee ID or Password"
+          : (err.message || "Sign-in failed");
+        showToast(msg, "error");
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    };
+
+    window.handleSignUp = async function(e) {
+      e.preventDefault();
+      const empId = document.getElementById("reg-empid").value.trim().toUpperCase();
+      const name = document.getElementById("reg-name").value.trim();
+      const unit = document.getElementById("reg-unit").value;
+      const cadre = document.getElementById("reg-cadre").value;
+      const set = document.getElementById("reg-set").value;
+      const password = document.getElementById("reg-password").value;
+      const btn = document.getElementById("reg-submit-btn");
+
+      if (!empId || !name || password.length < 6) {
+        showToast("Fill Employee ID, Name, and 6+ char password", "warn");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying Employee ID...";
+
+      try {
+        // Check if /admin_config/meta exists for Primary Admin Bootstrap
+        const metaRef = doc(db, "admin_config", "meta");
+        const metaSnap = await getDoc(metaRef);
+        const isFirstUser = !metaSnap.exists();
+
+        if (!isFirstUser) {
+          const allowRef = doc(db, "allowed_employees", empId);
+          const allowSnap = await getDoc(allowRef);
+          if (!allowSnap.exists() || allowSnap.data().revoked === true) {
+            showToast(`Employee ID ${empId} is not yet approved. Please ask Trichy HRO Admin to approve your Employee ID first.`, "error");
+            btn.disabled = false;
+            btn.textContent = "Create Account";
+            return;
+          }
+        }
+
+        btn.textContent = "Creating Cloud Account...";
+        const cred = await createUserWithEmailAndPassword(auth, empIdToEmail(empId), password);
+        const uid = cred.user.uid;
+
+        if (isFirstUser) {
+          await setDoc(metaRef, {
+            primaryAdminUid: uid,
+            adminUids: [uid],
+            primaryAdminEmpId: empId,
+            createdAt: serverTimestamp()
+          });
+          await setDoc(doc(db, "allowed_employees", empId), {
+            empId,
+            note: `${name} (${unit} - Primary Admin)`,
+            revoked: false,
+            addedAt: serverTimestamp()
+          });
+        }
+
+        const initialUserDoc = JSON.parse(JSON.stringify(DEFAULT_USER_DOC));
+        initialUserDoc.profile.empId = empId;
+        initialUserDoc.profile.name = name;
+        initialUserDoc.profile.unit = unit;
+        initialUserDoc.profile.cadre = cadre;
+        initialUserDoc.profile.set = set;
+
+        await setDoc(doc(db, "users", uid), initialUserDoc);
+        showToast(isFirstUser ? "Account created — Registered as Primary Admin!" : "Account created & synced!", "success");
+      } catch (err) {
+        console.error(err);
+        const msg = err.code === "auth/email-already-in-use"
+          ? "This Employee ID already has an account. Please Sign In."
+          : (err.message || "Sign-up failed");
+        showToast(msg, "error");
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    };
+
+    window.handleSignOut = async function() {
+      clearListeners();
+      await signOut(auth);
+      showToast("Signed out safely");
+    };
+
+    /**
+     * =========================================================================
+     * 7. FIRESTORE REAL-TIME SUBSCRIPTIONS
+     * =========================================================================
+     */
+    function checkLegacyLocalStorage() {
+      for (const key of LEGACY_KEYS) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.logs || parsed.duties || parsed.leaves || parsed.quotas)) {
+              state.legacyFound = { key, data: parsed };
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      state.legacyFound = null;
+    }
+
+    function attachUserListeners(user) {
+      clearListeners();
+      state.syncState = "syncing";
+      updateSyncPill();
+      checkLegacyLocalStorage();
+
+      // 1. User Profile, Logs & Quotas
+      const userRef = doc(db, "users", user.uid);
+      unsubscribers.push(onSnapshot(userRef, async (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.userDoc = {
+            ...DEFAULT_USER_DOC,
+            ...d,
+            profile: { ...DEFAULT_USER_DOC.profile, ...(d.profile || {}) },
+            quotas: { ...DEFAULT_USER_DOC.quotas, ...(d.quotas || {}) },
+            logs: d.logs || {}
+          };
+        } else {
+          const fallbackEmp = (user.email || "").split("@")[0].toUpperCase();
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_USER_DOC));
+          fresh.profile.empId = fallbackEmp;
+          fresh.profile.name = fallbackEmp;
+          await setDoc(userRef, fresh);
+          state.userDoc = fresh;
+        }
+        state.syncState = "synced";
+        updateHeaderSub();
+        updateSyncPill();
+        renderApp();
+      }, (err) => {
+        console.warn("User doc snapshot error:", err);
+        state.syncState = "offline";
+        updateSyncPill();
+      }));
+
+      // 2. Admin Config & Role Check
+      const metaRef = doc(db, "admin_config", "meta");
+      unsubscribers.push(onSnapshot(metaRef, (snap) => {
+        let isAdm = false;
+        if (snap.exists()) {
+          const m = snap.data();
+          const list = Array.isArray(m.adminUids) ? m.adminUids : [];
+          isAdm = m.primaryAdminUid === user.uid || list.includes(user.uid);
+        }
+        const changed = state.isAdmin !== isAdm;
+        state.isAdmin = isAdm;
+        updateNavChrome();
+        if (changed && isAdm) {
+          attachAdminOnlyListeners();
+        }
+        renderApp();
+      }, (err) => console.warn("Admin meta listener:", err)));
+
+      // 3. Official Admin-Controlled Holidays (EH & RH)
+      const holRef = doc(db, "admin_data", "holidays");
+      unsubscribers.push(onSnapshot(holRef, (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().items)) {
+          state.holidays = snap.data().items;
+        } else {
+          state.holidays = [...DEFAULT_HOLIDAYS];
+        }
+        renderApp();
+      }, (err) => console.warn("Holidays listener:", err)));
+
+      // 4. Official HRO Notices
+      const notRef = doc(db, "admin_data", "notices");
+      unsubscribers.push(onSnapshot(notRef, (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().items)) {
+          state.notices = snap.data().items;
+        } else {
+          state.notices = [...DEFAULT_NOTICES];
+        }
+        updateNavChrome();
+        renderApp();
+      }, (err) => console.warn("Notices listener:", err)));
+
+      // 5. My Submitted Feedback
+      const myFbQuery = query(collection(db, "feedback"), where("uid", "==", user.uid));
+      unsubscribers.push(onSnapshot(myFbQuery, (snap) => {
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        state.myFeedback = items;
+        if (state.currentTab === "profile") renderApp();
+      }, (err) => console.warn("My feedback listener:", err)));
+    }
+
+    function attachAdminOnlyListeners() {
+      // Approved Employee IDs
+      unsubscribers.push(onSnapshot(collection(db, "allowed_employees"), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.empId || a.id).localeCompare(b.empId || b.id));
+        state.allowedEmployees = list;
+        if (state.currentTab === "notices" && state.adminSubTab === "employees") renderApp();
+      }, (err) => console.warn("Allowlist listener:", err)));
+
+      // All Staff Feedback Inbox
+      unsubscribers.push(onSnapshot(collection(db, "feedback"), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        state.allFeedback = list;
+        updateNavChrome();
+        if (state.currentTab === "notices") renderApp();
+      }, (err) => console.warn("Admin feedback listener:", err)));
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      state.authReady = true;
+      state.user = user;
+      if (user) {
+        document.getElementById("bottom-nav").classList.remove("hidden");
+        attachUserListeners(user);
+      } else {
+        clearListeners();
+        state.isAdmin = false;
+        state.syncState = "synced";
+        document.getElementById("bottom-nav").classList.add("hidden");
+        document.getElementById("header-subtitle").textContent = "Employee ID Cloud Portal";
+        updateSyncPill();
+        renderApp();
+      }
+    });
+
+    function updateHeaderSub() {
+      const p = state.userDoc.profile;
+      const sub = document.getElementById("header-subtitle");
+      if (!sub) return;
+      if (!state.user) {
+        sub.textContent = "Employee ID Cloud Portal";
+      } else {
+        sub.textContent = `${p.empId || "STAFF"} • ${p.unit} • ${p.cadre} (${p.set})`;
+      }
+    }
+
+    function updateNavChrome() {
+      const lbl = document.getElementById("nav-notices-label");
+      const dot = document.getElementById("nav-notice-dot");
+      if (lbl) lbl.textContent = state.isAdmin ? "Notices / Admin" : "Notices";
+
+      const latestNoticeId = state.notices[0]?.id || "";
+      const hasUnreadNotice = latestNoticeId && latestNoticeId !== state.userDoc.lastSeenNoticeId;
+      const hasNewFeedback = state.isAdmin && state.allFeedback.some(f => f.status === "NEW");
+      if (dot) {
+        dot.classList.toggle("hidden", !(hasUnreadNotice || hasNewFeedback));
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. USER PERSISTENCE ACTIONS (LOGS, PROFILE, IMPORT, FEEDBACK)
+     * =========================================================================
+     */
+    async function saveUserPatch(patch) {
+      if (!state.user) return;
+      state.syncState = "syncing";
+      updateSyncPill();
+      try {
+        await setDoc(doc(db, "users", state.user.uid), patch, { merge: true });
+      } catch (err) {
+        console.error(err);
+        showToast("Saved offline — will sync when online", "warn");
+      }
+    }
+
+    window.switchTab = function(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      if (tab === "notices" && state.notices[0]?.id && state.userDoc.lastSeenNoticeId !== state.notices[0].id) {
+        state.userDoc.lastSeenNoticeId = state.notices[0].id;
+        updateNavChrome();
+        saveUserPatch({ lastSeenNoticeId: state.notices[0].id });
+      }
+      renderApp();
+    };
+
+    window.changeMonth = function(delta) {
+      let m = state.viewMonth + delta;
+      let y = state.viewYear;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      state.viewMonth = m;
+      state.viewYear = y;
+      renderApp();
+    };
+
+    window.jumpToDate = function(iso) {
+      const d = parseISO(iso);
+      state.viewYear = d.getFullYear();
+      state.viewMonth = d.getMonth();
+      switchTab("calendar");
+      setTimeout(() => openDateDrawer(iso), 80);
+    };
+
+    window.saveDutyEntry = async function(iso, code) {
+      const noteEl = document.getElementById("drawer-duty-note");
+      const note = noteEl ? noteEl.value.trim() : "";
+      const nextLogs = { ...(state.userDoc.logs || {}) };
+      nextLogs[iso] = { kind: "duty", code, note, updatedAt: Date.now() };
+      state.userDoc.logs = nextLogs;
+      closeDateDrawer();
+      renderApp();
+
+      const eh = isEHDate(iso);
+      if (eh && isDutyWorkedCode(code)) {
+        showToast(`Duty logged on EH (${eh.name}) — +1 Comp-Off Earned!`, "success");
+      } else {
+        showToast(`Saved ${code} for ${formatShortDate(iso)}`, "success");
+      }
+      await saveUserPatch({ logs: nextLogs });
+    };
+
+    window.saveLeaveEntry = async function(iso) {
+      const sel = document.getElementById("drawer-leave-type");
+      const noteEl = document.getElementById("drawer-leave-note");
+      if (!sel) return;
+      const leaveType = sel.value;
+      const note = noteEl ? noteEl.value.trim() : "";
+
+      const eh = isEHDate(iso);
+      if (eh && leaveType !== "EH") {
+        showToast("Only Effective Holiday (EH) may be availed on an EH date.", "warn");
+        return;
+      }
+      if (leaveType === "RH" && !isRHDate(iso)) {
+        showToast("RH can only be marked on an official Restricted Holiday.", "warn");
+        return;
+      }
+
+      const nextLogs = { ...(state.userDoc.logs || {}) };
+      nextLogs[iso] = { kind: "leave", leaveType, note, updatedAt: Date.now() };
+      state.userDoc.logs = nextLogs;
+      closeDateDrawer();
+      renderApp();
+      showToast(
+        leaveType === "EH"
+          ? `Effective Holiday availed on ${formatShortDate(iso)} (0 deduction)`
+          : `${LEAVE_META[leaveType]?.name || leaveType} saved`,
+        "success"
+      );
+      await saveUserPatch({ logs: nextLogs });
+    };
+
+    window.clearDateEntry = async function(iso) {
+      const nextLogs = { ...(state.userDoc.logs || {}) };
+      delete nextLogs[iso];
+      state.userDoc.logs = nextLogs;
+      closeDateDrawer();
+      renderApp();
+      showToast(`Cleared entry for ${formatShortDate(iso)}`);
+      await setDoc(doc(db, "users", state.user.uid), { logs: nextLogs });
+    };
+
+    window.onQuickLeaveDateChange = function() {
+      const dateInput = document.getElementById("quick-leave-date");
+      const typeSelect = document.getElementById("quick-leave-type");
+      const hint = document.getElementById("quick-leave-hint");
+      if (!dateInput || !typeSelect) return;
+
+      const iso = dateInput.value;
+      const eh = iso ? isEHDate(iso) : null;
+      const rh = iso ? isRHDate(iso) : null;
+
+      if (eh) {
+        typeSelect.innerHTML = `<option value="EH">Avail Effective Holiday (EH) — ${escapeHtml(eh.name)}</option>`;
+        if (hint) hint.textContent = `Official EH (${eh.name}): Only EH availment is permitted (0 leave balance deduction).`;
+      } else {
+        typeSelect.innerHTML = `
+          <option value="CL">Casual Leave (CL)</option>
+          <option value="RH" ${rh ? "" : "disabled"}>Restricted Holiday (RH) ${rh ? `— ${escapeHtml(rh.name)}` : "(Official RH dates only)"}</option>
+          <option value="EL">Earned Leave (EL)</option>
+          <option value="HPL">Half Pay Leave (HPL)</option>
+          <option value="COMMUTED">Commuted Leave</option>
+          <option value="COMPOFF">Compensatory Off (Comp-Off)</option>
+        `;
+        if (rh) typeSelect.value = "RH";
+        if (hint) hint.textContent = rh ? `Official RH Date: ${rh.name}` : "Select any date to record leave.";
+      }
+    };
+
+    window.applyQuickLeave = async function(e) {
+      e.preventDefault();
+      const iso = document.getElementById("quick-leave-date").value;
+      const leaveType = document.getElementById("quick-leave-type").value;
+      const note = document.getElementById("quick-leave-note").value.trim();
+
+      if (!iso) {
+        showToast("Please pick a date first", "warn");
+        return;
+      }
+      if (isEHDate(iso) && leaveType !== "EH") {
+        showToast("Only Effective Holiday (EH) can be availed on EH dates", "warn");
+        return;
+      }
+      if (leaveType === "RH" && !isRHDate(iso)) {
+        showToast("RH is restricted to official RH dates", "warn");
+        return;
+      }
+
+      const nextLogs = { ...(state.userDoc.logs || {}) };
+      nextLogs[iso] = { kind: "leave", leaveType, note, updatedAt: Date.now() };
+      state.userDoc.logs = nextLogs;
+      renderApp();
+      showToast(`Applied ${LEAVE_META[leaveType]?.code || leaveType} on ${formatShortDate(iso)}`, "success");
+      await saveUserPatch({ logs: nextLogs });
+    };
+
+    window.saveProfileSettings = async function(e) {
+      e.preventDefault();
+      const profile = {
+        ...state.userDoc.profile,
+        name: document.getElementById("prof-name").value.trim() || state.userDoc.profile.empId,
+        unit: document.getElementById("prof-unit").value,
+        cadre: document.getElementById("prof-cadre").value,
+        set: document.getElementById("prof-set").value,
+        weeklyOffDay: Number(document.getElementById("prof-wo").value),
+        cycleAnchorDate: document.getElementById("prof-anchor").value || "2026-11-26",
+        cyclePattern: document.getElementById("prof-pattern").value,
+        fnoEnabled: document.getElementById("prof-fno-enabled").checked,
+        fnoOffset1: Math.min(28, Math.max(1, Number(document.getElementById("prof-fno1").value) || 12)),
+        fnoOffset2: Math.min(28, Math.max(1, Number(document.getElementById("prof-fno2").value) || 26))
+      };
+
+      const quotas = {
+        cl: Math.max(0, Number(document.getElementById("q-cl").value) || 0),
+        rh: Math.max(0, Number(document.getElementById("q-rh").value) || 0),
+        el: Math.max(0, Number(document.getElementById("q-el").value) || 0),
+        hpl: Math.max(0, Number(document.getElementById("q-hpl").value) || 0),
+        commuted: Math.max(0, Number(document.getElementById("q-commuted").value) || 0),
+        openingCompOff: Math.max(0, Number(document.getElementById("q-co").value) || 0)
+      };
+
+      state.userDoc.profile = profile;
+      state.userDoc.quotas = quotas;
+      updateHeaderSub();
+      renderApp();
+      showToast("Profile & leave balances saved to cloud", "success");
+      await saveUserPatch({ profile, quotas });
+    };
+
+    window.submitStaffFeedback = async function(e) {
+      e.preventDefault();
+      if (!state.user) return;
+      const category = document.getElementById("fb-category").value;
+      const message = document.getElementById("fb-message").value.trim();
+      const btn = document.getElementById("fb-submit-btn");
+
+      if (message.length < 5) {
+        showToast("Please describe your issue or suggestion", "warn");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      const p = state.userDoc.profile;
+
+      try {
+        await addDoc(collection(db, "feedback"), {
+          uid: state.user.uid,
+          empId: p.empId || "",
+          name: p.name || p.empId || "Staff",
+          unit: p.unit || "TMO",
+          cadre: p.cadre || "SA",
+          set: p.set || "Set 1",
+          category,
+          message,
+          status: "NEW",
+          adminReply: "",
+          appVersion: APP_VERSION,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("fb-message").value = "";
+        showToast("Feedback sent to Trichy HRO Admin!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not submit feedback: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Feedback";
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 9. LOCAL-TO-CLOUD DATA IMPORTER
+     * =========================================================================
+     */
+    async function mergeLegacyPayload(rawObj) {
+      if (!rawObj || typeof rawObj !== "object") {
+        showToast("Invalid backup format", "error");
+        return;
+      }
+
+      const mergedLogs = { ...(state.userDoc.logs || {}) };
+
+      if (rawObj.logs && typeof rawObj.logs === "object") {
+        Object.assign(mergedLogs, rawObj.logs);
+      }
+      if (rawObj.duties && typeof rawObj.duties === "object") {
+        Object.entries(rawObj.duties).forEach(([iso, val]) => {
+          const code = typeof val === "string" ? val : (val?.code || val?.type || "DAY");
+          const norm = code === "OFF" ? "WO" : code;
+          mergedLogs[iso] = { kind: "duty", code: norm, note: val?.note || "", updatedAt: Date.now() };
+        });
+      }
+      if (rawObj.leaves && typeof rawObj.leaves === "object") {
+        Object.entries(rawObj.leaves).forEach(([iso, val]) => {
+          const lt = typeof val === "string" ? val : (val?.leaveType || val?.type || "CL");
+          mergedLogs[iso] = { kind: "leave", leaveType: lt, note: val?.note || "", updatedAt: Date.now() };
+        });
+      }
+
+      const mergedQuotas = { ...state.userDoc.quotas };
+      if (rawObj.quotas && typeof rawObj.quotas === "object") {
+        ["cl", "rh", "el", "hpl", "commuted", "openingCompOff"].forEach(k => {
+          if (rawObj.quotas[k] !== undefined) mergedQuotas[k] = Number(rawObj.quotas[k]) || 0;
+        });
+      }
+
+      state.userDoc.logs = mergedLogs;
+      state.userDoc.quotas = mergedQuotas;
+      await saveUserPatch({ logs: mergedLogs, quotas: mergedQuotas });
+      renderApp();
+      showToast(`Imported ${Object.keys(mergedLogs).length} attendance records to cloud!`, "success");
+    }
+
+    window.importFromDetectedLocal = async function() {
+      if (!state.legacyFound) return;
+      await mergeLegacyPayload(state.legacyFound.data);
+    };
+
+    window.handleJsonFileUpload = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          await mergeLegacyPayload(parsed);
+        } catch (err) {
+          showToast("Could not read JSON file", "error");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    /**
+     * =========================================================================
+     * 10. ADMIN CONTROL CENTER ACTIONS
+     * =========================================================================
+     */
+    window.setAdminSubTab = function(sub) {
+      state.adminSubTab = sub;
+      renderApp();
+    };
+
+    window.setFeedbackFilter = function(flt) {
+      state.feedbackFilter = flt;
+      renderApp();
+    };
+
+    window.adminAddHoliday = async function(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const date = document.getElementById("adm-hol-date").value;
+      const type = document.getElementById("adm-hol-type").value;
+      const name = document.getElementById("adm-hol-name").value.trim();
+
+      if (!date || !name) {
+        showToast("Enter holiday date and title", "warn");
+        return;
+      }
+
+      const filtered = getSortedHolidays().filter(h => h.date !== date);
+      filtered.push({ id: `h_${date.replace(/-/g, "_")}`, date, type, name });
+      filtered.sort((a, b) => a.date.localeCompare(b.date));
+
+      try {
+        await setDoc(doc(db, "admin_data", "holidays"), { items: filtered, updatedAt: serverTimestamp() });
+        document.getElementById("adm-hol-name").value = "";
+        showToast(`Published ${type}: ${name}`, "success");
+      } catch (err) {
+        showToast("Admin write failed: " + err.message, "error");
+      }
+    };
+
+    window.adminDeleteHoliday = async function(date) {
+      if (!state.isAdmin) return;
+      const filtered = getSortedHolidays().filter(h => h.date !== date);
+      try {
+        await setDoc(doc(db, "admin_data", "holidays"), { items: filtered, updatedAt: serverTimestamp() });
+        showToast("Removed holiday from official registry");
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      }
+    };
+
+    window.adminApproveEmployee = async function(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const empId = document.getElementById("adm-emp-id").value.trim().toUpperCase();
+      const note = document.getElementById("adm-emp-note").value.trim();
+
+      if (!empId) {
+        showToast("Enter an Employee ID", "warn");
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "allowed_employees", empId), {
+          empId,
+          note: note || "Approved Staff",
+          revoked: false,
+          addedAt: serverTimestamp()
+        });
+        document.getElementById("adm-emp-id").value = "";
+        document.getElementById("adm-emp-note").value = "";
+        showToast(`Approved Employee ID ${empId}`, "success");
+      } catch (err) {
+        showToast("Failed to approve ID: " + err.message, "error");
+      }
+    };
+
+    window.adminRemoveEmployee = async function(empId) {
+      if (!state.isAdmin) return;
+      try {
+        await deleteDoc(doc(db, "allowed_employees", empId));
+        showToast(`Removed ${empId} from allowlist`);
+      } catch (err) {
+        showToast("Failed to remove ID: " + err.message, "error");
+      }
+    };
+
+    window.adminPublishNotice = async function(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const title = document.getElementById("adm-not-title").value.trim();
+      const priority = document.getElementById("adm-not-priority").value;
+      const body = document.getElementById("adm-not-body").value.trim();
+
+      if (!title || !body) {
+        showToast("Enter notice title and message", "warn");
+        return;
+      }
+
+      const next = [
+        { id: "not_" + Date.now(), title, priority, body, createdAt: toISO(new Date()) },
+        ...(state.notices || [])
+      ];
+
+      try {
+        await setDoc(doc(db, "admin_data", "notices"), { items: next, updatedAt: serverTimestamp() });
+        document.getElementById("adm-not-title").value = "";
+        document.getElementById("adm-not-body").value = "";
+        showToast("HRO Notice published to all staff!", "success");
+      } catch (err) {
+        showToast("Failed to publish notice: " + err.message, "error");
+      }
+    };
+
+    window.adminDeleteNotice = async function(id) {
+      if (!state.isAdmin) return;
+      const next = (state.notices || []).filter(n => n.id !== id);
+      try {
+        await setDoc(doc(db, "admin_data", "notices"), { items: next, updatedAt: serverTimestamp() });
+        showToast("Notice deleted");
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      }
+    };
+
+    window.adminUpdateFeedback = async function(fbId) {
+      if (!state.isAdmin) return;
+      const statusSel = document.getElementById(`fb-status-${fbId}`);
+      const replyInp = document.getElementById(`fb-reply-${fbId}`);
+      if (!statusSel || !replyInp) return;
+
+      try {
+        await updateDoc(doc(db, "feedback", fbId), {
+          status: statusSel.value,
+          adminReply: replyInp.value.trim(),
+          updatedAt: serverTimestamp()
+        });
+        showToast("Feedback status & reply saved", "success");
+      } catch (err) {
+        showToast("Update failed: " + err.message, "error");
+      }
+    };
+
+    window.adminDeleteFeedback = async function(fbId) {
+      if (!state.isAdmin) return;
+      try {
+        await deleteDoc(doc(db, "feedback", fbId));
+        showToast("Feedback entry removed");
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 11. DATE BOTTOM DRAWER (DUTY / OFF & STRICT EH-ONLY LEAVE)
+     * =========================================================================
+     */
+    let drawerState = { iso: null, tab: "duty" };
+
+    window.openDateDrawer = function(iso) {
+      const existing = state.userDoc.logs?.[iso];
+      drawerState = {
+        iso,
+        tab: existing?.kind === "leave" ? "leave" : "duty"
+      };
+      renderDateDrawer();
+      document.getElementById("date-drawer-backdrop").classList.remove("hidden");
+      document.getElementById("date-drawer").classList.remove("hidden");
+    };
+
+    window.closeDateDrawer = function() {
+      document.getElementById("date-drawer-backdrop").classList.add("hidden");
+      document.getElementById("date-drawer").classList.add("hidden");
+    };
+
+    window.switchDrawerTab = function(tab) {
+      drawerState.tab = tab;
+      renderDateDrawer();
+    };
+
+    function renderDateDrawer() {
+      const iso = drawerState.iso;
+      if (!iso) return;
+
+      const drawer = document.getElementById("date-drawer");
+      const dateObj = parseISO(iso);
+      const dayLabel = DAY_NAMES[dateObj.getDay()];
+      const cycleDay = getCycleDay(iso);
+      const eh = isEHDate(iso);
+      const rh = isRHDate(iso);
+      const existing = state.userDoc.logs?.[iso] || null;
+      const proj = getProjectedRoster(iso);
+
+      const currentDutyNote = existing?.kind === "duty" ? (existing.note || "") : "";
+      const currentLeaveNote = existing?.kind === "leave" ? (existing.note || "") : "";
+      const currentLeaveType = existing?.kind === "leave" ? existing.leaveType : (eh ? "EH" : (rh ? "RH" : "CL"));
+
+      drawer.innerHTML = `
+        <div class="drawer-handle"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#0f172a;">${formatDisplayDate(iso)}</div>
+            <div style="font-size:11.5px;font-weight:600;color:#64748b;margin-top:2px;">
+              ${dayLabel} • 28-Day Cycle Day <strong>${cycleDay}</strong>
+              ${proj && !existing ? ` • Roster: <strong>${proj.label}</strong>` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="closeDateDrawer()">Close</button>
+        </div>
+
+        ${eh ? `
+          <div style="background:#f3e8ff;border:1px solid #d8b4fe;color:#6b21a8;border-radius:12px;padding:9px 11px;font-size:11.5px;font-weight:700;margin-bottom:10px;">
+            Official Effective Holiday (EH): <strong>${escapeHtml(eh.name)}</strong><br/>
+            <span style="font-size:10.5px;font-weight:600;">Working a duty shift earns <strong>+1 Comp-Off</strong>. Availing EH deducts 0 leave balance.</span>
+          </div>
+        ` : ""}
+
+        ${rh ? `
+          <div style="background:#ccfbf1;border:1px solid #99f6e4;color:#115e59;border-radius:12px;padding:9px 11px;font-size:11.5px;font-weight:700;margin-bottom:10px;">
+            Official Restricted Holiday (RH): <strong>${escapeHtml(rh.name)}</strong>
+          </div>
+        ` : ""}
+
+        <div class="seg-bar" style="margin-bottom:12px;">
+          <button type="button" class="seg-btn ${drawerState.tab === "duty" ? "active" : ""}" onclick="switchDrawerTab('duty')">Duty / Off</button>
+          <button type="button" class="seg-btn ${drawerState.tab === "leave" ? "active" : ""}" onclick="switchDrawerTab('leave')">Leave</button>
+        </div>
+
+        ${drawerState.tab === "duty" ? `
+          <div class="stack" style="gap:9px;">
+            <div class="field">
+              <label class="field-label">Duty Shift / Off Remarks (Optional)</label>
+              <input id="drawer-duty-note" class="input" type="text" placeholder="e.g., Set-1 RMS, Extra Turn, Swap..." value="${escapeHtml(currentDutyNote)}" />
+            </div>
+            <div class="grid-2">
+              ${DUTY_OPTIONS.map(opt => {
+                const isSelected = existing?.kind === "duty" && existing.code === opt.id;
+                const earnsCO = eh && isDutyWorkedCode(opt.id);
+                return `
+                  <button type="button" class="btn ${isSelected ? "btn-primary" : "btn-soft"}" style="flex-direction:column;padding:10px 8px;gap:2px;" onclick="saveDutyEntry('${iso}', '${opt.id}')">
+                    <span>${opt.label}</span>
+                    ${earnsCO ? `<span style="font-size:9.5px;color:${isSelected ? "#fef08a" : "#6b21a8"};">+1 Comp-Off Earned</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${existing ? `
+              <button type="button" class="btn btn-danger-soft btn-full" onclick="clearDateEntry('${iso}')">Clear Entry (Revert to Cycle)</button>
+            ` : ""}
+          </div>
+        ` : `
+          <div class="stack" style="gap:10px;">
+            <div class="field">
+              <label class="field-label">${eh ? "Effective Holiday Availment" : "Leave Category"}</label>
+              <select id="drawer-leave-type" class="select">
+                ${eh ? `
+                  <option value="EH" selected>Avail Effective Holiday (EH) — ${escapeHtml(eh.name)}</option>
+                ` : `
+                  <option value="CL" ${currentLeaveType === "CL" ? "selected" : ""}>Casual Leave (CL)</option>
+                  <option value="RH" ${currentLeaveType === "RH" ? "selected" : ""} ${rh ? "" : "disabled"}>
+                    Restricted Holiday (RH) ${rh ? `— ${escapeHtml(rh.name)}` : "(Official RH dates only)"}
+                  </option>
+                  <option value="EL" ${currentLeaveType === "EL" ? "selected" : ""}>Earned Leave (EL)</option>
+                  <option value="HPL" ${currentLeaveType === "HPL" ? "selected" : ""}>Half Pay Leave (HPL)</option>
+                  <option value="COMMUTED" ${currentLeaveType === "COMMUTED" ? "selected" : ""}>Commuted Leave</option>
+                  <option value="COMPOFF" ${currentLeaveType === "COMPOFF" ? "selected" : ""}>Compensatory Off (Comp-Off)</option>
+                `}
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Leave Remarks (Optional)</label>
+              <input id="drawer-leave-note" class="input" type="text" placeholder="e.g., Personal work, Medical, Station leave..." value="${escapeHtml(currentLeaveNote)}" />
+            </div>
+            <button type="button" class="btn ${eh ? "btn-purple" : "btn-primary"} btn-full" onclick="saveLeaveEntry('${iso}')">
+              ${eh ? "Avail Effective Holiday (EH)" : "Save Leave Entry"}
+            </button>
+            ${existing ? `
+              <button type="button" class="btn btn-danger-soft btn-full" onclick="clearDateEntry('${iso}')">Remove Entry</button>
+            ` : ""}
+          </div>
+        `}
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 12. VIEW RENDERERS (AUTH, CALENDAR, LEAVES & EH, NOTICES/ADMIN, PROFILE)
+     * =========================================================================
+     */
+    function renderAuthScreen() {
+      return `
+        <div class="stack" style="padding-top:6px;">
+          <div class="card">
+            <div style="margin-bottom:12px;">
+              <span class="badge badge-blue">Trichy HRO / RMS Cloud Roster</span>
+              <h2 style="font-size:18px;font-weight:800;margin-top:6px;">Staff Attendance Portal</h2>
+              <p class="card-sub">Sign in with your Employee ID to sync your 28-day duty roster, FNOs, EH/RH holidays, and leave balances.</p>
+            </div>
+
+            <div class="seg-bar" style="margin-bottom:14px;">
+              <button type="button" class="seg-btn ${state.authTab === "login" ? "active" : ""}" onclick="setAuthTab('login')">Sign In</button>
+              <button type="button" class="seg-btn ${state.authTab === "signup" ? "active" : ""}" onclick="setAuthTab('signup')">New Sign Up</button>
+            </div>
+
+            ${state.authTab === "login" ? `
+              <form class="stack" onsubmit="handleLogin(event)">
+                <div class="field">
+                  <label class="field-label">Employee ID</label>
+                  <input id="login-empid" class="input uppercase" type="text" placeholder="e.g., 10245678" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Password</label>
+                  <input id="login-password" class="input" type="password" placeholder="Enter password" required />
+                </div>
+                <button id="login-submit-btn" type="submit" class="btn btn-primary btn-full">Sign In</button>
+              </form>
+            ` : `
+              <form class="stack" onsubmit="handleSignUp(event)">
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="field-label">Employee ID</label>
+                    <input id="reg-empid" class="input uppercase" type="text" placeholder="e.g., 10245678" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Full Name</label>
+                    <input id="reg-name" class="input" type="text" placeholder="Staff Name" required />
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <div class="field">
+                    <label class="field-label">Unit</label>
+                    <select id="reg-unit" class="select">
+                      ${UNITS.map(u => `<option value="${u}">${u}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Cadre</label>
+                    <select id="reg-cadre" class="select">
+                      ${CADRES.map(c => `<option value="${c}">${c}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Set</label>
+                    <select id="reg-set" class="select">
+                      ${SETS.map(s => `<option value="${s}">${s}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">Create Password (min 6 characters)</label>
+                  <input id="reg-password" class="input" type="password" minlength="6" placeholder="Choose a secure password" required />
+                </div>
+                <button id="reg-submit-btn" type="submit" class="btn btn-primary btn-full">Create Account</button>
+                <p style="font-size:10.5px;color:#64748b;text-align:center;">
+                  New staff Employee IDs must be pre-approved by Trichy HRO Admin.
+                </p>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      const y = state.viewYear;
+      const m = state.viewMonth;
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayISO = toISO(new Date());
+      const monthLabel = new Date(y, m, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+
+      let workedCount = 0;
+      let offCount = 0;
+      let leaveCount = 0;
+      let ehWorkedCount = 0;
+
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) {
+        cells.push(`<div class="cal-blank"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dow = new Date(y, m, day).getDay();
+        const isToday = iso === todayISO;
+        const eh = isEHDate(iso);
+        const rh = isRHDate(iso);
+        const logged = state.userDoc.logs?.[iso] || null;
+        const proj = !logged ? getProjectedRoster(iso) : null;
+
+        let cellCls = "cal-cell";
+        if (isToday) cellCls += " today";
+        if (dow === 0) cellCls += " sun";
+        if (eh) cellCls += " eh";
+        else if (rh) cellCls += " rh";
+
+        let tagHtml = "";
+        let subHtml = "";
+
+        if (logged) {
+          if (logged.kind === "duty") {
+            const opt = DUTY_OPTIONS.find(o => o.id === logged.code) || DUTY_OPTIONS[0];
+            cellCls += ` ${opt.cellClass}`;
+            tagHtml = `<span class="cal-tag ${opt.tagClass}">${opt.short}</span>`;
+
+            if (isDutyWorkedCode(logged.code)) {
+              workedCount += 1;
+              if (eh) {
+                ehWorkedCount += 1;
+                subHtml = `<span class="cal-subtag">+1 C-OFF</span>`;
+              }
+            } else {
+              offCount += 1;
+            }
+          } else if (logged.kind === "leave") {
+            if (logged.leaveType === "EH") {
+              cellCls += " eh-availed";
+              tagHtml = `<span class="cal-tag tag-eh">EH OFF</span>`;
+            } else {
+              cellCls += " leave";
+              const meta = LEAVE_META[logged.leaveType] || { code: logged.leaveType };
+              tagHtml = `<span class="cal-tag tag-leave">${meta.code}</span>`;
+              leaveCount += 1;
+            }
+          }
+        } else if (proj) {
+          cellCls += " proj";
+          if (proj.code === "FNO" || proj.code === "WO") offCount += 1;
+          tagHtml = `<span class="cal-tag ${proj.tagClass}">${proj.label}</span>`;
+        }
+
+        if (!subHtml) {
+          if (eh) subHtml = `<span class="cal-subtag">EH</span>`;
+          else if (rh) subHtml = `<span class="cal-subtag" style="color:#0f766e;">RH</span>`;
+        }
+
+        const dotHtml = eh
+          ? `<span class="cal-dot" style="background:#7e22ce;" title="Effective Holiday"></span>`
+          : (rh ? `<span class="cal-dot" style="background:#0f766e;" title="Restricted Holiday"></span>` : "");
+
+        cells.push(`
+          <button type="button" class="${cellCls}" onclick="openDateDrawer('${iso}')">
+            <div class="cal-top">
+              <span class="cal-num ${dow === 0 ? "sun" : ""}">${day}</span>
+              ${dotHtml}
+            </div>
+            <div>
+              ${tagHtml}
+              ${subHtml}
+            </div>
+          </button>
+        `);
+      }
+
+      const stats = computeLeaveAndCompOffStats();
+
+      return `
+        <div class="stack">
+          <!-- Month Summary Strip -->
+          <div class="grid-4">
+            <div class="stat-box">
+              <div class="stat-val" style="color:#15803d;">${workedCount}</div>
+              <div class="stat-lbl">Worked</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:#d97706;">${offCount}</div>
+              <div class="stat-lbl">WO / FNO</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:#e11d48;">${leaveCount}</div>
+              <div class="stat-lbl">Leaves</div>
+            </div>
+            <div class="stat-box" style="background:#faf5ff;border-color:#d8b4fe;">
+              <div class="stat-val" style="color:#7e22ce;">${stats.compOff.available}</div>
+              <div class="stat-lbl">C-Off Avail</div>
+            </div>
+          </div>
+
+          <!-- Calendar Card -->
+          <div class="card">
+            <div class="cal-nav">
+              <button type="button" class="btn btn-soft btn-sm" onclick="changeMonth(-1)" aria-label="Previous Month">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div style="text-align:center;">
+                <div style="font-size:15px;font-weight:800;">${monthLabel}</div>
+                <div style="font-size:10.5px;color:#64748b;font-weight:600;">Tap any date to mark Duty, Off, or Leave</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="changeMonth(1)" aria-label="Next Month">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <div class="cal-weekdays">
+              <div class="cal-wday sun">Sun</div>
+              <div class="cal-wday">Mon</div>
+              <div class="cal-wday">Tue</div>
+              <div class="cal-wday">Wed</div>
+              <div class="cal-wday">Thu</div>
+              <div class="cal-wday">Fri</div>
+              <div class="cal-wday">Sat</div>
+            </div>
+
+            <div class="cal-grid">
+              ${cells.join("")}
+            </div>
+
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch" style="background:#15803d;"></span>Day</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Eve</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#4338ca;"></span>Night</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#d97706;"></span>FNO</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#0f766e;"></span>WO / RH</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#7e22ce;"></span>EH</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#e11d48;"></span>Leave</span>
+            </div>
+          </div>
+
+          ${ehWorkedCount > 0 ? `
+            <div style="background:#f3e8ff;border:1px solid #d8b4fe;border-radius:14px;padding:10px 12px;font-size:11.5px;color:#6b21a8;font-weight:700;">
+              You worked <strong>${ehWorkedCount}</strong> Effective Holiday(s) this month (+${ehWorkedCount} Comp-Off credited).
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderLeavesAndEHView() {
+      const stats = computeLeaveAndCompOffStats();
+      const todayISO = toISO(new Date());
+      const allHols = getSortedHolidays();
+      const ehList = allHols.filter(h => h.type === "EH");
+      const rhList = allHols.filter(h => h.type === "RH");
+      const todayIsEH = isEHDate(todayISO);
+      const todayIsRH = isRHDate(todayISO);
+
+      return `
+        <div class="stack">
+          <!-- Comp-Off Highlight Card -->
+          <div class="card" style="background:linear-gradient(135deg,#faf5ff 0%,#f3e8ff 100%);border-color:#d8b4fe;">
+            <div class="card-header">
+              <div>
+                <div class="card-title" style="color:#581c87;">Compensatory Off (Comp-Off) Counter</div>
+                <div class="card-sub" style="color:#7e22ce;">Automatically credited (+1) when working on an official EH</div>
+              </div>
+              <span class="badge badge-purple">Avail: ${stats.compOff.available}</span>
+            </div>
+            <div class="grid-4">
+              <div class="stat-box" style="border-color:#e9d5ff;">
+                <div class="stat-val" style="color:#6b21a8;">${stats.compOff.opening}</div>
+                <div class="stat-lbl">Opening</div>
+              </div>
+              <div class="stat-box" style="border-color:#e9d5ff;">
+                <div class="stat-val" style="color:#15803d;">+${stats.compOff.earned}</div>
+                <div class="stat-lbl">EH Earned</div>
+              </div>
+              <div class="stat-box" style="border-color:#e9d5ff;">
+                <div class="stat-val" style="color:#e11d48;">-${stats.compOff.availed}</div>
+                <div class="stat-lbl">Availed</div>
+              </div>
+              <div class="stat-box" style="background:#7e22ce;border-color:#7e22ce;">
+                <div class="stat-val" style="color:#ffffff;">${stats.compOff.available}</div>
+                <div class="stat-lbl" style="color:#f3e8ff;">Available</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leave Balance Cards -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Leave Balances & EH Availed</div>
+                <div class="card-sub">Edit opening quotas anytime in Profile</div>
+              </div>
+              <span class="badge badge-purple">EH Availed: ${stats.ehAvailedCount}</span>
+            </div>
+            <div class="grid-5">
+              <div class="stat-box">
+                <div class="stat-val" style="color:#1d4ed8;">${stats.cl.remaining}</div>
+                <div class="stat-lbl">CL (${stats.cl.used}/${stats.cl.quota})</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" style="color:#0f766e;">${stats.rh.remaining}</div>
+                <div class="stat-lbl">RH (${stats.rh.used}/${stats.rh.quota})</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" style="color:#15803d;">${stats.el.remaining}</div>
+                <div class="stat-lbl">EL</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" style="color:#d97706;">${stats.hpl.remaining}</div>
+                <div class="stat-lbl">HPL</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" style="color:#4338ca;">${stats.commuted.remaining}</div>
+                <div class="stat-lbl">CMT</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Apply Leave -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Quick Apply Leave / Avail EH</div>
+                <div class="card-sub">Automatically enforces EH-only rule on Effective Holidays</div>
+              </div>
+            </div>
+            <form class="stack" style="gap:9px;" onsubmit="applyQuickLeave(event)">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label">Date</label>
+                  <input id="quick-leave-date" class="input" type="date" value="${todayISO}" onchange="onQuickLeaveDateChange()" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Leave Type</label>
+                  <select id="quick-leave-type" class="select">
+                    ${todayIsEH ? `
+                      <option value="EH">Avail Effective Holiday (EH) — ${escapeHtml(todayIsEH.name)}</option>
+                    ` : `
+                      <option value="CL">Casual Leave (CL)</option>
+                      <option value="RH" ${todayIsRH ? "" : "disabled"}>Restricted Holiday (RH) ${todayIsRH ? `— ${escapeHtml(todayIsRH.name)}` : "(Official RH dates only)"}</option>
+                      <option value="EL">Earned Leave (EL)</option>
+                      <option value="HPL">Half Pay Leave (HPL)</option>
+                      <option value="COMMUTED">Commuted Leave</option>
+                      <option value="COMPOFF">Compensatory Off (Comp-Off)</option>
+                    `}
+                  </select>
+                </div>
+              </div>
+              <div id="quick-leave-hint" style="font-size:10.5px;color:#64748b;font-weight:600;">
+                ${todayIsEH ? `Official EH (${escapeHtml(todayIsEH.name)}): Only EH availment is permitted (0 deduction).` : "Tap any EH or RH below to jump directly to that date."}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="quick-leave-note" class="input" type="text" placeholder="Optional remarks..." />
+                <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Apply</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Admin-Published Official Effective Holidays (EH) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Official Effective Holidays (EH)</div>
+                <div class="card-sub">Admin-governed • Tap any date to avail EH or log duty (+1 C-Off)</div>
+              </div>
+              <span class="badge badge-purple">${ehList.length} EHs</span>
+            </div>
+            <div class="list-scroll">
+              ${ehList.map(h => {
+                const log = state.userDoc.logs?.[h.date];
+                let statusBadge = `<span class="badge badge-slate">Passed</span>`;
+                if (log?.kind === "duty" && isDutyWorkedCode(log.code)) {
+                  statusBadge = `<span class="badge badge-green">Worked (+1 C-Off)</span>`;
+                } else if (log?.kind === "leave" && log.leaveType === "EH") {
+                  statusBadge = `<span class="badge badge-purple">EH Availed</span>`;
+                } else if (h.date >= todayISO) {
+                  statusBadge = `<span class="badge badge-blue">Upcoming</span>`;
+                }
+                return `
+                  <div class="row-item" style="cursor:pointer;" onclick="jumpToDate('${h.date}')">
+                    <div>
+                      <div style="font-weight:800;color:#0f172a;">${escapeHtml(h.name)}</div>
+                      <div style="font-size:10.5px;color:#64748b;">${formatDisplayDate(h.date)} • ${DAY_NAMES[parseISO(h.date).getDay()]}</div>
+                    </div>
+                    ${statusBadge}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Admin-Published Official Restricted Holidays (RH) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Official Restricted Holidays (RH)</div>
+                <div class="card-sub">Admin-governed • RH leave can only be applied on these dates</div>
+              </div>
+              <span class="badge badge-teal">${rhList.length} RHs</span>
+            </div>
+            <div class="list-scroll">
+              ${rhList.map(h => {
+                const log = state.userDoc.logs?.[h.date];
+                let statusBadge = `<span class="badge badge-slate">Passed</span>`;
+                if (log?.kind === "leave" && log.leaveType === "RH") {
+                  statusBadge = `<span class="badge badge-teal">RH Availed</span>`;
+                } else if (h.date >= todayISO) {
+                  statusBadge = `<span class="badge badge-green">Available</span>`;
+                }
+                return `
+                  <div class="row-item" style="cursor:pointer;" onclick="jumpToDate('${h.date}')">
+                    <div>
+                      <div style="font-weight:800;color:#0f172a;">${escapeHtml(h.name)}</div>
+                      <div style="font-size:10.5px;color:#64748b;">${formatDisplayDate(h.date)} • ${DAY_NAMES[parseISO(h.date).getDay()]}</div>
+                    </div>
+                    ${statusBadge}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminControlCenter() {
+      const newFbCount = state.allFeedback.filter(f => f.status === "NEW").length;
+      const filteredFeedback = state.allFeedback.filter(f => {
+        if (state.feedbackFilter === "NEW") return f.status === "NEW";
+        if (state.feedbackFilter === "TRIAGED") return f.status !== "NEW";
+        return true;
+      });
+
+      return `
+        <div class="admin-banner">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#facc15;">Trichy HRO Admin Control Center</div>
+              <div style="font-size:10.5px;color:#cbd5e1;">Live Firestore governance for all division staff</div>
+            </div>
+            <span class="badge badge-gold">ADMIN</span>
+          </div>
+
+          <div class="admin-tabs">
+            <button type="button" class="admin-tab-btn ${state.adminSubTab === "holidays" ? "active" : ""}" onclick="setAdminSubTab('holidays')">Holidays</button>
+            <button type="button" class="admin-tab-btn ${state.adminSubTab === "employees" ? "active" : ""}" onclick="setAdminSubTab('employees')">IDs (${state.allowedEmployees.length})</button>
+            <button type="button" class="admin-tab-btn ${state.adminSubTab === "notices" ? "active" : ""}" onclick="setAdminSubTab('notices')">Notices</button>
+            <button type="button" class="admin-tab-btn ${state.adminSubTab === "feedback" ? "active" : ""}" onclick="setAdminSubTab('feedback')">
+              Feedback${newFbCount > 0 ? ` (${newFbCount})` : ""}
+            </button>
+          </div>
+        </div>
+
+        ${state.adminSubTab === "holidays" ? `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Manage Official EH & RH Registry</div>
+                <div class="card-sub">Changes push live to all Trichy HRO staff calendars</div>
+              </div>
+            </div>
+            <form class="stack" style="gap:9px;margin-bottom:12px;" onsubmit="adminAddHoliday(event)">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label">Date</label>
+                  <input id="adm-hol-date" class="input" type="date" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Category</label>
+                  <select id="adm-hol-type" class="select">
+                    <option value="EH">Effective Holiday (EH)</option>
+                    <option value="RH">Restricted Holiday (RH)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="adm-hol-name" class="input" type="text" placeholder="Holiday title (e.g., Pongal, Deepavali)" required />
+                <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Publish</button>
+              </div>
+            </form>
+            <div class="list-scroll">
+              ${getSortedHolidays().map(h => `
+                <div class="row-item">
+                  <div>
+                    <span class="badge ${h.type === "EH" ? "badge-purple" : "badge-teal"}">${h.type}</span>
+                    <strong style="margin-left:5px;">${escapeHtml(h.name)}</strong>
+                    <div style="font-size:10.5px;color:#64748b;margin-top:2px;">${formatDisplayDate(h.date)}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="adminDeleteHoliday('${h.date}')">Delete</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.adminSubTab === "employees" ? `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Approved Employee ID Allowlist</div>
+                <div class="card-sub">Only pre-approved Employee IDs can create accounts</div>
+              </div>
+            </div>
+            <form class="stack" style="gap:9px;margin-bottom:12px;" onsubmit="adminApproveEmployee(event)">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label">Employee ID</label>
+                  <input id="adm-emp-id" class="input uppercase" type="text" placeholder="e.g., 10293847" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Name / Unit Note</label>
+                  <input id="adm-emp-note" class="input" type="text" placeholder="e.g., S. Kumar - RMS" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-emerald btn-full">Approve Employee ID</button>
+            </form>
+            <div class="list-scroll">
+              ${state.allowedEmployees.length === 0 ? `<div style="font-size:12px;color:#64748b;text-align:center;padding:12px;">No approved Employee IDs added yet.</div>` : ""}
+              ${state.allowedEmployees.map(emp => `
+                <div class="row-item">
+                  <div>
+                    <div style="font-weight:800;">${escapeHtml(emp.empId || emp.id)}</div>
+                    <div style="font-size:10.5px;color:#64748b;">${escapeHtml(emp.note || "Approved Staff")}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="adminRemoveEmployee('${escapeHtml(emp.empId || emp.id)}')">Revoke</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.adminSubTab === "notices" ? `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Publish HRO Circular / Notice</div>
+                <div class="card-sub">Broadcast announcements to all staff</div>
+              </div>
+            </div>
+            <form class="stack" style="gap:9px;margin-bottom:12px;" onsubmit="adminPublishNotice(event)">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label">Notice Title</label>
+                  <input id="adm-not-title" class="input" type="text" placeholder="e.g., Revised Set-2 Roster" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Priority</label>
+                  <select id="adm-not-priority" class="select">
+                    <option value="Normal">Normal</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Message</label>
+                <textarea id="adm-not-body" class="textarea" rows="2" placeholder="Enter circular details..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Publish Notice</button>
+            </form>
+            <div class="list-scroll">
+              ${state.notices.map(n => `
+                <div class="row-item">
+                  <div style="min-width:0;">
+                    <span class="badge ${n.priority === "Urgent" ? "badge-rose" : "badge-blue"}">${escapeHtml(n.priority || "Normal")}</span>
+                    <strong style="margin-left:4px;">${escapeHtml(n.title)}</strong>
+                    <div style="font-size:10.5px;color:#64748b;margin-top:2px;">${escapeHtml(n.createdAt || "")}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="adminDeleteNotice('${n.id}')">Delete</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.adminSubTab === "feedback" ? `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Staff Feedback Inbox</div>
+                <div class="card-sub">${state.allFeedback.length} total • ${newFbCount} unread NEW</div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-sm ${state.feedbackFilter === "ALL" ? "btn-dark" : "btn-soft"}" onclick="setFeedbackFilter('ALL')">All</button>
+                <button type="button" class="btn btn-sm ${state.feedbackFilter === "NEW" ? "btn-dark" : "btn-soft"}" onclick="setFeedbackFilter('NEW')">New</button>
+                <button type="button" class="btn btn-sm ${state.feedbackFilter === "TRIAGED" ? "btn-dark" : "btn-soft"}" onclick="setFeedbackFilter('TRIAGED')">Triaged</button>
+              </div>
+            </div>
+            <div class="stack" style="gap:10px;max-height:360px;overflow-y:auto;">
+              ${filteredFeedback.length === 0 ? `<div style="font-size:12px;color:#64748b;text-align:center;padding:14px;">No feedback items in this filter.</div>` : ""}
+              ${filteredFeedback.map(fb => {
+                const stBadge = fb.status === "NEW" ? "badge-rose" : fb.status === "FIXED" ? "badge-green" : fb.status === "PLANNED" ? "badge-purple" : "badge-amber";
+                return `
+                  <div style="border:1px solid #cbd5e1;border-radius:14px;padding:11px;background:#f8fafc;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+                      <span class="badge badge-blue">${escapeHtml(fb.category || "Feedback")}</span>
+                      <span class="badge ${stBadge}">${escapeHtml(fb.status || "NEW")}</span>
+                    </div>
+                    <div style="font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;">
+                      ${escapeHtml(fb.name)} (${escapeHtml(fb.empId)}) • ${escapeHtml(fb.unit)} / ${escapeHtml(fb.cadre)} • ${escapeHtml(fb.appVersion || "")}
+                    </div>
+                    <div style="font-size:12px;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-bottom:8px;">
+                      ${escapeHtml(fb.message)}
+                    </div>
+                    <div style="display:flex;gap:6px;margin-bottom:6px;">
+                      <select id="fb-status-${fb.id}" class="select" style="padding:7px 9px;font-size:11px;width:120px;flex-shrink:0;">
+                        ${["NEW", "REVIEWED", "PLANNED", "FIXED"].map(st => `<option value="${st}" ${fb.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                      </select>
+                      <input id="fb-reply-${fb.id}" class="input" style="padding:7px 9px;font-size:11px;" type="text" placeholder="Reply note visible to staff..." value="${escapeHtml(fb.adminReply || "")}" />
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:6px;">
+                      <button type="button" class="btn btn-danger-soft btn-sm" onclick="adminDeleteFeedback('${fb.id}')">Delete</button>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="adminUpdateFeedback('${fb.id}')">Save Reply</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderNoticesAndAdminView() {
+      return `
+        <div class="stack">
+          ${state.isAdmin ? renderAdminControlCenter() : ""}
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Trichy HRO Circulars & Notices</div>
+                <div class="card-sub">Official duty instructions & holiday notifications</div>
+              </div>
+              <span class="badge badge-blue">${state.notices.length} Notices</span>
+            </div>
+
+            <div class="stack" style="gap:10px;">
+              ${state.notices.length === 0 ? `<div style="font-size:12px;color:#64748b;text-align:center;padding:16px;">No notices published yet.</div>` : ""}
+              ${state.notices.map(n => `
+                <div style="border:1px solid ${n.priority === "Urgent" ? "#fda4af" : "#e2e8f0"};background:${n.priority === "Urgent" ? "#fff1f2" : "#f8fafc"};border-radius:14px;padding:12px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+                    <span class="badge ${n.priority === "Urgent" ? "badge-rose" : "badge-blue"}">${escapeHtml(n.priority || "Normal")}</span>
+                    <span style="font-size:10.5px;font-weight:700;color:#64748b;">${escapeHtml(n.createdAt || "")}</span>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:4px;">${escapeHtml(n.title)}</div>
+                  <div style="font-size:12px;color:#334155;line-height:1.45;white-space:pre-line;">${escapeHtml(n.body)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileView() {
+      const p = state.userDoc.profile;
+      const q = { ...DEFAULT_USER_DOC.quotas, ...(state.userDoc.quotas || {}) };
+
+      return `
+        <div class="stack">
+          <!-- Staff Identity Header -->
+          <div class="card" style="background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border-color:#93c5fd;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:16px;font-weight:800;color:#1e3a8a;">${escapeHtml(p.name || p.empId)}</div>
+                <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;margin-top:2px;">
+                  ID: ${escapeHtml(p.empId)} • ${escapeHtml(p.unit)} • ${escapeHtml(p.cadre)} (${escapeHtml(p.set)})
+                </div>
+              </div>
+              <span class="badge ${state.isAdmin ? "badge-gold" : "badge-blue"}">${state.isAdmin ? "ADMIN" : "STAFF"}</span>
+            </div>
+          </div>
+
+          <!-- Profile, 28-Day Cycle & Leave Quotas Form -->
+          <form class="card stack" style="gap:11px;" onsubmit="saveProfileSettings(event)">
+            <div>
+              <div class="card-title">Roster Cycle & Leave Balances</div>
+              <div class="card-sub">Configure your 28-day duty pattern, FNO offsets, and annual leave quotas</div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label">Full Name</label>
+                <input id="prof-name" class="input" type="text" value="${escapeHtml(p.name)}" required />
+              </div>
+              <div class="field">
+                <label class="field-label">Unit</label>
+                <select id="prof-unit" class="select">
+                  ${UNITS.map(u => `<option value="${u}" ${p.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label">Cadre</label>
+                <select id="prof-cadre" class="select">
+                  ${CADRES.map(c => `<option value="${c}" ${p.cadre === c ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Set</label>
+                <select id="prof-set" class="select">
+                  ${SETS.map(s => `<option value="${s}" ${p.set === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Weekly Off</label>
+                <select id="prof-wo" class="select">
+                  ${DAY_NAMES.map((d, idx) => `<option value="${idx}" ${Number(p.weeklyOffDay) === idx ? "selected" : ""}>${d}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label">28-Day Cycle Start Date</label>
+                <input id="prof-anchor" class="input" type="date" value="${escapeHtml(p.cycleAnchorDate || "2026-11-26")}" required />
+              </div>
+              <div class="field">
+                <label class="field-label">Cycle Shift Pattern</label>
+                <select id="prof-pattern" class="select">
+                  <option value="SET_ROTATION" ${p.cyclePattern !== "FIXED_SET" ? "selected" : ""}>Weekly Set Rotation (Day/Eve/Night)</option>
+                  <option value="FIXED_SET" ${p.cyclePattern === "FIXED_SET" ? "selected" : ""}>Fixed Shift by Set</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#92400e;margin-bottom:8px;">
+                <input id="prof-fno-enabled" type="checkbox" ${p.fnoEnabled !== false ? "checked" : ""} />
+                Auto-Project Fortnight Offs (FNO) in 28-Day Cycle
+              </label>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label">1st FNO Cycle Day (1–28)</label>
+                  <input id="prof-fno1" class="input" type="number" min="1" max="28" value="${Number(p.fnoOffset1) || 12}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">2nd FNO Cycle Day (1–28)</label>
+                  <input id="prof-fno2" class="input" type="number" min="1" max="28" value="${Number(p.fnoOffset2) || 26}" />
+                </div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #e2e8f0;padding-top:10px;">
+              <div class="field-label" style="margin-bottom:7px;">Annual Leave Quotas & Opening Comp-Off</div>
+              <div class="grid-3">
+                <div class="field">
+                  <label class="field-label">CL Quota</label>
+                  <input id="q-cl" class="input" type="number" min="0" value="${Number(q.cl)}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">RH Quota</label>
+                  <input id="q-rh" class="input" type="number" min="0" value="${Number(q.rh)}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">EL Balance</label>
+                  <input id="q-el" class="input" type="number" min="0" value="${Number(q.el)}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">HPL Balance</label>
+                  <input id="q-hpl" class="input" type="number" min="0" value="${Number(q.hpl)}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Commuted Quota</label>
+                  <input id="q-commuted" class="input" type="number" min="0" value="${Number(q.commuted)}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Opening C-Off</label>
+                  <input id="q-co" class="input" type="number" min="0" value="${Number(q.openingCompOff)}" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save Profile & Balances</button>
+          </form>
+
+          <!-- Local-to-Cloud Data Importer -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Local-to-Cloud Data Importer</div>
+                <div class="card-sub">Migrate older localStorage attendance data or JSON backup into your cloud vault</div>
+              </div>
+            </div>
+            <div class="stack" style="gap:8px;">
+              ${state.legacyFound ? `
+                <button type="button" class="btn btn-amber btn-full" onclick="importFromDetectedLocal()">
+                  Import Detected Browser Data (${escapeHtml(state.legacyFound.key)})
+                </button>
+              ` : `
+                <div style="font-size:11px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                  No older localStorage dataset detected on this browser. You can still upload a JSON backup file below:
+                </div>
+              `}
+              <label class="btn btn-soft btn-full" style="cursor:pointer;">
+                Upload JSON Backup File to Cloud
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Staff Feedback & Bug Report Box -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Send Feedback / Report Issue</div>
+                <div class="card-sub">Report roster bugs, EH/RH discrepancies, or feature requests to Trichy HRO Admin</div>
+              </div>
+            </div>
+            <form class="stack" style="gap:9px;" onsubmit="submitStaffFeedback(event)">
+              <div class="field">
+                <label class="field-label">Category</label>
+                <select id="fb-category" class="select">
+                  ${FEEDBACK_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Message</label>
+                <textarea id="fb-message" class="textarea" rows="3" placeholder="Describe the issue or suggestion..." required></textarea>
+              </div>
+              <button id="fb-submit-btn" type="submit" class="btn btn-dark btn-full">Submit Feedback</button>
+            </form>
+
+            ${state.myFeedback.length > 0 ? `
+              <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
+                <div class="field-label" style="margin-bottom:7px;">My Submitted Feedback (${state.myFeedback.length})</div>
+                <div class="list-scroll">
+                  ${state.myFeedback.map(fb => {
+                    const stBadge = fb.status === "FIXED" ? "badge-green" : fb.status === "PLANNED" ? "badge-purple" : fb.status === "REVIEWED" ? "badge-amber" : "badge-blue";
+                    return `
+                      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:9px;background:#f8fafc;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                          <span style="font-size:11px;font-weight:800;">${escapeHtml(fb.category)}</span>
+                          <span class="badge ${stBadge}">${escapeHtml(fb.status || "NEW")}</span>
+                        </div>
+                        <div style="font-size:11.5px;color:#334155;">${escapeHtml(fb.message)}</div>
+                        <div style="font-size:10px;color:#94a3b8;margin-top:3px;">${formatCreatedTime(fb.createdAt)}</div>
+                        ${fb.adminReply ? `
+                          <div style="margin-top:6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 8px;font-size:11px;color:#1e3a8a;">
+                            <strong>Admin Reply:</strong> ${escapeHtml(fb.adminReply)}
+                          </div>
+                        ` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- App Version, Update Check & Sign Out -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;font-weight:800;">App Build Version</span>
+              <span class="badge badge-slate">${APP_VERSION}</span>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-soft" onclick="checkForUpdates()">Check for Updates</button>
+              <button type="button" class="btn btn-danger-soft" onclick="handleSignOut()">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 13. MAIN RENDER LOOP & SERVICE WORKER REGISTRATION
+     * =========================================================================
+     */
+    function renderApp() {
+      const vp = document.getElementById("main-viewport");
+      if (!vp) return;
+
+      if (!state.authReady) {
+        vp.innerHTML = `
+          <div class="card" style="text-align:center;padding:28px 16px;">
+            <div style="font-size:14px;font-weight:800;">Connecting to Trichy HRO Cloud...</div>
+            <div style="font-size:11.5px;color:#64748b;margin-top:4px;">Loading offline cache & authentication</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.user) {
+        vp.innerHTML = renderAuthScreen();
+        return;
+      }
+
+      if (state.currentTab === "calendar") {
+        vp.innerHTML = renderCalendarView();
+      } else if (state.currentTab === "leaves") {
+        vp.innerHTML = renderLeavesAndEHView();
+      } else if (state.currentTab === "notices") {
+        vp.innerHTML = renderNoticesAndAdminView();
+      } else if (state.currentTab === "profile") {
+        vp.innerHTML = renderProfileView();
+      }
+    }
+
+    window.checkForUpdates = async function() {
+      if (!("serviceWorker" in navigator)) {
+        showToast("Running latest web build (" + APP_VERSION + ")");
+        return;
+      }
+      try {
+        const reg = swRegistration || await navigator.serviceWorker.getRegistration("./sw.js");
+        if (!reg) {
+          showToast("App is up to date (" + APP_VERSION + ")");
+          return;
+        }
+        showToast("Checking for updates...");
+        await reg.update();
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          showToast("New version downloaded — reloading...", "success");
+          setTimeout(() => window.location.reload(), 800);
+        } else {
+          showToast("You are on the latest version (" + APP_VERSION + ")", "success");
+        }
+      } catch (err) {
+        showToast("Could not check updates while offline", "warn");
+      }
+    };
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(reg => { swRegistration = reg; })
+          .catch(() => { /* Safe ignore in sandboxed preview environments */ });
+      });
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
