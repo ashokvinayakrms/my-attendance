@@ -24,7 +24,6 @@
 
   <!-- ==================== 1. AUTHENTICATION SCREEN ==================== -->
   <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white">
-    <!-- Branding Header Above Login Card -->
     <div class="text-center mb-6 animate-fade">
       <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600/90 shadow-lg shadow-indigo-500/30 border border-indigo-400/30 mb-3">
         <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -38,9 +37,7 @@
       <p class="text-xs text-slate-300 mt-1">Trichy HRO • Duty, Off-Day &amp; Leave Portal</p>
     </div>
 
-    <!-- Auth Card -->
     <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl shadow-2xl p-6 sm:p-7 animate-fade">
-      <!-- Mode Switcher -->
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
         <button type="button" id="tab-signin" onclick="switchAuthTab('signin')" class="py-2 text-sm font-bold rounded-lg bg-white text-indigo-700 shadow-sm transition">Sign In</button>
         <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Sign Up</button>
@@ -119,7 +116,6 @@
 
   <!-- ==================== 2. MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto bg-slate-50 shadow-xl min-h-screen">
-    <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
       <div class="flex items-center gap-2.5 min-w-0">
         <img id="header-avatar" src="" alt="" class="hidden w-9 h-9 rounded-full object-cover border border-indigo-400 shrink-0" />
@@ -133,14 +129,13 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="sync-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Cloud Synced ✓</span>
+        <span id="sync-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Cloud Ready</span>
         <button onclick="handleSignOut()" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition" title="Sign Out">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Notice Ticker Banner (if notices exist) -->
     <div id="notice-banner" onclick="switchTab('notices')" class="hidden cursor-pointer bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-xs text-amber-900">
       <div class="flex items-center gap-2 truncate">
         <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white font-extrabold text-[10px]">NOTICE</span>
@@ -149,10 +144,8 @@
       <span class="text-[11px] font-bold text-amber-700 shrink-0 ml-2">View &rarr;</span>
     </div>
 
-    <!-- Main Dynamic View Container -->
     <main id="main-content" class="flex-1 p-4 pb-24 space-y-4 overflow-y-auto"></main>
 
-    <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 max-w-3xl mx-auto z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around safe-bottom shadow-lg">
       <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-indigo-600 font-bold text-[11px]">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -194,28 +187,25 @@
       </button>
     </div>
 
-    <!-- Action Tabs inside Modal -->
     <div class="grid grid-cols-3 bg-slate-100 p-1 mx-4 mt-3 rounded-xl shrink-0">
       <button type="button" id="sheet-tab-duty" onclick="switchSheetMode('duty')" class="py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-xs">Mark Duty</button>
       <button type="button" id="sheet-tab-off" onclick="switchSheetMode('off')" class="py-2 text-xs font-semibold rounded-lg text-slate-600">WO / FNO</button>
       <button type="button" id="sheet-tab-leave" onclick="switchSheetMode('leave')" class="py-2 text-xs font-semibold rounded-lg text-slate-600">Apply Leave</button>
     </div>
 
-    <!-- Scrollable Modal Body -->
     <div id="sheet-body" class="p-4 overflow-y-auto overflow-x-hidden space-y-4 flex-1"></div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 max-w-xs text-center"></div>
 
-  <!-- ==================== 4. APPLICATION LOGIC (FIREBASE + REST + RULES v2.7.3) ==================== -->
+  <!-- ==================== 4. APPLICATION LOGIC ==================== -->
   <script type="module">
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
     // =========================================================================
-    // 1. FIREBASE CONFIGURATION & CLOUD / LOCAL STORAGE ENGINE
+    // 1. FIREBASE CONFIG & DIRECT CLOUD SYNC ENGINE (NO STALLED WEBCHANNEL)
     // =========================================================================
     const HARDCODED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyA9LSb5dic3nX5VboanSSLq3ZxH9ZcOmC4",
@@ -232,20 +222,12 @@
 
     const fbApp = getApps().length ? getApp() : initializeApp(HARDCODED_FIREBASE_CONFIG);
     const fbAuth = getAuth(fbApp);
-    const fbDb = getFirestore(fbApp);
     const fbProjectId = HARDCODED_FIREBASE_CONFIG.projectId;
 
-    let currentUserUid = null;
     let currentEmployeeId = null;
-    let unsubUserDoc = null;
-    let unsubGlobalDoc = null;
-    let unsubWhitelistDoc = null;
-    let unsubHolidaysDoc = null;
-    let unsubNoticesCol = null;
-    let unsubAllStaffCol = null;
 
     // =========================================================================
-    // 1B. DIRECT FIRESTORE REST API HELPERS (BYPASSES STALLED WEBCHANNEL ON CACHE CLEAR)
+    // 1B. FIRESTORE REST API ENGINE (WITH STRICT ERROR & STATUS REPORTING)
     // =========================================================================
     function jsToFirestoreValue(val) {
       if (val === null || val === undefined) return { nullValue: null };
@@ -287,49 +269,85 @@
       return null;
     }
 
+    async function getAuthHeaders(includeJson = false) {
+      const headers = {};
+      if (includeJson) headers['Content-Type'] = 'application/json';
+      if (fbAuth?.currentUser) {
+        const token = await fbAuth.currentUser.getIdToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
     async function fetchFirestoreDocViaRest(collectionName, docId) {
       try {
-        const token = fbAuth?.currentUser ? await fbAuth.currentUser.getIdToken() : null;
+        const headers = await getAuthHeaders(false);
         const url = `https://firestore.googleapis.com/v1/projects/${fbProjectId}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-        const res = await fetch(url, { headers });
-        if (!res.ok) return null;
+        const res = await fetch(url, { headers, cache: 'no-store' });
+        if (res.status === 404) return { __notFound: true };
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          return { __error: errBody?.error?.message || `HTTP ${res.status}` };
+        }
         const json = await res.json();
-        if (!json.fields) return null;
+        if (!json.fields) return { __notFound: true };
         const parsed = {};
         Object.keys(json.fields).forEach(k => { parsed[k] = firestoreValueToJs(json.fields[k]); });
         return parsed;
+      } catch (err) {
+        return { __error: err.message || 'Network fetch failed' };
+      }
+    }
+
+    async function fetchFirestoreCollectionViaRest(collectionName) {
+      try {
+        const headers = await getAuthHeaders(false);
+        const url = `https://firestore.googleapis.com/v1/projects/${fbProjectId}/databases/(default)/documents/${encodeURIComponent(collectionName)}?pageSize=200`;
+        const res = await fetch(url, { headers, cache: 'no-store' });
+        if (!res.ok) return [];
+        const json = await res.json();
+        const docs = json.documents || [];
+        return docs.map(d => {
+          const id = d.name.split('/').pop();
+          const parsed = { id };
+          if (d.fields) {
+            Object.keys(d.fields).forEach(k => { parsed[k] = firestoreValueToJs(d.fields[k]); });
+          }
+          return parsed;
+        });
       } catch {
-        return null;
+        return [];
       }
     }
 
     async function writeFirestoreDocViaRest(collectionName, docId, dataObj) {
       try {
-        const token = fbAuth?.currentUser ? await fbAuth.currentUser.getIdToken() : null;
-        const url = `https://firestore.googleapis.com/v1/projects/${fbProjectId}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
+        const headers = await getAuthHeaders(true);
+        // Explicitly list top-level updateMask.fieldPaths so nested maps (profile, openingBalances, logs) are replaced cleanly without stale keys
+        const keys = Object.keys(dataObj).filter(k => dataObj[k] !== undefined);
+        const maskParams = keys.map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+        const url = `https://firestore.googleapis.com/v1/projects/${fbProjectId}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}?${maskParams}`;
         const fields = {};
-        Object.keys(dataObj).forEach(k => {
-          if (dataObj[k] !== undefined) fields[k] = jsToFirestoreValue(dataObj[k]);
-        });
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['Authorization'] = `Bearer ${token}`;
+        keys.forEach(k => { fields[k] = jsToFirestoreValue(dataObj[k]); });
         const res = await fetch(url, {
           method: 'PATCH',
           headers,
           body: JSON.stringify({ fields })
         });
-        return res.ok;
-      } catch {
-        return false;
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          return { ok: false, error: errBody?.error?.message || `HTTP ${res.status}` };
+        }
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Network write error' };
       }
     }
 
     async function deleteFirestoreDocViaRest(collectionName, docId) {
       try {
-        const token = fbAuth?.currentUser ? await fbAuth.currentUser.getIdToken() : null;
+        const headers = await getAuthHeaders(false);
         const url = `https://firestore.googleapis.com/v1/projects/${fbProjectId}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
         const res = await fetch(url, { method: 'DELETE', headers });
         return res.ok;
       } catch {
@@ -338,7 +356,7 @@
     }
 
     // =========================================================================
-    // 2. COMPLETE TRICHY HRO ROSTER DIRECTORY (5 UNITS ONLY: TMO, RMS, ICH, PH, HRO)
+    // 2. COMPLETE TRICHY HRO ROSTER DIRECTORY (5 UNITS ONLY)
     // =========================================================================
     const ROSTER_DIRECTORY = {
       TMO: {
@@ -522,7 +540,7 @@
       whitelist: [...DEFAULT_WHITELIST]
     };
 
-    function showToast(msg, duration = 3000) {
+    function showToast(msg, duration = 3500) {
       const box = document.getElementById('toast-box');
       box.textContent = msg;
       box.classList.remove('hidden');
@@ -607,7 +625,7 @@
     }
 
     // =========================================================================
-    // 4. AUTHENTICATION HANDLERS (@trichy-hro.app + @trichy-hro.internal)
+    // 4. AUTHENTICATION HANDLERS
     // =========================================================================
     window.switchAuthTab = (mode) => {
       const isSignIn = mode === 'signin';
@@ -717,7 +735,7 @@
           defaultDuty: { unit: 'TMO', set: 'TMO/1', roleId: 'tmo1_ma', group: 'Set A' }
         };
         saveLocalStaffState();
-        await autoSaveStaffState(true);
+        await autoSaveStaffState(false);
         showToast('Account created & synced!');
       } catch (err) {
         if (err.code === 'auth/email-already-in-use') {
@@ -732,13 +750,6 @@
     };
 
     window.handleSignOut = async () => {
-      if (unsubUserDoc) unsubUserDoc();
-      if (unsubGlobalDoc) unsubGlobalDoc();
-      if (unsubWhitelistDoc) unsubWhitelistDoc();
-      if (unsubHolidaysDoc) unsubHolidaysDoc();
-      if (unsubNoticesCol) unsubNoticesCol();
-      if (unsubAllStaffCol) unsubAllStaffCol();
-      currentUserUid = null;
       currentEmployeeId = null;
       await signOut(fbAuth);
       document.getElementById('app-shell').classList.add('hidden');
@@ -751,7 +762,6 @@
         document.getElementById('auth-screen').classList.remove('hidden');
         return;
       }
-      currentUserUid = user.uid;
       const empId = (user.email || '').split('@')[0];
       currentEmployeeId = empId;
       await bootAuthenticatedSession(empId, user.displayName || empId);
@@ -771,50 +781,26 @@
       }
       if (isAdminUser) appState.profile.role = 'admin';
 
-      // 1. Fetch cloud record immediately via direct REST API (never stalls after cache clear)
-      setSyncStatus('syncing', 'Loading Cloud Profile...');
-      let initialCloudData = null;
-      try {
-        initialCloudData = await Promise.race([
-          fetchFirestoreDocViaRest('staff_records', empId),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
-        ]);
-      } catch {}
+      setSyncStatus('syncing', 'Fetching Cloud Data...');
+      const cloudRes = await fetchFirestoreDocViaRest('staff_records', empId);
 
-      if (initialCloudData) {
-        applyCloudStaffSnapshot(initialCloudData, empId, fallbackName, isAdminUser);
+      if (cloudRes && !cloudRes.__notFound && !cloudRes.__error) {
+        applyCloudStaffSnapshot(cloudRes, empId, fallbackName, isAdminUser);
         setSyncStatus('synced', 'Cloud Synced ✓');
+      } else if (cloudRes?.__error) {
+        setSyncStatus('error', 'Cloud Read Error');
+        showToast(`Cloud Read Error: ${cloudRes.__error}`, 5000);
       } else {
-        setSyncStatus('synced', 'Ready (Cloud Active)');
+        setSyncStatus('synced', 'New Cloud Profile');
       }
 
-      // 2. Unlock UI immediately
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('nav-admin-btn').classList.toggle('hidden', appState.profile?.role !== 'admin');
       updateHeaderProfileUI();
       renderActiveTab();
 
-      // 3. Attach real-time Firestore listener
-      try {
-        if (unsubUserDoc) unsubUserDoc();
-        unsubUserDoc = onSnapshot(doc(fbDb, 'staff_records', empId), (snap) => {
-          if (snap.exists()) {
-            applyCloudStaffSnapshot(snap.data(), empId, fallbackName, isAdminUser);
-            updateHeaderProfileUI();
-            renderActiveTab();
-          }
-          setSyncStatus('synced', 'Cloud Synced ✓');
-        }, () => {
-          setSyncStatus('synced', 'Cloud Synced ✓');
-        });
-      } catch {
-        setSyncStatus('synced', 'Cloud Synced ✓');
-      }
-
-      // 4. Load Global Settings, Holidays, Notices & Admin Registry via REST + listeners
       await hydrateSharedCollectionsViaRest();
-      startGlobalRealtimeListeners();
     }
 
     function applyCloudStaffSnapshot(d, empId, fallbackName, isAdminUser) {
@@ -840,94 +826,57 @@
 
     async function hydrateSharedCollectionsViaRest() {
       try {
-        const [globalData, whitelistData, holidaysData] = await Promise.all([
+        const [globalData, whitelistData, holidaysData, noticesList] = await Promise.all([
           fetchFirestoreDocViaRest('app_settings', 'global'),
           fetchFirestoreDocViaRest('app_settings', 'whitelist'),
-          fetchFirestoreDocViaRest('app_settings', 'holidays')
+          fetchFirestoreDocViaRest('app_settings', 'holidays'),
+          fetchFirestoreCollectionViaRest('notices')
         ]);
-        if (globalData?.cycleStart) sharedCycleStart = globalData.cycleStart;
+        if (globalData && !globalData.__error && globalData.cycleStart) {
+          sharedCycleStart = globalData.cycleStart;
+        }
         const merged = [...DEFAULT_WHITELIST];
-        [...(globalData?.whitelist || []), ...(whitelistData?.items || [])].forEach(item => {
+        [
+          ...(Array.isArray(globalData?.whitelist) ? globalData.whitelist : []),
+          ...(Array.isArray(whitelistData?.items) ? whitelistData.items : [])
+        ].forEach(item => {
           if (item?.empId && !merged.some(m => m.empId === item.empId)) merged.push(item);
         });
         appState.whitelist = merged;
         saveLocalWhitelist(merged);
-        if (Array.isArray(holidaysData?.items)) {
+
+        if (holidaysData && !holidaysData.__error && Array.isArray(holidaysData.items)) {
           appState.holidays = holidaysData.items;
         }
-        renderActiveTab();
-      } catch {}
-    }
-
-    function startGlobalRealtimeListeners() {
-      try {
-        if (unsubGlobalDoc) unsubGlobalDoc();
-        unsubGlobalDoc = onSnapshot(doc(fbDb, 'app_settings', 'global'), (snap) => {
-          if (snap.exists()) {
-            const g = snap.data();
-            if (g.cycleStart) sharedCycleStart = g.cycleStart;
-            if (Array.isArray(g.whitelist)) {
-              const merged = [...DEFAULT_WHITELIST];
-              g.whitelist.forEach(item => {
-                if (item?.empId && !merged.some(m => m.empId === item.empId)) merged.push(item);
-              });
-              appState.whitelist = merged;
-              saveLocalWhitelist(merged);
-            }
-            renderActiveTab();
-          }
-        }, () => {});
-
-        if (unsubHolidaysDoc) unsubHolidaysDoc();
-        unsubHolidaysDoc = onSnapshot(doc(fbDb, 'app_settings', 'holidays'), (snap) => {
-          if (snap.exists() && Array.isArray(snap.data().items)) {
-            appState.holidays = snap.data().items;
-            renderActiveTab();
-          }
-        }, () => {});
-
-        if (unsubNoticesCol) unsubNoticesCol();
-        unsubNoticesCol = onSnapshot(collection(fbDb, 'notices'), (snap) => {
-          const list = [];
-          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-          appState.notices = list;
+        if (Array.isArray(noticesList)) {
+          noticesList.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          appState.notices = noticesList;
           updateNoticeBanner();
-          if (activeTab === 'notices' || activeTab === 'admin') renderActiveTab();
-        }, () => {});
-
-        if (appState.profile?.role === 'admin') {
-          if (unsubAllStaffCol) unsubAllStaffCol();
-          unsubAllStaffCol = onSnapshot(collection(fbDb, 'staff_records'), (snap) => {
-            const staff = [];
-            snap.forEach(d => staff.push({ id: d.id, ...d.data() }));
-            allStaffRegistry = staff;
-            if (activeTab === 'admin') renderActiveTab();
-          }, () => {});
         }
+        if (appState.profile?.role === 'admin') {
+          allStaffRegistry = await fetchFirestoreCollectionViaRest('staff_records');
+        }
+        renderActiveTab();
       } catch {}
     }
 
     async function autoSaveStaffState(silent = false) {
       if (!currentEmployeeId) return;
       saveLocalStaffState();
-      setSyncStatus('syncing', 'Syncing...');
+      setSyncStatus('syncing', 'Uploading...');
       const payload = {
         profile: appState.profile,
         openingBalances: appState.openingBalances,
         logs: appState.logs,
         updatedAt: new Date().toISOString()
       };
-      const ok = await writeFirestoreDocViaRest('staff_records', currentEmployeeId, payload);
-      if (ok) {
+      const res = await writeFirestoreDocViaRest('staff_records', currentEmployeeId, payload);
+      if (res.ok) {
         setSyncStatus('synced', 'Cloud Synced ✓');
       } else {
-        try {
-          await setDoc(doc(fbDb, 'staff_records', currentEmployeeId), payload, { merge: true });
-          setSyncStatus('synced', 'Cloud Synced ✓');
-        } catch {
-          setSyncStatus('error', 'Sync Retry Pending');
-          if (!silent) showToast('Saved locally; cloud sync will retry automatically.');
+        setSyncStatus('error', 'Cloud Save Failed');
+        if (!silent) {
+          showToast(`Cloud Save Blocked: ${res.error}. Check Firestore Rules!`, 6000);
         }
       }
     }
@@ -936,34 +885,25 @@
       setSyncStatus('syncing', 'Syncing Settings...');
       const gPayload = { cycleStart: sharedCycleStart, whitelist: appState.whitelist, updatedAt: new Date().toISOString() };
       const wPayload = { items: appState.whitelist, updatedAt: new Date().toISOString() };
-      const ok1 = await writeFirestoreDocViaRest('app_settings', 'global', gPayload);
-      const ok2 = await writeFirestoreDocViaRest('app_settings', 'whitelist', wPayload);
-      if (ok1 || ok2) {
+      const r1 = await writeFirestoreDocViaRest('app_settings', 'global', gPayload);
+      const r2 = await writeFirestoreDocViaRest('app_settings', 'whitelist', wPayload);
+      if (r1.ok || r2.ok) {
         setSyncStatus('synced', 'Cloud Synced ✓');
       } else {
-        try {
-          await setDoc(doc(fbDb, 'app_settings', 'global'), gPayload, { merge: true });
-          await setDoc(doc(fbDb, 'app_settings', 'whitelist'), wPayload, { merge: true });
-          setSyncStatus('synced', 'Cloud Synced ✓');
-        } catch {
-          setSyncStatus('error', 'Cloud Write Blocked');
-        }
+        setSyncStatus('error', 'Cloud Write Blocked');
+        showToast(`Settings Save Blocked: ${r1.error || r2.error}`, 5500);
       }
     }
 
     async function saveHolidaysCloud() {
       setSyncStatus('syncing', 'Syncing Holidays...');
       const payload = { items: appState.holidays, updatedAt: new Date().toISOString() };
-      const ok = await writeFirestoreDocViaRest('app_settings', 'holidays', payload);
-      if (ok) {
+      const res = await writeFirestoreDocViaRest('app_settings', 'holidays', payload);
+      if (res.ok) {
         setSyncStatus('synced', 'Cloud Synced ✓');
       } else {
-        try {
-          await setDoc(doc(fbDb, 'app_settings', 'holidays'), payload, { merge: true });
-          setSyncStatus('synced', 'Cloud Synced ✓');
-        } catch {
-          setSyncStatus('error', 'Holiday Sync Error');
-        }
+        setSyncStatus('error', 'Holiday Sync Error');
+        showToast(`Holiday Save Blocked: ${res.error}`, 5500);
       }
     }
 
@@ -1041,15 +981,10 @@
         if (!entry) return;
         const hol = getHolidayOnDate(ymd);
 
-        // Duty CR credits:
-        // 1. 2nd Overtime duty on same day -> +1 CR
         if (entry.overtimeDuty) earnedCR += 1;
-        // 2. Duty performed on Auto-Rest day -> +1 CR
         if (entry.isAutoRest && entry.primaryDuty) earnedCR += 1;
-        // 3. Duty performed on Effective Holiday (EH) -> +1 CR
         if (hol?.type === 'EH' && entry.primaryDuty) earnedCR += 1;
 
-        // Leave deductions
         if (entry.leaveType) {
           const lt = entry.leaveType;
           if (lt === 'CL') usedCL += 1;
@@ -1124,7 +1059,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW A: CALENDAR (WITH CYCLE-BASED SUMMARY BOXES AT BOTTOM)
+    // VIEW A: CALENDAR
     // -------------------------------------------------------------------------
     function renderCalendarView(container) {
       const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -1132,14 +1067,12 @@
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const todayYMD = toYMD(new Date());
 
-      // Active 28-day cycle based on currently viewed month (or today if current month)
       const refYMD = (viewYear === new Date().getFullYear() && viewMonth === new Date().getMonth())
         ? todayYMD
         : `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-15`;
       const cyc = getCycleForDate(refYMD);
       const offUsed = getCycleOffDaysUsed(cyc);
 
-      // Calculate Day Duties, Night Duties, WO/FNO, and Leaves across CURRENT 28-DAY CYCLE
       let cycleDayDuties = 0;
       let cycleNightDuties = 0;
       let cycleOffCount = 0;
@@ -1212,7 +1145,6 @@
       }
 
       container.innerHTML = `
-        <!-- 28-Day Cycle Tracker Pill -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">28-Day Cycle #${cyc.index}</p>
@@ -1225,7 +1157,6 @@
           </div>
         </div>
 
-        <!-- Month Navigation -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs">
           <div class="flex items-center justify-between mb-3">
             <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">&larr; Prev</button>
@@ -1233,18 +1164,15 @@
             <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Next &rarr;</button>
           </div>
 
-          <!-- Weekday Headers -->
           <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-400 mb-1.5">
             <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
           </div>
 
-          <!-- Days Grid -->
           <div class="grid grid-cols-7 gap-1">
             ${cellsHtml}
           </div>
         </div>
 
-        <!-- 4 Summary Boxes (Calculated for CURRENT 28-DAY CYCLE) -->
         <div>
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 px-1">Current Cycle Summary (${cyc.startYMD} to ${cyc.endYMD})</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1277,7 +1205,7 @@
     };
 
     // -------------------------------------------------------------------------
-    // VIEW B: BALANCES (READ-ONLY LIVE WALLET)
+    // VIEW B: BALANCES
     // -------------------------------------------------------------------------
     function renderBalancesView(container) {
       const b = computeBalances();
@@ -1332,7 +1260,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW C: HOLIDAYS (NO RULES BOX AS REQUESTED)
+    // VIEW C: HOLIDAYS
     // -------------------------------------------------------------------------
     function renderHolidaysView(container) {
       const sorted = [...appState.holidays].sort((a, b) => a.date.localeCompare(b.date));
@@ -1383,7 +1311,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW E: PROFILE (PHOTO, DEFAULT DUTY SET, INITIAL OPENING BALANCES)
+    // VIEW E: PROFILE
     // -------------------------------------------------------------------------
     function renderProfileView(container) {
       const p = appState.profile;
@@ -1394,7 +1322,6 @@
       const roles = (ROSTER_DIRECTORY[def.unit]?.sets[def.set]?.roles || []).filter(r => r.cadre === p.cadre || (p.cadre === 'GDS' && r.cadre === 'MTS'));
 
       container.innerHTML = `
-        <!-- Profile Picture & Identity -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
           <div class="flex items-center gap-4">
             <div class="relative">
@@ -1438,7 +1365,6 @@
           </div>
         </div>
 
-        <!-- Default Duty Set -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Default Duty Set</h3>
           <div class="grid grid-cols-2 gap-3">
@@ -1470,7 +1396,6 @@
           </div>
         </div>
 
-        <!-- Initial Opening Leave Balances (Editable ONLY in Profile) -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Initial Leave Balances</h3>
           <div class="grid grid-cols-3 gap-2.5">
@@ -1567,11 +1492,13 @@
 
       updateHeaderProfileUI();
       await autoSaveStaffState();
-      showToast('Profile & Initial Balances saved to cloud!');
+      if (document.getElementById('sync-status-pill')?.textContent?.includes('Synced')) {
+        showToast('Profile & Initial Balances confirmed in Cloud!');
+      }
     };
 
     // -------------------------------------------------------------------------
-    // VIEW F: ADMIN CONSOLE (HOLIDAYS, WHITELIST, CYCLE START, NOTICES, STAFF INSPECTOR)
+    // VIEW F: ADMIN CONSOLE
     // -------------------------------------------------------------------------
     function renderAdminView(container) {
       if (appState.profile?.role !== 'admin') {
@@ -1636,7 +1563,6 @@
         : `<p class="text-xs text-slate-500">Registered staff records will appear here automatically.</p>`;
 
       container.innerHTML = `
-        <!-- 1. Cycle Start Date -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
           <h3 class="text-sm font-extrabold text-slate-900">28-Day Cycle Start Date</h3>
           <div class="flex gap-2">
@@ -1645,7 +1571,6 @@
           </div>
         </div>
 
-        <!-- 2. Approve New Employee IDs -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Approve New Employee IDs</h3>
           <div class="grid grid-cols-2 gap-2">
@@ -1656,7 +1581,6 @@
           <div class="pt-2 border-t border-slate-100">${wlRows}</div>
         </div>
 
-        <!-- 3. Manage RH & EH Holidays -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Manage Holidays (RH &amp; EH)</h3>
           <div class="grid grid-cols-3 gap-2">
@@ -1671,7 +1595,6 @@
           <div class="pt-2 border-t border-slate-100">${holRows || '<p class="text-xs text-slate-400">No holidays added yet.</p>'}</div>
         </div>
 
-        <!-- 4. Post / Edit / Delete Notices -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">${editingNoticeId ? 'Edit Official Notice' : 'Post Official Notice'}</h3>
           <div class="grid grid-cols-3 gap-2">
@@ -1689,7 +1612,6 @@
           <div class="space-y-2 pt-2 border-t border-slate-100">${noticeRows}</div>
         </div>
 
-        <!-- 5. Registered Staff Inspector (With Profile Photos) -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Registered Staff Directory (${allStaffRegistry.length})</h3>
           <div class="space-y-2.5">${staffCards}</div>
@@ -1757,9 +1679,10 @@
 
       const noticeId = editingNoticeId || `notice_${Date.now()}`;
       const payload = { title, priority, message, createdAt: new Date().toISOString() };
-      const ok = await writeFirestoreDocViaRest('notices', noticeId, payload);
-      if (!ok) {
-        try { await setDoc(doc(fbDb, 'notices', noticeId), payload, { merge: true }); } catch {}
+      const res = await writeFirestoreDocViaRest('notices', noticeId, payload);
+      if (!res.ok) {
+        showToast(`Notice Save Blocked: ${res.error}`, 5500);
+        return;
       }
 
       const existingIdx = appState.notices.findIndex(n => n.id === noticeId);
@@ -1794,10 +1717,7 @@
     window.adminDeleteNotice = async (idx) => {
       const n = appState.notices[idx];
       if (!n) return;
-      const ok = await deleteFirestoreDocViaRest('notices', n.id);
-      if (!ok) {
-        try { await deleteDoc(doc(fbDb, 'notices', n.id)); } catch {}
-      }
+      await deleteFirestoreDocViaRest('notices', n.id);
       appState.notices.splice(idx, 1);
       updateNoticeBanner();
       renderActiveTab();
@@ -1805,7 +1725,7 @@
     };
 
     // =========================================================================
-    // 7. MARK DUTY / WO-FNO / LEAVE MODAL (CENTERED & VIEWPORT-SAFE)
+    // 7. MARK DUTY / WO-FNO / LEAVE MODAL
     // =========================================================================
     let draftDutyUnit = 'TMO';
     let draftDutySet = 'TMO/1';
@@ -1953,7 +1873,6 @@
         const isGDS = b.cadre === 'GDS';
         const isFemale = b.gender === 'Female';
 
-        // Smart Guard 1: If Effective Holiday (EH), ONLY EH option is shown
         if (hol?.type === 'EH') {
           body.innerHTML = `
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 font-semibold">
@@ -2057,7 +1976,6 @@
           offType: null,
           leaveType: null
         };
-        // Auto-Rest Rule (D + 1 = REST unless SSA in ICH/2, SMTS in PH/2, or regular GDS)
         if (roleObj.autoRest) {
           const nextYMD = addDaysYMD(selectedDateYMD, 1);
           const nextEntry = appState.logs[nextYMD] || {};
@@ -2065,7 +1983,7 @@
             appState.logs[nextYMD] = { ...nextEntry, isAutoRest: true };
           }
         }
-        showToast('Duty marked & synced!');
+        showToast('Duty marked & syncing...');
       }
 
       closeDateSheet();
@@ -2078,9 +1996,9 @@
       if (type === 'FNO') {
         const nextYMD = addDaysYMD(selectedDateYMD, 1);
         appState.logs[nextYMD] = { offType: 'FNO', primaryDuty: null, overtimeDuty: null, leaveType: null, isAutoRest: false };
-        showToast('2-Day FNO marked & synced!');
+        showToast('2-Day FNO marked & syncing...');
       } else {
-        showToast('Weekly Off (WO) marked & synced!');
+        showToast('Weekly Off (WO) marked & syncing...');
       }
       closeDateSheet();
       renderActiveTab();
@@ -2092,7 +2010,7 @@
       closeDateSheet();
       renderActiveTab();
       await autoSaveStaffState();
-      showToast(`${leaveType} leave applied & synced!`);
+      showToast(`${leaveType} leave applied!`);
     };
 
     window.clearDateEntry = async () => {
