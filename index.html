@@ -192,19 +192,17 @@
           </button>
         </div>
 
-        <!-- 28-Day Cycle Quota Card -->
-        <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycle (4 Flexible Off-Days)</span>
-              <div id="cycle-date-range" class="text-xs font-extrabold text-slate-800 mt-0.5">--</div>
-            </div>
-            <span id="cycle-quota-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-red-900">
-              0/4 Off-Days
-            </span>
+        <!-- 28-Day Cycle Interactive Cards (Option 2: Tap a cycle card to highlight its dates) -->
+        <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycles (4 Flexible Off-Days)</span>
+            <button type="button" id="cycle-clear-focus-btn" onclick="clearCycleFocus()" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
+              Show All
+            </button>
           </div>
-          <p class="text-[10px] text-slate-500 mt-1">
-            Not fixed • Take <strong>WO (1d)</strong> or <strong>FNO (2d)</strong> in any combination totaling 4 days (`2 FNOs`, `1 FNO + 2 WOs`, or `4 WOs`).
+          <div id="cycle-cards-container" class="grid grid-cols-2 gap-2"></div>
+          <p class="text-[10px] text-slate-500">
+            Tap a cycle card to highlight its dates • Take <strong>WO (1d)</strong> or <strong>FNO (2d)</strong> totaling 4 days (`2 FNOs`, `1 FNO + 2 WOs`, or `4 WOs`).
           </p>
         </div>
 
@@ -238,7 +236,6 @@
           <!-- Color Legend -->
           <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 mt-3 pt-2.5 border-t border-slate-100 text-[10px] font-semibold text-slate-600">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded border-2 border-red-600 bg-white"></span>Today</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300"></span>Cycle Alt</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600"></span>Day</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-700"></span>Night</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-300"></span>REST</span>
@@ -1061,6 +1058,7 @@
     let currentUser = null;
     let currentViewYear = new Date().getFullYear();
     let currentViewMonth = new Date().getMonth();
+    let focusedCycleStartYMD = null;
     let selectedSheetDate = null;
     let currentGdsDutyMode = 'REGULAR';
     let unsubStaffDoc = null;
@@ -1284,7 +1282,6 @@
       const anchor = parseYMD(sharedCycleStart || '2026-11-26');
       const diffDays = Math.floor((target - anchor) / 86400000);
       const cycleIndex = Math.floor(diffDays / 28);
-      const dayInCycle = ((diffDays % 28) + 28) % 28; // 0 = Day 1 of cycle
       const cycleStart = new Date(anchor);
       cycleStart.setDate(anchor.getDate() + cycleIndex * 28);
       const cycleEnd = new Date(cycleStart);
@@ -1300,8 +1297,40 @@
           offUsed += 1;
         }
       }
-      return { startYMD, endYMD, offUsed, cycleIndex, dayInCycle };
+      return { cycleIndex, startYMD, endYMD, offUsed };
     }
+
+    function formatShortRangeDate(ymd) {
+      const dt = parseYMD(ymd);
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    }
+
+    function getCyclesOverlappingMonth(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const map = new Map();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const info = getCycleInfoForDate(ymd);
+        if (!map.has(info.startYMD)) {
+          map.set(info.startYMD, info);
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    window.selectCycleFocus = function (startYMD) {
+      if (focusedCycleStartYMD === startYMD) {
+        focusedCycleStartYMD = null;
+      } else {
+        focusedCycleStartYMD = startYMD;
+      }
+      renderCalendarView();
+    };
+
+    window.clearCycleFocus = function () {
+      focusedCycleStartYMD = null;
+      renderCalendarView();
+    };
 
     function getHolidayForDate(ymd) {
       return appState.holidays.find(h => h.date === ymd) || null;
@@ -2003,7 +2032,7 @@
 
     /**
      * =========================================================================
-     * 9. CALENDAR VIEW & SUMMARY COUNTERS
+     * 9. CALENDAR VIEW & SUMMARY COUNTERS (WITH INTERACTIVE CYCLE CARDS)
      * =========================================================================
      */
     window.shiftCalendarMonth = function (delta) {
@@ -2015,6 +2044,7 @@
         currentViewMonth = 0;
         currentViewYear += 1;
       }
+      focusedCycleStartYMD = null;
       renderCalendarView();
     };
 
@@ -2033,11 +2063,53 @@
         year: 'numeric'
       });
 
-      const refYMD = formatDateYMD(new Date(currentViewYear, currentViewMonth, 15));
-      const cyc = getCycleInfoForDate(refYMD);
-      document.getElementById('cycle-date-range').textContent =
-        `${formatDisplayDate(cyc.startYMD)} → ${formatDisplayDate(cyc.endYMD)}`;
-      document.getElementById('cycle-quota-pill').textContent = `${cyc.offUsed}/4 Off-Days`;
+      const overlappingCycles = getCyclesOverlappingMonth(currentViewYear, currentViewMonth);
+      if (focusedCycleStartYMD && !overlappingCycles.some(c => c.startYMD === focusedCycleStartYMD)) {
+        focusedCycleStartYMD = null;
+      }
+
+      const activeSummaryCycle = focusedCycleStartYMD
+        ? (overlappingCycles.find(c => c.startYMD === focusedCycleStartYMD) || overlappingCycles[0])
+        : (overlappingCycles.find(c => TODAY_YMD >= c.startYMD && TODAY_YMD <= c.endYMD) || overlappingCycles[0]);
+
+      const clearBtn = document.getElementById('cycle-clear-focus-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !focusedCycleStartYMD);
+      }
+
+      const cardsContainer = document.getElementById('cycle-cards-container');
+      if (cardsContainer) {
+        cardsContainer.className = overlappingCycles.length >= 2
+          ? 'grid grid-cols-2 gap-2'
+          : 'grid grid-cols-1 gap-2';
+
+        cardsContainer.innerHTML = overlappingCycles.map((c, idx) => {
+          const isFocused = focusedCycleStartYMD === c.startYMD;
+          const isCurrentTodayCycle = TODAY_YMD >= c.startYMD && TODAY_YMD <= c.endYMD;
+          const cardClass = isFocused
+            ? 'bg-red-50 border-2 border-red-700 shadow-sm'
+            : (focusedCycleStartYMD ? 'bg-slate-50/70 border border-slate-200 opacity-65' : 'bg-slate-50 border border-slate-200 hover:border-red-300');
+
+          const statusTag = isFocused
+            ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-700 text-white">Focused</span>`
+            : isCurrentTodayCycle
+            ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Active</span>`
+            : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Cycle ${idx + 1}</span>`;
+
+          return `
+            <button type="button" onclick="selectCycleFocus('${c.startYMD}')" class="p-2.5 rounded-xl text-left transition tap-scale ${cardClass}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold text-slate-900 truncate">${formatShortRangeDate(c.startYMD)} – ${formatShortRangeDate(c.endYMD)}</span>
+                ${statusTag}
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <span class="text-[10px] font-semibold text-slate-500">Off-Days</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-red-900">${c.offUsed}/4</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
 
       const grid = document.getElementById('calendar-grid');
       grid.innerHTML = '';
@@ -2056,15 +2128,11 @@
         const entry = appState.logs[ymd];
         const hol = getHolidayForDate(ymd);
         const autoRest = isDateScheduledRest(ymd);
-        const dayCyc = getCycleInfoForDate(ymd);
-        const isOddCycle = Math.abs(dayCyc.cycleIndex) % 2 === 1;
-        const isCycleDay1 = dayCyc.dayInCycle === 0;
         const isToday = ymd === TODAY_YMD;
+        const cellCycle = getCycleInfoForDate(ymd);
+        const isDimmedByCycle = Boolean(focusedCycleStartYMD && cellCycle.startYMD !== focusedCycleStartYMD);
 
-        // Visually separate alternating 28-day cycles on unlogged cells
-        let bgClass = isOddCycle
-          ? 'bg-amber-50/75 border-amber-300 text-slate-800'
-          : 'bg-slate-50 border-slate-200 text-slate-800';
+        let bgClass = 'bg-slate-50 border-slate-200 text-slate-800';
         let tagHtml = '';
 
         if (entry) {
@@ -2104,19 +2172,16 @@
         }
 
         const todayRingClass = isToday ? ' ring-2 ring-red-600 ring-offset-1 shadow-sm' : '';
-        const cycleStartStripe = isCycleDay1 ? ' border-l-4 border-l-red-700' : '';
+        const dimClass = isDimmedByCycle ? ' opacity-35 scale-[0.98]' : '';
 
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.onclick = () => openDateSheet(ymd);
-        cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition tap-scale relative ${bgClass}${todayRingClass}${cycleStartStripe}`;
+        cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition tap-scale relative ${bgClass}${todayRingClass}${dimClass}`;
         cell.innerHTML = `
           <div class="w-full flex items-center justify-between leading-none">
             <span class="text-[11px] font-extrabold ${isToday ? 'px-1 rounded bg-red-600 text-white' : ''}">${day}</span>
-            <span class="flex items-center gap-0.5">
-              ${isCycleDay1 ? `<span class="text-[7px] font-extrabold px-1 rounded bg-red-700 text-white">C1</span>` : ''}
-              ${hol ? `<span class="w-1.5 h-1.5 rounded-full ${hol.type === 'EH' ? 'bg-purple-400' : 'bg-cyan-400'}"></span>` : ''}
-            </span>
+            ${hol ? `<span class="w-1.5 h-1.5 rounded-full ${hol.type === 'EH' ? 'bg-purple-400' : 'bg-cyan-400'}"></span>` : ''}
           </div>
           <div class="flex flex-col items-center w-full overflow-hidden">${tagHtml}</div>
         `;
@@ -2129,7 +2194,7 @@
       let cycleLeavesCount = 0;
 
       for (let i = 0; i < 28; i++) {
-        const cYmd = addDaysYMD(cyc.startYMD, i);
+        const cYmd = addDaysYMD(activeSummaryCycle.startYMD, i);
         const cEntry = appState.logs[cYmd];
         if (!cEntry) continue;
         if (cEntry.kind === 'DUTY') {
