@@ -407,7 +407,7 @@
 
           <!-- Default Duty Set Configuration (Hidden when LR is selected) -->
           <div id="prof-default-duty-section" class="pt-2.5 border-t border-slate-100 space-y-2.5">
-            <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar)</div>
+            <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar & Auto-Marked Next Day)</div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Unit</label>
@@ -1081,6 +1081,7 @@
         cadre: 'SA',
         gender: 'Male',
         dutyType: 'ADL',
+        adlStartDate: TODAY_YMD,
         photoUrl: '',
         isAdmin: false,
         defaultUnit: 'TMO',
@@ -1267,6 +1268,9 @@
 
     function ensureValidDefaultDuty(profile) {
       if (!profile.dutyType) profile.dutyType = 'ADL';
+      if (profile.dutyType === 'ADL' && !profile.adlStartDate) {
+        profile.adlStartDate = TODAY_YMD;
+      }
       const units = getUnitsForCadre(profile.cadre, 'REGULAR');
       if (!units.includes(profile.defaultUnit)) {
         profile.defaultUnit = units[0] || 'TMO';
@@ -1280,6 +1284,50 @@
         profile.defaultRoleId = roles[0]?.id || '';
       }
       if (!profile.defaultBatch) profile.defaultBatch = 'Set A';
+    }
+
+    // Option B: For ADL staff, automatically mark Default Duty Set for passed dates (adlStartDate <= date < TODAY_YMD)
+    function applyAdlAutoDefaultDuties() {
+      const p = appState.profile;
+      if (!p || p.dutyType !== 'ADL') return false;
+      ensureValidDefaultDuty(p);
+
+      const startYMD = p.adlStartDate || TODAY_YMD;
+      if (startYMD >= TODAY_YMD) return false;
+
+      const roleMeta = findRoleMeta(p.defaultUnit, p.defaultSet, p.defaultRoleId);
+      if (!roleMeta) return false;
+
+      let changed = false;
+      let cursor = startYMD;
+      let safety = 0;
+
+      while (cursor < TODAY_YMD && safety < 730) {
+        safety += 1;
+        if (!appState.logs[cursor] && !isDateScheduledRest(cursor)) {
+          const hol = getHolidayForDate(cursor);
+          appState.logs[cursor] = {
+            kind: 'DUTY',
+            unitKey: p.defaultUnit,
+            setKey: p.defaultSet,
+            roleId: roleMeta.id,
+            roleTitle: roleMeta.title,
+            timing: roleMeta.timing,
+            setType: roleMeta.setType,
+            autoRest: Boolean(roleMeta.autoRest),
+            batch: roleMeta.setType === 'NIGHT' ? (p.defaultBatch || 'Set A') : null,
+            gdsMode: p.cadre === 'GDS' ? 'REGULAR' : null,
+            workedOnRest: false,
+            workedOnEH: hol?.type === 'EH',
+            hasSecondOt: false,
+            otDuty: null,
+            autoMarkedAdl: true
+          };
+          changed = true;
+        }
+        cursor = addDaysYMD(cursor, 1);
+      }
+      return changed;
     }
 
     /**
@@ -1642,6 +1690,10 @@
           if (data.logs) {
             appState.logs = data.logs;
           }
+          if (applyAdlAutoDefaultDuties()) {
+            autoSaveStaffState('Auto-marked default duty for passed ADL day(s)');
+            return;
+          }
           persistLocalSnapshot();
           setSyncStatus('synced', 'Cloud Synced ✓');
           renderAllViews();
@@ -1831,6 +1883,7 @@
           cadre,
           gender,
           dutyType: 'ADL',
+          adlStartDate: TODAY_YMD,
           photoUrl: '',
           isAdmin: check.isAdmin || isGuaranteedAdmin(empId),
           defaultUnit: 'TMO',
@@ -1900,6 +1953,8 @@
         appState.profile.isAdmin = Boolean(appState.profile.isAdmin);
       }
       ensureValidDefaultDuty(appState.profile);
+      const localAutoMarked = applyAdlAutoDefaultDuties();
+      if (localAutoMarked) persistLocalSnapshot();
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-header').classList.remove('hidden');
@@ -1923,8 +1978,13 @@
             if (remoteStaff.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...remoteStaff.openingBalances };
             if (remoteStaff.logs) appState.logs = remoteStaff.logs;
             ensureValidDefaultDuty(appState.profile);
-            persistLocalSnapshot();
-            setSyncStatus('synced', 'Cloud Synced ✓');
+            const autoMarked = applyAdlAutoDefaultDuties();
+            if (autoMarked) {
+              await autoSaveStaffState('Auto-marked default duty for passed ADL day(s)');
+            } else {
+              persistLocalSnapshot();
+              setSyncStatus('synced', 'Cloud Synced ✓');
+            }
           } else {
             await autoSaveStaffState();
           }
@@ -1954,6 +2014,8 @@
           setSyncStatus('error', 'Cloud Read Error');
           showToast(`Cloud Read Error: ${err.message}`, '🚨');
         }
+      } else if (localAutoMarked) {
+        showToast('Auto-marked default duty for passed ADL day(s)', '✅');
       }
     }
 
@@ -2981,6 +3043,9 @@
 
     window.onProfileDutyTypeChange = async function () {
       appState.profile.dutyType = document.getElementById('prof-duty-type-select').value;
+      if (appState.profile.dutyType === 'ADL') {
+        appState.profile.adlStartDate = TODAY_YMD;
+      }
       await autoSaveStaffState(`Posting type updated to ${appState.profile.dutyType}`);
     };
 
