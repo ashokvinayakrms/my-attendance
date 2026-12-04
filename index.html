@@ -395,10 +395,18 @@
                 <option value="Female">Female</option>
               </select>
             </div>
+
+            <div class="col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Duty Posting Type (ADL / LR)</label>
+              <select id="prof-duty-type-select" onchange="onProfileDutyTypeChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="ADL">ADL (Regular / Fixed Duty Set)</option>
+                <option value="LR">LR (Leave Reserve — No Fixed Duty)</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Default Duty Set Configuration -->
-          <div class="pt-2.5 border-t border-slate-100 space-y-2.5">
+          <!-- Default Duty Set Configuration (Hidden when LR is selected) -->
+          <div id="prof-default-duty-section" class="pt-2.5 border-t border-slate-100 space-y-2.5">
             <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar)</div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -1072,6 +1080,7 @@
         name: '',
         cadre: 'SA',
         gender: 'Male',
+        dutyType: 'ADL',
         photoUrl: '',
         isAdmin: false,
         defaultUnit: 'TMO',
@@ -1257,6 +1266,7 @@
     }
 
     function ensureValidDefaultDuty(profile) {
+      if (!profile.dutyType) profile.dutyType = 'ADL';
       const units = getUnitsForCadre(profile.cadre, 'REGULAR');
       if (!units.includes(profile.defaultUnit)) {
         profile.defaultUnit = units[0] || 'TMO';
@@ -1820,6 +1830,7 @@
           name,
           cadre,
           gender,
+          dutyType: 'ADL',
           photoUrl: '',
           isAdmin: check.isAdmin || isGuaranteedAdmin(empId),
           defaultUnit: 'TMO',
@@ -2053,9 +2064,10 @@
       const roleMeta = findRoleMeta(p.defaultUnit, p.defaultSet, p.defaultRoleId);
 
       document.getElementById('cal-staff-name').textContent = p.name || p.empId;
-      document.getElementById('cal-cadre-badge').textContent = p.cadre;
-      document.getElementById('cal-staff-meta').textContent =
-        `${p.defaultUnit} • ${p.defaultSet}${roleMeta?.setType === 'NIGHT' ? ` • ${p.defaultBatch}` : ''}`;
+      document.getElementById('cal-cadre-badge').textContent = `${p.cadre} • ${p.dutyType || 'ADL'}`;
+      document.getElementById('cal-staff-meta').textContent = (p.dutyType === 'LR')
+        ? 'LR • Leave Reserve (Flexible Duty)'
+        : `${p.defaultUnit} • ${p.defaultSet}${roleMeta?.setType === 'NIGHT' ? ` • ${p.defaultBatch}` : ''}`;
 
       const monthDate = new Date(currentViewYear, currentViewMonth, 1);
       document.getElementById('cal-month-title').textContent = monthDate.toLocaleDateString('en-IN', {
@@ -2860,6 +2872,12 @@
       document.getElementById('prof-name-input').value = p.name || '';
       document.getElementById('prof-cadre-select').value = p.cadre;
       document.getElementById('prof-gender-select').value = p.gender;
+      document.getElementById('prof-duty-type-select').value = p.dutyType || 'ADL';
+
+      const defaultDutySection = document.getElementById('prof-default-duty-section');
+      if (defaultDutySection) {
+        defaultDutySection.classList.toggle('hidden', p.dutyType === 'LR');
+      }
 
       const units = getUnitsForCadre(p.cadre, 'REGULAR');
       const unitSel = document.getElementById('prof-unit-select');
@@ -2959,6 +2977,11 @@
     window.onProfileGenderChange = async function () {
       appState.profile.gender = document.getElementById('prof-gender-select').value;
       await autoSaveStaffState('Gender updated');
+    };
+
+    window.onProfileDutyTypeChange = async function () {
+      appState.profile.dutyType = document.getElementById('prof-duty-type-select').value;
+      await autoSaveStaffState(`Posting type updated to ${appState.profile.dutyType}`);
     };
 
     window.onProfileUnitChange = async function () {
@@ -3256,13 +3279,14 @@
         const avatarHtml = prof.photoUrl
           ? `<img src="${prof.photoUrl}" class="w-10 h-10 rounded-full object-cover shrink-0" />`
           : `<div class="w-10 h-10 rounded-full bg-red-800 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
+        const dutySummary = (prof.dutyType === 'LR') ? 'LR' : (prof.defaultSet || '');
         return `
           <button type="button" onclick="adminInspectStaff(${idx})" class="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 text-left transition">
             <div class="flex items-center gap-2.5 min-w-0">
               ${avatarHtml}
               <div class="min-w-0">
                 <div class="font-extrabold text-xs text-slate-900 truncate">${escapeHtml(prof.name || item.id)}</div>
-                <div class="text-[10px] text-slate-500">ID: ${escapeHtml(item.id)} • ${escapeHtml(prof.cadre || 'SA')} • ${escapeHtml(prof.defaultSet || '')}</div>
+                <div class="text-[10px] text-slate-500">ID: ${escapeHtml(item.id)} • ${escapeHtml(prof.cadre || 'SA')} • ${escapeHtml(prof.dutyType || 'ADL')} • ${escapeHtml(dutySummary)}</div>
               </div>
             </div>
             <span class="text-[10px] font-extrabold text-red-700 shrink-0">Inspect →</span>
@@ -3283,14 +3307,18 @@
         ? `<img src="${prof.photoUrl}" class="w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />`
         : `<div class="w-16 h-16 rounded-2xl bg-red-800 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
 
+      const dutyDetailLine = (prof.dutyType === 'LR')
+        ? 'Posting: LR (Leave Reserve — No Fixed Duty)'
+        : `Default Set: ${escapeHtml(prof.defaultUnit || '')} / ${escapeHtml(prof.defaultSet || '')} (${escapeHtml(prof.defaultBatch || 'Set A')})`;
+
       panel.innerHTML = `
         <div class="flex items-center gap-3">
           ${photoHtml}
           <div>
             <div class="font-extrabold text-sm text-slate-900">${escapeHtml(prof.name || item.id)}</div>
             <div class="text-xs text-slate-600">Employee ID: <strong>${escapeHtml(item.id)}</strong></div>
-            <div class="text-[11px] text-slate-500">Cadre: ${escapeHtml(prof.cadre || 'SA')} • Gender: ${escapeHtml(prof.gender || 'Male')}</div>
-            <div class="text-[11px] text-slate-500">Default Set: ${escapeHtml(prof.defaultUnit || '')} / ${escapeHtml(prof.defaultSet || '')} (${escapeHtml(prof.defaultBatch || 'Set A')})</div>
+            <div class="text-[11px] text-slate-500">Cadre: ${escapeHtml(prof.cadre || 'SA')} • Gender: ${escapeHtml(prof.gender || 'Male')} • ${escapeHtml(prof.dutyType || 'ADL')}</div>
+            <div class="text-[11px] text-slate-500">${dutyDetailLine}</div>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
