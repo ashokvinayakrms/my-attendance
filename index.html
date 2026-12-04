@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#B71C1C" />
-  <title>My Attendance • v2.7.3</title>
+  <title>My Attendance</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -41,7 +41,6 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="font-extrabold text-sm tracking-tight truncate">My Attendance</h1>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/15 text-amber-200 shrink-0">v2.7.3</span>
             </div>
             <p id="header-subtitle" class="text-[11px] text-red-100 truncate">Trichy HRO • Cloud Auto-Sync</p>
           </div>
@@ -70,7 +69,6 @@
         </div>
         <div class="flex items-center justify-center gap-2">
           <h1 class="font-extrabold text-2xl text-slate-900 tracking-tight">My Attendance</h1>
-          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full gold-badge shadow-sm">v2.7.3</span>
         </div>
         <p class="text-xs font-medium text-slate-500">Trichy HRO • RMS • TMO • ICH • PH Duty & Leave Portal</p>
       </div>
@@ -1296,17 +1294,37 @@
       };
       const crEarnedLogs = [];
 
-      Object.keys(appState.logs).sort().forEach(ymd => {
+      // Collect all dates to evaluate (logged dates + any Rest Day falling on an EH)
+      const evalDatesSet = new Set(Object.keys(appState.logs));
+      appState.holidays.forEach(h => {
+        if (h.type === 'EH' && h.date) evalDatesSet.add(h.date);
+      });
+
+      Array.from(evalDatesSet).sort().forEach(ymd => {
         const entry = appState.logs[ymd];
-        if (!entry) return;
+        const hol = getHolidayForDate(ymd);
+        const isRestDay = isDateScheduledRest(ymd);
+
+        if (!entry) {
+          // Rule: Scheduled Rest Day falling on an Effective Holiday (EH) credits +1 CR
+          if (isRestDay && hol?.type === 'EH') {
+            crEarnedLogs.push({
+              date: ymd,
+              count: 1,
+              reason: `Rest Day on EH (${hol.name})`
+            });
+          }
+          return;
+        }
+
         if (entry.kind === 'DUTY') {
           let earnedToday = 0;
           const reasons = [];
-          if (entry.workedOnRest) {
+          if (entry.workedOnRest || isRestDay) {
             earnedToday += 1;
             reasons.push('Rest Day Duty');
           }
-          if (entry.workedOnEH) {
+          if (entry.workedOnEH || hol?.type === 'EH') {
             earnedToday += 1;
             reasons.push('EH Duty');
           }
@@ -2080,7 +2098,11 @@
       }
 
       const ctxBanner = document.getElementById('sheet-context-banner');
-      if (autoRest && !entry) {
+      if (autoRest && hol?.type === 'EH' && !entry) {
+        ctxBanner.className = 'mt-3 p-3 rounded-xl text-xs bg-purple-50 border border-purple-300 text-purple-950';
+        ctxBanner.innerHTML = `<strong>Rest Day on Effective Holiday (${escapeHtml(hol.name)}):</strong> Automatically credits <strong>+1 Comp-Off (CR)</strong>. Working a duty today credits additional Rest + EH Comp-Offs.`;
+        ctxBanner.classList.remove('hidden');
+      } else if (autoRest && !entry) {
         ctxBanner.className = 'mt-3 p-3 rounded-xl text-xs bg-slate-100 border border-slate-300 text-slate-800';
         ctxBanner.innerHTML = `<strong>Scheduled Rest Day (D+1 after Night Duty):</strong> Working a duty today automatically credits <strong>+1 Comp-Off (CR)</strong>.`;
         ctxBanner.classList.remove('hidden');
