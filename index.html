@@ -1496,7 +1496,7 @@
           const data = snap.data();
           if (data.profile) {
             appState.profile = { ...appState.profile, ...data.profile };
-            if (isGuaranteedAdmin(empId)) appState.profile.isAdmin = true;
+            appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(data.profile.isAdmin);
             ensureValidDefaultDuty(appState.profile);
           }
           if (data.openingBalances) {
@@ -1758,6 +1758,8 @@
 
       if (isGuaranteedAdmin(empId)) {
         appState.profile.isAdmin = true;
+      } else {
+        appState.profile.isAdmin = Boolean(appState.profile.isAdmin);
       }
       ensureValidDefaultDuty(appState.profile);
 
@@ -1766,11 +1768,7 @@
       document.getElementById('main-app').classList.remove('hidden');
       document.getElementById('bottom-nav-bar').classList.remove('hidden');
 
-      if (appState.profile.isAdmin) {
-        document.getElementById('nav-admin-btn').classList.remove('hidden');
-      } else {
-        document.getElementById('nav-admin-btn').classList.add('hidden');
-      }
+      updateAdminNavVisibility();
 
       switchNavTab('calendar');
       renderAllViews();
@@ -1780,10 +1778,12 @@
         try {
           const remoteStaff = await readFirestoreDocViaRest(`staff_records/${encodeURIComponent(empId)}`);
           if (remoteStaff) {
-            if (remoteStaff.profile) appState.profile = { ...appState.profile, ...remoteStaff.profile };
+            if (remoteStaff.profile) {
+              appState.profile = { ...appState.profile, ...remoteStaff.profile };
+              appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(remoteStaff.profile.isAdmin);
+            }
             if (remoteStaff.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...remoteStaff.openingBalances };
             if (remoteStaff.logs) appState.logs = remoteStaff.logs;
-            if (isGuaranteedAdmin(empId)) appState.profile.isAdmin = true;
             ensureValidDefaultDuty(appState.profile);
             persistLocalSnapshot();
             setSyncStatus('synced', 'Cloud Synced ✓');
@@ -1805,8 +1805,8 @@
             appState.holidays = remoteHolidays.items;
           }
 
-          if (appState.profile.isAdmin) {
-            document.getElementById('nav-admin-btn').classList.remove('hidden');
+          updateAdminNavVisibility();
+          if (hasAdminAccess()) {
             refreshAdminDirectory();
           }
           renderAllViews();
@@ -1833,11 +1833,32 @@
      * 8. NAVIGATION & RENDER PIPELINE
      * =========================================================================
      */
+    function hasAdminAccess() {
+      return isGuaranteedAdmin(appState.profile.empId) || Boolean(appState.profile.isAdmin);
+    }
+
+    function updateAdminNavVisibility() {
+      const adminBtn = document.getElementById('nav-admin-btn');
+      const adminView = document.getElementById('view-admin');
+      const allowed = hasAdminAccess();
+      if (adminBtn) {
+        adminBtn.classList.toggle('hidden', !allowed);
+        adminBtn.style.display = allowed ? '' : 'none';
+      }
+      if (!allowed && adminView) {
+        adminView.classList.add('hidden');
+      }
+    }
+
     window.switchNavTab = function (tabName) {
+      updateAdminNavVisibility();
+      if (tabName === 'admin' && !hasAdminAccess()) {
+        tabName = 'calendar';
+      }
       const views = ['calendar', 'balances', 'holidays', 'notices', 'profile', 'admin'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== tabName);
+        if (el) el.classList.toggle('hidden', v !== tabName || (v === 'admin' && !hasAdminAccess()));
       });
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1847,7 +1868,7 @@
         }`;
       });
 
-      if (tabName === 'admin' && appState.profile.isAdmin) {
+      if (tabName === 'admin' && hasAdminAccess()) {
         refreshAdminDirectory();
       }
       renderAllViews();
@@ -1865,19 +1886,20 @@
 
     function renderAllViews() {
       const p = appState.profile;
+      updateAdminNavVisibility();
       renderAvatarInto('header-avatar-box', p.photoUrl, p.name, p.empId);
       renderAvatarInto('cal-avatar-box', p.photoUrl, p.name, p.empId);
       renderAvatarInto('prof-avatar-preview', p.photoUrl, p.name, p.empId);
 
       const sub = document.getElementById('header-subtitle');
-      if (sub) sub.textContent = `${p.name || p.empId} • ${p.cadre}${p.isAdmin ? ' (Admin)' : ''}`;
+      if (sub) sub.textContent = `${p.name || p.empId} • ${p.cadre}${hasAdminAccess() ? ' (Admin)' : ''}`;
 
       renderCalendarView();
       renderBalancesView();
       renderHolidaysView();
       renderNoticesView();
       renderProfileView();
-      if (p.isAdmin) renderAdminView();
+      if (hasAdminAccess()) renderAdminView();
       if (window.lucide) lucide.createIcons();
     }
 
