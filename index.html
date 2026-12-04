@@ -767,6 +767,7 @@
     }
 
     const STORAGE_KEY = 'my_attendance_v273_state';
+    const LAST_USER_KEY = 'my_attendance_last_empid_v273';
     let sharedCycleStart = '2026-11-26';
 
     let fbApp = null;
@@ -1938,6 +1939,7 @@
     window.handleSignOut = async function () {
       detachCloudListeners();
       currentUser = null;
+      try { localStorage.removeItem(LAST_USER_KEY); } catch {}
       if (firebaseReady && fbAuth) {
         try { await signOut(fbAuth); } catch {}
       }
@@ -1950,6 +1952,7 @@
 
     async function bootAuthenticatedSession(empId, fallbackProfile = null) {
       currentUser = { empId };
+      try { localStorage.setItem(LAST_USER_KEY, String(empId).trim()); } catch {}
       appState.whitelist = getLocalWhitelist();
 
       const localSnap = loadLocalSnapshot(empId);
@@ -2041,9 +2044,24 @@
         if (user && user.email) {
           const empId = empIdFromEmail(user.email);
           bootAuthenticatedSession(empId);
+        } else {
+          // If Firebase confirms no active session, ensure login screen is shown
+          try { localStorage.removeItem(LAST_USER_KEY); } catch {}
+          document.getElementById('main-app').classList.add('hidden');
+          document.getElementById('main-header').classList.add('hidden');
+          document.getElementById('bottom-nav-bar').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
         }
       });
     }
+
+    // Instant startup paint if user was already signed in (eliminates 1s login flash)
+    try {
+      const cachedEmpId = localStorage.getItem(LAST_USER_KEY);
+      if (cachedEmpId && loadLocalSnapshot(cachedEmpId)) {
+        bootAuthenticatedSession(cachedEmpId);
+      }
+    } catch {}
 
     /**
      * =========================================================================
