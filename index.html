@@ -62,7 +62,7 @@
          SECTION 1: FIRST PAGE (LOGIN / SIGN UP) — APP_RULES.md §1
     ====================================================================== -->
     <main id="auth-screen" class="flex-1 p-4 flex flex-col justify-center space-y-4">
-      <!-- App Name & Version Cleanly Above Login Card -->
+      <!-- App Name Cleanly Above Login Card -->
       <div class="text-center space-y-1.5 pt-2">
         <div class="w-14 h-14 rounded-2xl post-gradient text-amber-300 font-extrabold text-xl flex items-center justify-center mx-auto shadow-lg">
           <i data-lucide="calendar-check-2" class="w-7 h-7"></i>
@@ -237,6 +237,8 @@
 
           <!-- Color Legend -->
           <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 mt-3 pt-2.5 border-t border-slate-100 text-[10px] font-semibold text-slate-600">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded border-2 border-red-600 bg-white"></span>Today</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300"></span>Cycle Alt</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600"></span>Day</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-700"></span>Night</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-300"></span>REST</span>
@@ -252,15 +254,43 @@
         <div id="monthly-summary-grid" class="grid grid-cols-4 gap-1.5"></div>
       </section>
 
-      <!-- TAB 2: BALANCES (READ-ONLY LIVE WALLET) -->
+      <!-- TAB 2: LEAVE (BULK MULTI-DAY LEAVE + READ-ONLY LIVE WALLET) -->
       <section id="view-balances" class="hidden p-3.5 space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-extrabold text-base text-slate-900">Leave Balances</h2>
-            <p class="text-[11px] text-slate-500">Live wallet • Initial balances can only be edited in Profile</p>
+            <h2 class="font-extrabold text-base text-slate-900">Leave & Balances</h2>
+            <p class="text-[11px] text-slate-500">Apply multi-day leave • Initial balances edited in Profile</p>
           </div>
           <button type="button" onclick="switchNavTab('profile')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-1.5 rounded-xl">
             Profile →
+          </button>
+        </div>
+
+        <!-- Bulk Multi-Day Leave Application Card (EH Not Valid in Bulk Leave) -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-xs text-slate-900 uppercase tracking-wide">Apply Bulk Leave (From Date → To Date)</h3>
+            <span id="bulk-leave-days-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-red-800">Select Dates</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">From Date</label>
+              <input type="date" id="bulk-leave-from" onchange="onBulkLeaveInputChange()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">To Date</label>
+              <input type="date" id="bulk-leave-to" onchange="onBulkLeaveInputChange()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Leave Type (EH Not Valid for Bulk Leave)</label>
+            <select id="bulk-leave-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+          </div>
+          <div id="bulk-leave-eh-note" class="text-[10px] text-slate-500 leading-relaxed">
+            <strong>EH is not valid</strong> as a bulk leave type. Any EH falling inside a <strong>CL</strong> spell is skipped; inside <strong>EL/HPL/etc.</strong> it counts as regular leave.
+          </div>
+          <button type="button" onclick="applyBulkLeaveRange()" class="w-full py-2.5 rounded-xl post-gradient text-white font-extrabold text-xs shadow-sm tap-scale">
+            Apply Bulk Leave
           </button>
         </div>
 
@@ -528,7 +558,7 @@
       </button>
       <button type="button" onclick="switchNavTab('balances')" data-nav="balances" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
         <i data-lucide="wallet" class="w-4 h-4"></i>
-        <span class="text-[10px] mt-0.5">Balances</span>
+        <span class="text-[10px] mt-0.5">Leave</span>
       </button>
       <button type="button" onclick="switchNavTab('holidays')" data-nav="holidays" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
         <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -694,7 +724,7 @@
 
   </div>
 
-  <!-- Firebase v11 Modular SDK + Complete App Engine (APP_RULES.md v2.7.3) -->
+  <!-- Firebase v11 Modular SDK + Complete App Engine (APP_RULES.md) -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
     import {
@@ -1027,9 +1057,10 @@
      * 3. APPLICATION STATE & STORAGE HELPERS
      * =========================================================================
      */
+    const TODAY_YMD = formatDateYMD(new Date());
     let currentUser = null;
-    let currentViewYear = 2026;
-    let currentViewMonth = 11; // 0-indexed (11 = December)
+    let currentViewYear = new Date().getFullYear();
+    let currentViewMonth = new Date().getMonth();
     let selectedSheetDate = null;
     let currentGdsDutyMode = 'REGULAR';
     let unsubStaffDoc = null;
@@ -1253,6 +1284,7 @@
       const anchor = parseYMD(sharedCycleStart || '2026-11-26');
       const diffDays = Math.floor((target - anchor) / 86400000);
       const cycleIndex = Math.floor(diffDays / 28);
+      const dayInCycle = ((diffDays % 28) + 28) % 28; // 0 = Day 1 of cycle
       const cycleStart = new Date(anchor);
       cycleStart.setDate(anchor.getDate() + cycleIndex * 28);
       const cycleEnd = new Date(cycleStart);
@@ -1268,7 +1300,7 @@
           offUsed += 1;
         }
       }
-      return { startYMD, endYMD, offUsed };
+      return { startYMD, endYMD, offUsed, cycleIndex, dayInCycle };
     }
 
     function getHolidayForDate(ymd) {
@@ -1409,7 +1441,7 @@
       const cards = [
         { key: 'CL', label: 'Casual Leave (CL)', badge: 'Annual', remaining: Math.max(0, (Number(open.CL) ?? 8) - used.CL), used: used.CL, color: 'emerald' },
         (() => {
-          // Official CCS (Leave) Rules 300 + 15 EL Rule (Jan 1 & Jul 1 credit, 300 cap + up to 10 days half-year buffer)
+          // Official CCS (Leave) Rules 300 + 15 EL Rule (Jan 1 & Jul 1 credit, 300 cap + up to 15 days half-year buffer)
           const refYear = Math.max(currentViewYear, new Date().getFullYear());
           const startYear = Number((sharedCycleStart || '2026-01-01').split('-')[0]) || refYear;
           let mainEl = Math.min(300, Math.max(0, Number(open.EL) ?? 30));
@@ -1419,7 +1451,6 @@
             .filter(d => appState.logs[d]?.kind === 'LEAVE' && appState.logs[d]?.leaveType === 'EL')
             .sort();
 
-          // Process half-years from startYear H1 through refYear H2 (up to active view / current half)
           const activeHalfEnd = (currentViewYear > now.getFullYear() || (currentViewYear === now.getFullYear() && currentViewMonth >= 6))
             ? `${currentViewYear}-12-31`
             : `${Math.max(currentViewYear, now.getFullYear())}-${(currentViewYear > now.getFullYear() ? currentViewMonth : now.getMonth()) >= 6 ? '12-31' : '06-30'}`;
@@ -1431,13 +1462,11 @@
             ];
             halves.forEach(h => {
               if (h.start > activeHalfEnd) return;
-              // Credit +15 EL on Jan 1 / Jul 1 if the half-year boundary has been reached
               if (h.creditDate >= `${startYear}-01-01` && yr > startYear) {
                 const totalAfterCredit = mainEl + 15;
                 mainEl = Math.min(300, totalAfterCredit);
                 extraEl = Math.max(0, totalAfterCredit - 300);
               }
-              // Deduct EL availed in this half-year from extraEl (300+10 buffer) first, then mainEl
               const usedInHalf = elDates.filter(d => d >= h.start && d <= h.end).length;
               if (usedInHalf > 0) {
                 const fromExtra = Math.min(extraEl, usedInHalf);
@@ -1445,7 +1474,6 @@
                 const remToDeduct = usedInHalf - fromExtra;
                 mainEl = Math.max(0, mainEl - remToDeduct);
               }
-              // If this half-year has already ended before the active half, unavailed extraEl lapses
               if (h.end < activeHalfEnd) {
                 extraEl = 0;
               }
@@ -2028,8 +2056,15 @@
         const entry = appState.logs[ymd];
         const hol = getHolidayForDate(ymd);
         const autoRest = isDateScheduledRest(ymd);
+        const dayCyc = getCycleInfoForDate(ymd);
+        const isOddCycle = Math.abs(dayCyc.cycleIndex) % 2 === 1;
+        const isCycleDay1 = dayCyc.dayInCycle === 0;
+        const isToday = ymd === TODAY_YMD;
 
-        let bgClass = 'bg-slate-50 border-slate-200 text-slate-800';
+        // Visually separate alternating 28-day cycles on unlogged cells
+        let bgClass = isOddCycle
+          ? 'bg-amber-50/75 border-amber-300 text-slate-800'
+          : 'bg-slate-50 border-slate-200 text-slate-800';
         let tagHtml = '';
 
         if (entry) {
@@ -2068,14 +2103,20 @@
           tagHtml = `<span class="text-[8px] font-extrabold">${hol.type}</span>`;
         }
 
+        const todayRingClass = isToday ? ' ring-2 ring-red-600 ring-offset-1 shadow-sm' : '';
+        const cycleStartStripe = isCycleDay1 ? ' border-l-4 border-l-red-700' : '';
+
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.onclick = () => openDateSheet(ymd);
-        cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition tap-scale relative ${bgClass}`;
+        cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition tap-scale relative ${bgClass}${todayRingClass}${cycleStartStripe}`;
         cell.innerHTML = `
           <div class="w-full flex items-center justify-between leading-none">
-            <span class="text-[11px] font-extrabold">${day}</span>
-            ${hol ? `<span class="w-1.5 h-1.5 rounded-full ${hol.type === 'EH' ? 'bg-purple-400' : 'bg-cyan-400'}"></span>` : ''}
+            <span class="text-[11px] font-extrabold ${isToday ? 'px-1 rounded bg-red-600 text-white' : ''}">${day}</span>
+            <span class="flex items-center gap-0.5">
+              ${isCycleDay1 ? `<span class="text-[7px] font-extrabold px-1 rounded bg-red-700 text-white">C1</span>` : ''}
+              ${hol ? `<span class="w-1.5 h-1.5 rounded-full ${hol.type === 'EH' ? 'bg-purple-400' : 'bg-cyan-400'}"></span>` : ''}
+            </span>
           </div>
           <div class="flex flex-col items-center w-full overflow-hidden">${tagHtml}</div>
         `;
@@ -2511,10 +2552,146 @@
 
     /**
      * =========================================================================
-     * 11. BALANCES, HOLIDAYS & NOTICES VIEWS
+     * 11. LEAVE & BALANCES, HOLIDAYS & NOTICES VIEWS (WITH BULK LEAVE)
      * =========================================================================
      */
+    function getBulkDateList(fromYmd, toYmd) {
+      if (!fromYmd || !toYmd || toYmd < fromYmd) return [];
+      const list = [];
+      let cur = fromYmd;
+      while (cur <= toYmd && list.length < 366) {
+        list.push(cur);
+        cur = addDaysYMD(cur, 1);
+      }
+      return list;
+    }
+
+    window.onBulkLeaveInputChange = function () {
+      renderBulkLeaveForm();
+    };
+
+    function renderBulkLeaveForm() {
+      const p = appState.profile;
+      const fromInput = document.getElementById('bulk-leave-from');
+      const toInput = document.getElementById('bulk-leave-to');
+      const typeSel = document.getElementById('bulk-leave-type');
+      const pill = document.getElementById('bulk-leave-days-pill');
+      if (!fromInput || !toInput || !typeSel || !pill) return;
+
+      const fromVal = fromInput.value;
+      const toVal = toInput.value;
+      const dates = getBulkDateList(fromVal, toVal);
+      const totalDays = dates.length;
+      const ehDaysInRange = dates.filter(d => getHolidayForDate(d)?.type === 'EH').length;
+      const nonEhDays = Math.max(0, totalDays - ehDaysInRange);
+
+      pill.textContent = totalDays > 0
+        ? `${totalDays} Day${totalDays > 1 ? 's' : ''}${ehDaysInRange > 0 ? ` (${ehDaysInRange} EH)` : ''}`
+        : 'Select Dates';
+
+      const prevSelected = typeSel.value;
+      const { cards } = computeLeaveBalances();
+      const balMap = {};
+      cards.forEach(c => { balMap[c.key] = c.remaining; });
+
+      // EH is NEVER valid in bulk leave
+      const options = [];
+      if (p.cadre === 'GDS') {
+        const m = Number((fromVal || TODAY_YMD).split('-')[1] || 1);
+        const plKey = m <= 6 ? 'PL_H1' : 'PL_H2';
+        const reqDays = totalDays || 1;
+        options.push(
+          { value: 'EMERG', label: `Emergency Leave (${balMap.EMERG ?? 0} left)`, disabled: (balMap.EMERG ?? 0) < reqDays },
+          { value: 'PL', label: `Paid Leave (${balMap[plKey] ?? 0} left)`, disabled: (balMap[plKey] ?? 0) < reqDays },
+          { value: 'CR', label: `Comp-Off (CR) (${balMap.CR ?? 0} left)`, disabled: (balMap.CR ?? 0) < reqDays }
+        );
+        if (p.gender === 'Female') {
+          options.push({ value: 'MATERNITY', label: `Maternity Leave (${balMap.MATERNITY ?? 0} left)`, disabled: (balMap.MATERNITY ?? 0) < reqDays });
+        }
+      } else {
+        const clReq = nonEhDays || 1;
+        const regReq = totalDays || 1;
+        options.push(
+          { value: 'CL', label: `Casual Leave (CL) (${balMap.CL ?? 0} left)`, disabled: (balMap.CL ?? 0) < clReq },
+          { value: 'EL', label: `Earned Leave (EL) (${balMap.EL ?? 0} left)`, disabled: (balMap.EL ?? 0) < regReq },
+          { value: 'HPL', label: `Half Pay Leave (HPL) (${balMap.HPL ?? 0} left)`, disabled: (balMap.HPL ?? 0) < regReq },
+          { value: 'COMMUTED', label: `Commuted Leave (Uses ${regReq * 2} HPL • ${balMap.HPL ?? 0} left)`, disabled: (balMap.HPL ?? 0) < regReq * 2 },
+          { value: 'CR', label: `Comp-Off (CR) (${balMap.CR ?? 0} left)`, disabled: (balMap.CR ?? 0) < regReq }
+        );
+        if (p.gender === 'Male') {
+          options.push({ value: 'PATERNITY', label: `Paternity Leave (${balMap.PATERNITY ?? 0} left)`, disabled: (balMap.PATERNITY ?? 0) < regReq });
+        } else {
+          options.push(
+            { value: 'CCL', label: `Child Care Leave (CCL) (${balMap.CCL ?? 0} left)`, disabled: (balMap.CCL ?? 0) < regReq },
+            { value: 'MATERNITY', label: `Maternity Leave (${balMap.MATERNITY ?? 0} left)`, disabled: (balMap.MATERNITY ?? 0) < regReq }
+          );
+        }
+      }
+
+      typeSel.innerHTML = options.map(opt =>
+        `<option value="${opt.value}" ${opt.disabled ? 'disabled class="text-slate-400 bg-slate-100"' : ''}>${escapeHtml(opt.label)}</option>`
+      ).join('');
+
+      if (prevSelected && options.some(o => o.value === prevSelected && !o.disabled)) {
+        typeSel.value = prevSelected;
+      } else {
+        const firstEnabled = options.find(o => !o.disabled);
+        if (firstEnabled) typeSel.value = firstEnabled.value;
+      }
+    }
+
+    window.applyBulkLeaveRange = async function () {
+      const fromVal = document.getElementById('bulk-leave-from').value;
+      const toVal = document.getElementById('bulk-leave-to').value;
+      const typeSel = document.getElementById('bulk-leave-type');
+      const leaveType = typeSel.value;
+
+      if (!fromVal || !toVal) {
+        showToast('Please select both From Date and To Date.', '⚠️');
+        return;
+      }
+      if (toVal < fromVal) {
+        showToast('To Date cannot be earlier than From Date.', '⚠️');
+        return;
+      }
+      if (leaveType === 'EH') {
+        showToast('EH is not valid for bulk leave.', '⚠️');
+        return;
+      }
+
+      const selectedOpt = typeSel.options[typeSel.selectedIndex];
+      if (!selectedOpt || selectedOpt.disabled) {
+        showToast('Insufficient leave balance for the selected date range.', '⚠️');
+        return;
+      }
+
+      const dates = getBulkDateList(fromVal, toVal);
+      let appliedCount = 0;
+
+      dates.forEach(ymd => {
+        const hol = getHolidayForDate(ymd);
+        // For CL, an EH inside the range stays an EH holiday and is not deducted as CL
+        if (leaveType === 'CL' && hol?.type === 'EH') {
+          if (appState.logs[ymd]?.kind === 'LEAVE' && appState.logs[ymd]?.leaveType === 'EH') {
+            delete appState.logs[ymd];
+          }
+          return;
+        }
+        // For EL / HPL / Commuted / etc., every day in the spell is marked as that leave (never EH)
+        appState.logs[ymd] = {
+          kind: 'LEAVE',
+          leaveType
+        };
+        appliedCount += 1;
+      });
+
+      document.getElementById('bulk-leave-from').value = '';
+      document.getElementById('bulk-leave-to').value = '';
+      await autoSaveStaffState(`Applied ${appliedCount} day${appliedCount > 1 ? 's' : ''} of ${leaveType} leave!`);
+    };
+
     function renderBalancesView() {
+      renderBulkLeaveForm();
       const { cards, crEarnedLogs, crTotalEarned } = computeLeaveBalances();
       const grid = document.getElementById('balances-cards-grid');
 
