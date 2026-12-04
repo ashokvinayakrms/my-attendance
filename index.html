@@ -1649,6 +1649,16 @@
       } catch {}
     }
 
+    // Changes made while offline are flagged here, so they are sent to the cloud later instead of being overwritten.
+    function markPendingChanges(empId) {
+      try { localStorage.setItem('my_attendance_pending_' + empId, '1'); } catch {}
+    }
+    function clearPendingChanges(empId) {
+      try { localStorage.removeItem('my_attendance_pending_' + empId); } catch {}
+    }
+    function hasPendingChanges(empId) {
+      try { return localStorage.getItem('my_attendance_pending_' + empId) === '1'; } catch { return false; }
+    }
     function loadLocalSnapshot(empId) {
       try {
         const raw = localStorage.getItem(`${STORAGE_KEY}_${empId}`);
@@ -1662,29 +1672,29 @@
       const empId = appState.profile.empId;
       if (!empId) return;
 
-      if (firebaseReady && !navigator.onLine) {
-        // Offline: changes cannot reach the cloud and would be overwritten later, so undo them.
-        const snap = loadLocalSnapshot(empId);
-        if (snap) {
-          appState.profile = { ...appState.profile, ...(snap.profile || {}) };
-          appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(snap.profile && snap.profile.isAdmin);
-          appState.openingBalances = { ...(snap.openingBalances || {}) };
-          appState.logs = snap.logs || {};
-          ensureValidDefaultDuty(appState.profile);
-          renderAllViews();
-        }
-        setSyncStatus('error', 'Offline');
-        showToast('You are offline. Changes can only be made with internet.', '📴');
-        return;
-      }
-
       ensureValidDefaultDuty(appState.profile);
       persistLocalSnapshot();
       renderAllViews();
 
-      if (!firebaseReady || !fbAuth?.currentUser) {
+      const savedOnPhoneOnly = (err = null) => {
+        markPendingChanges(empId);
+        setSyncStatus('error', 'Saved on phone, will sync');
+        const looksLikeNoInternet = !err || !navigator.onLine || /failed to fetch|network|load failed|timeout/i.test(String(err.message || ''));
+        if (looksLikeNoInternet) {
+          showToast('Saved on this phone. It will sync when internet returns.', '📴');
+        } else {
+          // Internet works but the cloud refused the save: show the real reason so it can be fixed.
+          showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+        }
+      };
+
+      if (!firebaseReady) {
         setSyncStatus('synced', 'Saved Locally');
         if (toastMsg) showToast(toastMsg);
+        return;
+      }
+      if (!fbAuth?.currentUser || !navigator.onLine) {
+        savedOnPhoneOnly();
         return;
       }
 
@@ -1700,12 +1710,12 @@
           },
           ['profile', 'openingBalances', 'logs', 'updatedAt']
         );
+        clearPendingChanges(empId);
         setSyncStatus('synced', 'Cloud Synced ✓');
         if (toastMsg) showToast(toastMsg);
       } catch (err) {
         console.error('Cloud Save Failed:', err);
-        setSyncStatus('error', 'Cloud Save Failed');
-        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+        savedOnPhoneOnly(err);
       }
     }
 
@@ -1715,6 +1725,11 @@
 
       unsubStaffDoc = onSnapshot(doc(fbDb, 'staff_records', empId), (snap) => {
         if (snap.exists()) {
+          if (hasPendingChanges(empId)) {
+            // Unsynced changes made offline: send them to the cloud instead of overwriting them.
+            autoSaveStaffState('Offline changes synced ✓');
+            return;
+          }
           const data = snap.data();
           if (data.profile) {
             appState.profile = { ...appState.profile, ...data.profile };
@@ -2042,7 +2057,9 @@
         setSyncStatus('syncing', 'Syncing Cloud...');
         try {
           const remoteStaff = await readFirestoreDocViaRest(`staff_records/${encodeURIComponent(empId)}`);
-          if (remoteStaff) {
+          if (hasPendingChanges(empId)) {
+            await autoSaveStaffState('Offline changes synced ✓');
+          } else if (remoteStaff) {
             if (remoteStaff.profile) {
               appState.profile = { ...appState.profile, ...remoteStaff.profile };
               appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(remoteStaff.profile.isAdmin);
@@ -2083,8 +2100,8 @@
           attachCloudListeners(empId);
         } catch (err) {
           console.error('Cloud Read Error:', err);
-          setSyncStatus('error', 'Cloud Read Error');
-          showToast(`Cloud Read Error: ${err.message}`, '🚨');
+          setSyncStatus('error', 'Offline, saved copy');
+          showToast('Could not reach the cloud. Showing your last saved data.', '📴');
         }
       } else if (localAutoMarked) {
         showToast('Auto-marked default duty for passed ADL day(s)', '✅');
@@ -2104,6 +2121,12 @@
     }
 
     let authAnswered = false;
+
+    window.addEventListener('online', () => {
+      if (currentUser && hasPendingChanges(currentUser.empId) && appState.profile.empId === currentUser.empId) {
+        autoSaveStaffState('Offline changes synced ✓');
+      }
+    });
 
     // No internet at start: open straight from the copy saved on this phone.
     if (!navigator.onLine) {
@@ -2125,7 +2148,7 @@
       setTimeout(() => {
         if (authAnswered) return;
         if (!resumeFromSavedCopy()) showLoginScreenNow();
-      }, 6000);
+      }, 4000);
     } else {
       showLoginScreenNow();
     }
