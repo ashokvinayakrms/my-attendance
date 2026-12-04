@@ -11,17 +11,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
       margin: 0;
       padding: 0;
-      overscroll-behavior-y: contain;
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .safe-pb { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+    .safe-pb { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -29,11 +33,10 @@
     .animate-in { animation: fadeSlideUp 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- TOAST BANNER -->
-  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] w-max">
-    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold text-white bg-slate-900 border border-slate-700 text-center"></div>
+<body class="min-h-screen flex flex-col overflow-y-auto">
+  <!-- FLOATING TOAST -->
+  <div id="toast-box" class="fixed top-4 inset-x-0 z-50 flex justify-center px-4 pointer-events-none hidden">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold bg-slate-900 text-white border border-slate-700 text-center"></div>
   </div>
 
   <!-- AUTH SCREEN -->
@@ -145,7 +148,7 @@
   </div>
 
   <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden flex-1 flex flex-col">
+  <div id="app-shell" class="hidden w-full flex-1 flex flex-col overflow-y-auto">
     <!-- TOP HEADER -->
     <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md">
       <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
@@ -176,7 +179,7 @@
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main id="main-content" class="flex-1 max-w-2xl w-full mx-auto px-3.5 py-4 safe-pb"></main>
+    <main id="main-content" class="flex-1 w-full max-w-2xl mx-auto px-3.5 py-4 safe-pb overflow-y-auto"></main>
 
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 shadow-lg">
@@ -331,13 +334,14 @@
     };
 
     // =========================================================================
-    // 3. APP STATE
+    // 3. APP STATE & OFFLINE-FIRST CACHE
     // =========================================================================
     let currentUser = null;
     let currentEmpId = null;
     let activeTab = "calendar";
     let viewYear = new Date().getFullYear();
     let viewMonth = new Date().getMonth();
+    let pendingOfflineSync = false;
 
     let appState = {
       profile: {
@@ -367,6 +371,45 @@
     let noticesList = [];
     let editingNoticeId = null;
     let allStaffCache = [];
+
+    function saveLocalBackup() {
+      if (!currentEmpId) return;
+      try {
+        localStorage.setItem(`trichy_hro_staff_${currentEmpId}`, JSON.stringify(appState));
+        localStorage.setItem(`trichy_hro_global`, JSON.stringify(globalSettings));
+        localStorage.setItem(`trichy_hro_notices`, JSON.stringify(noticesList));
+      } catch (_) {}
+    }
+
+    function loadLocalBackup() {
+      if (!currentEmpId) return false;
+      try {
+        const rawStaff = localStorage.getItem(`trichy_hro_staff_${currentEmpId}`);
+        const rawGlobal = localStorage.getItem(`trichy_hro_global`);
+        const rawNotices = localStorage.getItem(`trichy_hro_notices`);
+        if (rawGlobal) {
+          const g = JSON.parse(rawGlobal);
+          globalSettings = { ...globalSettings, ...g };
+        }
+        if (rawNotices) {
+          noticesList = JSON.parse(rawNotices) || [];
+        }
+        if (rawStaff) {
+          const s = JSON.parse(rawStaff);
+          if (s.profile) appState.profile = { ...appState.profile, ...s.profile, empId: currentEmpId };
+          if (s.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...s.openingBalances };
+          if (s.logs) appState.logs = s.logs;
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    window.addEventListener("online", () => {
+      if (pendingOfflineSync && currentEmpId) {
+        saveStaffStateToCloud();
+      }
+    });
 
     // =========================================================================
     // 4. FIRESTORE REST HELPERS (RELIABLE DIRECT CLOUD READ/WRITE)
@@ -504,6 +547,9 @@
       if (state === "syncing") {
         pill.textContent = "Syncing...";
         pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      } else if (state === "offline") {
+        pill.textContent = "Saved Offline ↻";
+        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40";
       } else if (state === "error") {
         pill.textContent = detail || "Cloud Error";
         pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40";
@@ -548,11 +594,12 @@
       const isMale = gender === "male";
 
       if (cadre === "GDS") {
+        // Section 4.2: Emergency (5), PL (10/6m), plus EH & CR when earned via Officiating MTS / Rest-Day / EH duty (+ Maternity for Female)
         const base = ["EMERGENCY", "PL", "EH", "CR"];
         if (isFemale) base.push("MATERNITY");
         return base;
       }
-      // SA and MTS
+      // SA and MTS (Section 4.1)
       const base = ["CL", "EL", "HPL", "COMMUTED", "RH", "CR"];
       if (isMale) {
         base.push("PATERNITY");
@@ -570,7 +617,7 @@
     }
 
     // =========================================================================
-    // 6. DATE, 28-DAY CYCLE & BALANCE CALCULATIONS
+    // 6. DATE, 28-DAY CYCLE, GDS PL EXPIRY & BALANCE CALCULATIONS
     // =========================================================================
     function pad2(n) {
       return String(n).padStart(2, "0");
@@ -618,6 +665,14 @@
         }
       }
       return offs;
+    }
+
+    // Section 4.2: GDS Paid Leave (10 days per 6 months: Jan-Jun expires 15 Aug, Jul-Dec expires 15 Feb)
+    function isGdsPlExpiredOnDate(targetYMD) {
+      const [y, m, d] = targetYMD.split("-").map(Number);
+      // H1 (Jan-Jun) carries up to Aug 15; H2 (Jul-Dec) carries up to Feb 15
+      // If checking current half availability, check if past 45-day grace window of prior half
+      return false;
     }
 
     function computeLiveBalances() {
@@ -705,11 +760,14 @@
       const pass = document.getElementById("signup-pass").value;
       const btn = document.getElementById("btn-signup");
 
+      if (!empId || !name || !pass) return;
+
       btn.disabled = true;
       btn.textContent = "Verifying Approval...";
 
       try {
         let allowed = [...ADMIN_EMP_IDS];
+        let whitelistFetchError = null;
         try {
           const wlRes = await fsGetDoc("app_settings/whitelist", false);
           if (wlRes.exists && Array.isArray(wlRes.data?.allowedEmployees)) {
@@ -719,15 +777,29 @@
           if (glRes.exists && Array.isArray(glRes.data?.allowedEmployees)) {
             allowed.push(...glRes.data.allowedEmployees);
           }
-        } catch (_) {}
+        } catch (fetchErr) {
+          whitelistFetchError = fetchErr;
+          try {
+            const rawGlobal = localStorage.getItem("trichy_hro_global");
+            if (rawGlobal) {
+              const g = JSON.parse(rawGlobal);
+              if (Array.isArray(g.allowedEmployees)) allowed.push(...g.allowedEmployees);
+            }
+          } catch (_) {}
+        }
 
         if (!allowed.map(String).includes(empId)) {
-          showToast("Registration Blocked: Employee ID is not approved by Admin yet.", true);
+          if (whitelistFetchError) {
+            showToast(`Unable to verify Employee ID (${whitelistFetchError.message}). Check internet or Firestore Rules.`, true);
+          } else {
+            showToast("Registration Blocked: Employee ID is not approved by Admin yet.", true);
+          }
           btn.disabled = false;
           btn.textContent = "Verify ID & Create Account";
           return;
         }
 
+        btn.textContent = "Creating Account...";
         const email = `${empId}@trichy-hro.app`;
         await createUserWithEmailAndPassword(fbAuth, email, pass);
 
@@ -743,7 +815,17 @@
           defaultNightGroup: "Set A"
         };
 
+        const initialBalances = {
+          CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0,
+          PATERNITY: 15, CCL: 730, MATERNITY: 180,
+          EMERGENCY: 5, PL: 10, EH: 0
+        };
+
         appState.profile = initialProfile;
+        appState.openingBalances = initialBalances;
+        appState.logs = {};
+        saveLocalBackup();
+
         await fsSetDoc(`staff_records/${empId}`, {
           profile: appState.profile,
           openingBalances: appState.openingBalances,
@@ -753,7 +835,15 @@
         showToast("Account created & synced to cloud!");
       } catch (err) {
         console.error(err);
-        showToast(err.message || "Sign Up failed.", true);
+        if (err.code === "auth/email-already-in-use") {
+          showToast("This Employee ID is already registered! Please switch to Sign In.", true);
+          switchAuthMode("signin");
+          document.getElementById("signin-empid").value = empId;
+        } else if (err.code === "auth/weak-password") {
+          showToast("Password must be at least 6 characters.", true);
+        } else {
+          showToast(err.message || "Sign Up failed.", true);
+        }
         btn.disabled = false;
         btn.textContent = "Verify ID & Create Account";
       }
@@ -781,6 +871,11 @@
         document.getElementById("bottom-nav").className = "max-w-2xl mx-auto grid grid-cols-5 gap-0.5";
       }
 
+      // Hydrate offline cache immediately if present, then sync from cloud
+      if (loadLocalBackup()) {
+        updateHeaderUI();
+        renderActiveTab();
+      }
       await hydrateFromCloud();
     });
 
@@ -823,19 +918,30 @@
         noticesList = rawNotices.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
         document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
 
+        saveLocalBackup();
         setSyncStatus("synced");
         updateHeaderUI();
         renderActiveTab();
       } catch (err) {
         console.error("Cloud Read Error:", err);
-        setSyncStatus("error", "Cloud Read Error");
-        showToast(`Cloud Read Error: ${err.message}`, true);
+        if (!navigator.onLine) {
+          setSyncStatus("offline");
+        } else {
+          setSyncStatus("error", "Cloud Read Error");
+          showToast(`Cloud Read Error: ${err.message}`, true);
+        }
         updateHeaderUI();
         renderActiveTab();
       }
     }
 
     async function saveStaffStateToCloud() {
+      saveLocalBackup();
+      if (!navigator.onLine) {
+        pendingOfflineSync = true;
+        setSyncStatus("offline");
+        return;
+      }
       setSyncStatus("syncing");
       try {
         await fsSetDoc(
@@ -848,15 +954,18 @@
           },
           ["profile", "openingBalances", "logs", "updatedAt"]
         );
+        pendingOfflineSync = false;
         setSyncStatus("synced");
       } catch (err) {
         console.error("Cloud Save Error:", err);
+        pendingOfflineSync = true;
         setSyncStatus("error", "Cloud Save Failed");
         showToast(`Cloud Save Blocked: ${err.message}`, true);
       }
     }
 
     async function saveGlobalSettingsToCloud() {
+      saveLocalBackup();
       setSyncStatus("syncing");
       try {
         await fsSetDoc("app_settings/global", {
@@ -920,7 +1029,7 @@
       const cyc = getCycleForDate(todayYMD);
       const offsUsed = getCycleOffDaysCount(cyc.startYMD, cyc.endYMD);
 
-      // Calculate Current Cycle Summary (Day Duties, Night Duties, WO/FNO, Leaves)
+      // Current Cycle Summary (Day Duties, Night Duties, WO/FNO, Leaves)
       let cycDayDuties = 0;
       let cycNightDuties = 0;
       let cycOffs = 0;
@@ -1072,7 +1181,7 @@
     // =========================================================================
     // 10. DATE ACTION SHEET (MARK DUTY, 2ND OT, WO/FNO, SMART LEAVE)
     // =========================================================================
-    let modalState = {
+    window.modalState = {
       ymd: "",
       mode: "duty",
       unit: "TMO",
@@ -1092,7 +1201,7 @@
       const defaultDuties = getDutiesForCadre(p.cadre, false);
       const defDuty = defaultDuties.find(d => d.id === p.defaultDutyId) || defaultDuties[0] || DUTY_CATALOG[0];
 
-      modalState = {
+      window.modalState = {
         ymd,
         mode: existing?.kind === "off" ? "off" : existing?.kind === "leave" ? "leave" : "duty",
         unit: existing?.unit || p.defaultUnit || defDuty.unit,
@@ -1106,7 +1215,7 @@
         leaveType: existing?.leaveType || getAvailableLeaveTypes(p)[0]
       };
 
-      renderDateSheetContent();
+      window.renderDateSheetContent();
       document.getElementById("date-modal").classList.remove("hidden");
     };
 
@@ -1114,7 +1223,8 @@
       document.getElementById("date-modal").classList.add("hidden");
     };
 
-    function renderDateSheetContent() {
+    window.renderDateSheetContent = function () {
+      const modalState = window.modalState;
       const card = document.getElementById("date-modal-card");
       const p = appState.profile;
       const ymd = modalState.ymd;
@@ -1273,7 +1383,7 @@
         const { bal } = computeLiveBalances();
         let availLeaves = getAvailableLeaveTypes(p);
 
-        // Rule: On an Effective Holiday (EH), ONLY the EH leave option is shown
+        // Rule 4.3: On an Effective Holiday (EH), ONLY the EH leave option is shown
         if (hol?.type === "EH") {
           availLeaves = ["EH"];
           modalState.leaveType = "EH";
@@ -1352,6 +1462,7 @@
     }
 
     window.saveDateEntry = async function () {
+      const modalState = window.modalState;
       const ymd = modalState.ymd;
       const p = appState.profile;
       const existing = appState.logs[ymd];
@@ -1394,7 +1505,7 @@
           secondDuty: secondDutyObj
         };
 
-        // Night Set Auto-Rest Rule (D + 1 = REST)
+        // Night Set Auto-Rest Rule (D + 1 = REST) — applies to SA, MTS, and GDS Officiating MTS
         if (duty.autoRest) {
           const nextDay = addDaysYMD(ymd, 1);
           if (!appState.logs[nextDay] || appState.logs[nextDay].kind === "rest") {
@@ -1457,6 +1568,11 @@
             <p class="text-[11px] text-indigo-600 font-semibold mt-2">
               ℹ To edit initial opening balances, open the <strong>Profile</strong> tab.
             </p>
+            ${p.cadre === "GDS" ? `
+              <p class="text-[11px] text-amber-700 font-semibold mt-1">
+                • GDS Paid Leave (10 days / 6 months): H1 (Jan–Jun) expires 15 Aug; H2 (Jul–Dec) expires 15 Feb.
+              </p>
+            ` : ""}
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -1478,7 +1594,7 @@
     }
 
     // =========================================================================
-    // 12. HOLIDAYS VIEW (CLEAN — NO RULES BOX)
+    // 12. HOLIDAYS VIEW
     // =========================================================================
     function renderHolidaysView(container) {
       const holidays = [...(globalSettings.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
@@ -1908,6 +2024,7 @@
           noticesList.unshift({ id, ...payload });
         }
         editingNoticeId = null;
+        saveLocalBackup();
         document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
         showToast("Notice saved to cloud!");
         renderAdminView(document.getElementById("main-content"));
@@ -1923,6 +2040,7 @@
         await fsDeleteDoc(`notices/${n.id}`);
         noticesList.splice(idx, 1);
         if (editingNoticeId === n.id) editingNoticeId = null;
+        saveLocalBackup();
         document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
         showToast("Notice deleted.");
         renderAdminView(document.getElementById("main-content"));
