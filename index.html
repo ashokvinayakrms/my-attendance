@@ -192,7 +192,7 @@
           </button>
         </div>
 
-        <!-- 28-Day Cycle Interactive Cards (Option 2: Tap a cycle card to highlight its dates) -->
+        <!-- 28-Day Cycle Interactive Cards -->
         <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycles (4 Flexible Off-Days)</span>
@@ -201,9 +201,6 @@
             </button>
           </div>
           <div id="cycle-cards-container" class="grid grid-cols-2 gap-2"></div>
-          <p class="text-[10px] text-slate-500">
-            Tap a cycle card to highlight its dates • Take <strong>WO (1d)</strong> or <strong>FNO (2d)</strong> totaling 4 days (`2 FNOs`, `1 FNO + 2 WOs`, or `4 WOs`).
-          </p>
         </div>
 
         <!-- Monthly Calendar Grid -->
@@ -263,7 +260,7 @@
           </button>
         </div>
 
-        <!-- Bulk Multi-Day Leave Application Card (EH Not Valid in Bulk Leave) -->
+        <!-- Bulk Multi-Day Leave Application Card -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-xs text-slate-900 uppercase tracking-wide">Apply Bulk Leave (From Date → To Date)</h3>
@@ -280,11 +277,8 @@
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-1">Leave Type (EH Not Valid for Bulk Leave)</label>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Leave Type</label>
             <select id="bulk-leave-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
-          </div>
-          <div id="bulk-leave-eh-note" class="text-[10px] text-slate-500 leading-relaxed">
-            <strong>EH is not valid</strong> as a bulk leave type. Any EH falling inside a <strong>CL</strong> spell is skipped; inside <strong>EL/HPL/etc.</strong> it counts as regular leave.
           </div>
           <button type="button" onclick="applyBulkLeaveRange()" class="w-full py-2.5 rounded-xl post-gradient text-white font-extrabold text-xs shadow-sm tap-scale">
             Apply Bulk Leave
