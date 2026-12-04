@@ -412,7 +412,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-600">Cloud Sync</span>
-            <span id="prof-sync-detail" class="font-extrabold text-emerald-700">Auto-Updating Cloud</span>
+            <span id="prof-sync-detail" class="font-extrabold text-emerald-700">Cloud Synced ✓</span>
           </div>
           <button type="button" onclick="handleSignOut()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200 transition">
             Sign Out
@@ -474,4 +474,2498 @@
           </div>
           <input type="hidden" id="admin-notice-edit-id" value="" />
           <div class="grid grid-cols-3 gap-2">
-            <input type="text" id="admin-notice-title" placeholder="Notice Title" class="col-span-2 px-3 py-2 rounded-xl border border-slate-3
+            <input type="text" id="admin-notice-title" placeholder="Notice Title" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <select id="admin-notice-priority" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="General">General</option>
+              <option value="Important">Important</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <textarea id="admin-notice-body" rows="2" placeholder="Write circular or roster announcement..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"></textarea>
+          <button type="button" id="admin-notice-submit-btn" onclick="adminSaveNotice()" class="w-full py-2.5 rounded-xl post-gradient text-white font-extrabold text-xs tap-scale">
+            Post Notice
+          </button>
+          <div id="admin-notices-manage-list" class="space-y-1.5 pt-1 max-h-48 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- 4. Approve New Users / Employee IDs (Admin Only) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-sm text-slate-900">Approve New Users (Registration Whitelist)</h3>
+          <p class="text-[11px] text-slate-500">Only Employee IDs approved here can register.</p>
+          <div class="grid grid-cols-5 gap-2">
+            <input type="text" id="admin-allow-empid" placeholder="Emp ID" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <input type="text" id="admin-allow-name" placeholder="Staff Name" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <button type="button" onclick="adminAddAllowedEmployee()" class="px-2 py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-xs tap-scale">
+              Approve
+            </button>
+          </div>
+          <div id="admin-whitelist-container" class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- 5. Registered Staff Particulars & Profile Picture Inspector (Admin Only) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">Registered Staff Particulars</h3>
+              <p class="text-[11px] text-slate-500">Tap any staff member to view photo, particulars, balances & logs</p>
+            </div>
+            <button type="button" onclick="refreshAdminDirectory()" class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">
+              Refresh
+            </button>
+          </div>
+          <div id="admin-staff-directory" class="space-y-2"></div>
+          <div id="admin-staff-detail-panel" class="hidden pt-3 border-t border-slate-200 space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================================
+         BOTTOM NAVIGATION BAR (5 TABS + ADMIN 6TH TAB)
+    ====================================================================== -->
+    <nav id="bottom-nav-bar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-1.5 py-1.5 flex items-center justify-around z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <button type="button" onclick="switchNavTab('calendar')" data-nav="calendar" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-red-700 font-extrabold">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Calendar</span>
+      </button>
+      <button type="button" onclick="switchNavTab('balances')" data-nav="balances" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Balances</span>
+      </button>
+      <button type="button" onclick="switchNavTab('holidays')" data-nav="holidays" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Holidays</span>
+      </button>
+      <button type="button" onclick="switchNavTab('notices')" data-nav="notices" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
+        <i data-lucide="megaphone" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Notices</span>
+      </button>
+      <button type="button" onclick="switchNavTab('profile')" data-nav="profile" class="nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
+        <i data-lucide="user-circle" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Profile</span>
+      </button>
+      <button type="button" id="nav-admin-btn" onclick="switchNavTab('admin')" data-nav="admin" class="hidden nav-item flex-1 flex flex-col items-center py-1 rounded-xl text-slate-500 font-bold">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">Admin</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TAP-ANY-DATE BOTTOM SHEET MODAL (MARK DUTY, 2ND OVERTIME, OFF, LEAVE)
+    ====================================================================== -->
+    <div id="date-sheet-backdrop" onclick="closeDateSheet()" class="hidden fixed inset-0 bg-slate-900/60 z-40"></div>
+    <div id="date-sheet" class="hidden fixed inset-x-0 bottom-0 mx-auto w-full max-w-md bg-white rounded-t-3xl shadow-2xl z-50 max-h-[85dvh] overflow-y-auto overflow-x-hidden no-scrollbar p-4 pb-8 box-border sheet-enter">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h3 id="sheet-date-title" class="font-extrabold text-base text-slate-900">--</h3>
+            <span id="sheet-holiday-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">EH</span>
+          </div>
+          <p id="sheet-cycle-subtitle" class="text-[11px] text-slate-500 mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeDateSheet()" class="p-1.5 rounded-full bg-slate-100 text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Contextual Banner (Rest Day / EH / RH) -->
+      <div id="sheet-context-banner" class="hidden mt-3 p-3 rounded-xl text-xs"></div>
+
+      <!-- Action Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mt-3">
+        <button type="button" id="stab-duty" onclick="switchSheetMode('duty')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-red-800 shadow-sm">Mark Duty</button>
+        <button type="button" id="stab-off" onclick="switchSheetMode('off')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600">WO / FNO</button>
+        <button type="button" id="stab-leave" onclick="switchSheetMode('leave')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600">Apply Leave</button>
+      </div>
+
+      <!-- MODE 1: MARK DUTY (STEP 1: UNIT -> SET -> ROLE/TIMING + 2ND OVERTIME DUTY) -->
+      <div id="smode-duty" class="mt-3 space-y-3">
+        <!-- GDS Duty Category Switcher: Regular GDS vs Officiating MTS -->
+        <div id="gds-mode-box" class="hidden">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">GDS Duty Mode</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="gds-mode-reg" onclick="setGdsDutyMode('REGULAR')" class="py-2 px-2.5 rounded-xl border-2 border-red-700 bg-red-50 text-red-900 font-extrabold text-xs">
+              Regular GDS
+            </button>
+            <button type="button" id="gds-mode-mts" onclick="setGdsDutyMode('OFFG_MTS')" class="py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs">
+              Officiating MTS
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: First Ask for Unit (Only 5 Units: TMO, RMS, ICH, PH, HRO) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">1. Select Unit</label>
+            <select id="sheet-unit" onchange="onSheetUnitChange()" class="w-full max-w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white truncate"></select>
+          </div>
+          <div class="min-w-0">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">2. Select Set</label>
+            <select id="sheet-set" onchange="onSheetSetChange()" class="w-full max-w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white truncate"></select>
+          </div>
+        </div>
+
+        <div class="min-w-0">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">3. Role & Timing (Filtered by Cadre)</label>
+          <select id="sheet-shift" onchange="onSheetShiftChange()" class="w-full max-w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white truncate"></select>
+        </div>
+
+        <!-- Night Set Group (Set A / Set B) -->
+        <div id="sheet-batch-box" class="hidden min-w-0">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Night Set Group (Set A / Set B)</label>
+          <select id="sheet-batch" class="w-full max-w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="Set A">Set A</option>
+            <option value="Set B">Set B</option>
+          </select>
+        </div>
+
+        <!-- Second Overtime Duty Toggle (+1 CR) -->
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-amber-950">Add 2nd Overtime Duty (+1 CR)</div>
+              <div class="text-[10px] text-amber-800">Performing 2 duties on the same day grants +1 Comp-Off</div>
+            </div>
+            <input type="checkbox" id="sheet-ot-toggle" onchange="toggleOvertimeSection()" class="w-4 h-4 accent-red-700 rounded shrink-0" />
+          </label>
+
+          <div id="sheet-ot-fields" class="hidden pt-2 border-t border-amber-200 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="min-w-0">
+                <label class="block text-[10px] font-bold text-amber-900 mb-1">2nd Duty Unit</label>
+                <select id="sheet-ot-unit" onchange="onSheetOtUnitChange()" class="w-full max-w-full px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white truncate"></select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] font-bold text-amber-900 mb-1">2nd Duty Set</label>
+                <select id="sheet-ot-set" onchange="onSheetOtSetChange()" class="w-full max-w-full px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white truncate"></select>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[10px] font-bold text-amber-900 mb-1">2nd Duty Role & Timing</label>
+              <select id="sheet-ot-shift" class="w-full max-w-full px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white truncate"></select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="saveSheetDuty()" class="w-full py-3 rounded-xl post-gradient text-white font-extrabold text-xs shadow-md tap-scale">
+          Save Duty Entry
+        </button>
+      </div>
+
+      <!-- MODE 2: WEEKLY OFF (WO) / FORTNIGHTLY OFF (FNO) -->
+      <div id="smode-off" class="hidden mt-3 space-y-2.5">
+        <button type="button" onclick="saveSheetOff('FNO')" id="btn-mark-fno" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-400 text-left transition tap-scale">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-xs text-red-950">Fortnightly Off (FNO — 2 Days)</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-400 text-red-950">2 Off-Days</span>
+          </div>
+          <p class="text-[11px] text-amber-900 mt-0.5">Marks 2 consecutive off-days (selected date + next day) in your 28-day cycle.</p>
+        </button>
+
+        <button type="button" onclick="saveSheetOff('WO')" id="btn-mark-wo" class="w-full p-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-400 text-left transition tap-scale">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-xs text-teal-950">Weekly Off (WO — 1 Day)</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-teal-600 text-white">1 Off-Day</span>
+          </div>
+          <p class="text-[11px] text-teal-900 mt-0.5">Marks 1 off-day in your 28-day cycle.</p>
+        </button>
+      </div>
+
+      <!-- MODE 3: APPLY LEAVE (WITH SMART RH, EH & ZERO-BALANCE GREY-OUT GUARDS) -->
+      <div id="smode-leave" class="hidden mt-3 space-y-3">
+        <div id="leave-guard-hint" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+          Zero-balance leaves are disabled. RH is enabled only on Admin-added RH dates; EH dates show only EH leave.
+        </div>
+        <div class="min-w-0">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Select Leave Type</label>
+          <select id="sheet-leave-type" class="w-full max-w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white truncate"></select>
+        </div>
+        <button type="button" onclick="saveSheetLeave()" class="w-full py-3 rounded-xl bg-slate-900 text-white font-extrabold text-xs shadow-md tap-scale">
+          Apply Leave
+        </button>
+      </div>
+
+      <!-- Clear Entry -->
+      <div id="sheet-clear-box" class="hidden mt-3 pt-3 border-t border-slate-100">
+        <button type="button" onclick="clearSheetEntry()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200">
+          Clear Entry on This Date
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase v11 Modular SDK + Complete App Engine (APP_RULES.md v2.7.3) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    /**
+     * =========================================================================
+     * 1. FIREBASE CONFIG, DIRECT REST PATCH (updateMask) & PRIMARY ADMIN
+     * =========================================================================
+     */
+    const LOCAL_ACCOUNTS_KEY = 'my_attendance_local_accounts_v273';
+    const LOCAL_WHITELIST_KEY = 'my_attendance_local_whitelist_v273';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9LSb5dic3nX5VboanSSLq3ZxH9ZcOmC4",
+      authDomain: "my-attendance-hro-trichy.firebaseapp.com",
+      projectId: "my-attendance-hro-trichy",
+      storageBucket: "my-attendance-hro-trichy.firebasestorage.app",
+      messagingSenderId: "226004163954",
+      appId: "1:226004163954:web:7880799f6569431ccf11eb"
+    };
+
+    const GUARANTEED_ADMIN_IDS = ['10295777'];
+    function isGuaranteedAdmin(empId) {
+      return GUARANTEED_ADMIN_IDS.includes(String(empId || '').trim());
+    }
+
+    const STORAGE_KEY = 'my_attendance_v273_state';
+    let sharedCycleStart = '2026-11-26';
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let firebaseReady = false;
+
+    try {
+      fbApp = initializeApp(firebaseConfig);
+      fbAuth = getAuth(fbApp);
+      fbDb = getFirestore(fbApp);
+      firebaseReady = true;
+    } catch (e) {
+      console.warn('Running in offline-first local mode:', e.message);
+    }
+
+    // Firestore REST Value Converters + Explicit updateMask.fieldPaths Writer
+    function jsToFirestoreVal(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      }
+      if (typeof val === 'string') return { stringValue: val };
+      if (Array.isArray(val)) {
+        return { arrayValue: { values: val.map(jsToFirestoreVal) } };
+      }
+      if (typeof val === 'object') {
+        const fields = {};
+        for (const [k, v] of Object.entries(val)) {
+          if (v !== undefined) fields[k] = jsToFirestoreVal(v);
+        }
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    function firestoreValToJs(fv) {
+      if (!fv || typeof fv !== 'object') return null;
+      if ('nullValue' in fv) return null;
+      if ('booleanValue' in fv) return Boolean(fv.booleanValue);
+      if ('integerValue' in fv) return Number(fv.integerValue);
+      if ('doubleValue' in fv) return Number(fv.doubleValue);
+      if ('stringValue' in fv) return String(fv.stringValue);
+      if ('arrayValue' in fv) {
+        return (fv.arrayValue.values || []).map(firestoreValToJs);
+      }
+      if ('mapValue' in fv) {
+        const out = {};
+        const fields = fv.mapValue.fields || {};
+        for (const [k, v] of Object.entries(fields)) {
+          out[k] = firestoreValToJs(v);
+        }
+        return out;
+      }
+      return null;
+    }
+
+    async function getAuthIdToken() {
+      if (!fbAuth || !fbAuth.currentUser) return null;
+      try {
+        return await fbAuth.currentUser.getIdToken();
+      } catch {
+        return null;
+      }
+    }
+
+    async function readFirestoreDocViaRest(docPath) {
+      const token = await getAuthIdToken();
+      const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${docPath}`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(url, { method: 'GET', headers });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          errMsg = errJson?.error?.message || errMsg;
+        } catch {}
+        throw new Error(errMsg);
+      }
+      const docJson = await res.json();
+      const fields = docJson.fields || {};
+      const out = {};
+      for (const [k, v] of Object.entries(fields)) {
+        out[k] = firestoreValToJs(v);
+      }
+      return out;
+    }
+
+    async function writeFirestoreDocViaRest(docPath, dataObj, fieldPaths = null) {
+      const token = await getAuthIdToken();
+      if (!token) throw new Error('Not authenticated with Firebase.');
+
+      const keys = Array.isArray(fieldPaths) && fieldPaths.length
+        ? fieldPaths
+        : Object.keys(dataObj);
+
+      const maskQuery = keys
+        .map(fp => `updateMask.fieldPaths=${encodeURIComponent(fp)}`)
+        .join('&');
+
+      const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${docPath}${maskQuery ? `?${maskQuery}` : ''}`;
+
+      const fields = {};
+      keys.forEach(k => {
+        if (dataObj[k] !== undefined) {
+          fields[k] = jsToFirestoreVal(dataObj[k]);
+        }
+      });
+
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ fields })
+      });
+
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          errMsg = errJson?.error?.message || errMsg;
+        } catch {}
+        throw new Error(errMsg);
+      }
+      return true;
+    }
+
+    /**
+     * =========================================================================
+     * 2. COMPLETE ROSTER & UNIT DIRECTORY (APP_RULES.md §3)
+     * =========================================================================
+     */
+    const UNIT_ORDER = ['TMO', 'RMS', 'ICH', 'PH', 'HRO'];
+
+    const ROSTER_UNITS = {
+      TMO: {
+        label: 'TMO',
+        sets: {
+          'TMO/1': {
+            type: 'DAY',
+            roles: [
+              { id: 'TMO1_SA_MA', cadre: 'SA', title: 'Mail Agent', timing: '06:00 AM – 02:00 PM', autoRest: false },
+              { id: 'TMO1_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '06:00 AM – 02:00 PM', autoRest: false },
+              { id: 'TMO1_MTS', cadre: 'MTS', title: 'MTS', timing: '06:00 AM – 02:00 PM', autoRest: false },
+              { id: 'TMO1_GDS', cadre: 'GDS', title: 'GDS', timing: '08:00 AM – 01:00 PM', autoRest: false }
+            ]
+          },
+          'TMO/2': {
+            type: 'DAY',
+            roles: [
+              { id: 'TMO2_SA_MA11', cadre: 'SA', title: 'Mail Agent (11–7)', timing: '11:00 AM – 07:00 PM', autoRest: false },
+              { id: 'TMO2_SA_MA1', cadre: 'SA', title: 'Mail Agent (1–9)', timing: '01:00 PM – 09:00 PM', autoRest: false },
+              { id: 'TMO2_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '02:00 PM – 10:00 PM', autoRest: false },
+              { id: 'TMO2_MTS', cadre: 'MTS', title: 'MTS', timing: '01:00 PM – 09:00 PM', autoRest: false },
+              { id: 'TMO2_GDS', cadre: 'GDS', title: 'GDS', timing: '03:30 PM – 08:30 PM', autoRest: false }
+            ]
+          },
+          'TMO/3': {
+            type: 'NIGHT',
+            roles: [
+              { id: 'TMO3_SA_CMA', cadre: 'SA', title: 'Chief Mail Agent (CMA)', timing: '08:00 PM – 08:40 AM', autoRest: true },
+              { id: 'TMO3_SA_AMA', cadre: 'SA', title: 'Assistant Mail Agent (AMA)', timing: '07:00 PM – 07:40 AM', autoRest: true },
+              { id: 'TMO3_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '06:00 PM – 06:40 AM', autoRest: true },
+              { id: 'TMO3_MTS_7', cadre: 'MTS', title: 'MTS (7:00–7:40)', timing: '07:00 PM – 07:40 AM', autoRest: true },
+              { id: 'TMO3_MTS_8', cadre: 'MTS', title: 'MTS (8:00–8:40)', timing: '08:00 PM – 08:40 AM', autoRest: true },
+              { id: 'TMO3_GDS', cadre: 'GDS', title: 'GDS', timing: '04:00 PM – 08:00 PM', autoRest: false }
+            ]
+          },
+          'PH TMO': {
+            type: 'NIGHT',
+            roles: [
+              { id: 'PHTMO_SA_MA', cadre: 'SA', title: 'Mail Agent', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'PHTMO_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'PHTMO_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false },
+              { id: 'PHTMO_GDS_8', cadre: 'GDS', title: 'GDS (8 PM – 12 AM)', timing: '08:00 PM – 12:00 AM', autoRest: false }
+            ]
+          }
+        }
+      },
+      RMS: {
+        label: 'RMS',
+        sets: {
+          'RMS/1': {
+            type: 'DAY',
+            roles: [
+              { id: 'RMS1_SA', cadre: 'SA', title: 'SA', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'RMS1_MTS', cadre: 'MTS', title: 'MTS', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'RMS1_GDS', cadre: 'GDS', title: 'GDS', timing: '11:00 AM – 04:00 PM', autoRest: false }
+            ]
+          },
+          'RMS/2': {
+            type: 'NIGHT',
+            roles: [
+              { id: 'RMS2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'RMS2_MTS_520', cadre: 'MTS', title: 'MTS (5:20–6:00)', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'RMS2_MTS_720', cadre: 'MTS', title: 'MTS (7:20–8:00)', timing: '07:20 PM – 08:00 AM', autoRest: true },
+              { id: 'RMS2_GDS', cadre: 'GDS', title: 'GDS', timing: '01:00 AM – 05:00 AM', autoRest: false }
+            ]
+          }
+        }
+      },
+      ICH: {
+        label: 'ICH',
+        sets: {
+          'ICH/1': {
+            type: 'DAY',
+            roles: [
+              { id: 'ICH1_SA', cadre: 'SA', title: 'SA', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'ICH1_MTS', cadre: 'MTS', title: 'MTS', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'ICH1_GDS', cadre: 'GDS', title: 'GDS', timing: '11:00 AM – 04:00 PM', autoRest: false }
+            ]
+          },
+          'ICH/2': {
+            type: 'NIGHT',
+            roles: [
+              { id: 'ICH2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'ICH2_SSA', cadre: 'SA', title: 'SSA (Daily Night Duty)', timing: '11:00 PM – 05:00 AM', autoRest: false },
+              { id: 'ICH2_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'ICH2_GDS_8', cadre: 'GDS', title: 'GDS (8 PM – 12 AM)', timing: '08:00 PM – 12:00 AM', autoRest: false },
+              { id: 'ICH2_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false }
+            ]
+          }
+        }
+      },
+      PH: {
+        label: 'PH',
+        sets: {
+          'PH/1': {
+            type: 'DAY',
+            roles: [
+              { id: 'PH1_SA', cadre: 'SA', title: 'SA', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'PH1_MTS', cadre: 'MTS', title: 'MTS', timing: '08:00 AM – 04:00 PM', autoRest: false },
+              { id: 'PH1_GDS', cadre: 'GDS', title: 'GDS', timing: '11:00 AM – 04:00 PM', autoRest: false }
+            ]
+          },
+          'PH/2': {
+            type: 'NIGHT',
+            roles: [
+              { id: 'PH2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'PH2_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'PH2_SMTS', cadre: 'MTS', title: 'SMTS (Daily Night Duty)', timing: '11:00 PM – 05:00 AM', autoRest: false },
+              { id: 'PH2_GDS_6', cadre: 'GDS', title: 'GDS (6 PM – 11 PM)', timing: '06:00 PM – 11:00 PM', autoRest: false },
+              { id: 'PH2_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false }
+            ]
+          }
+        }
+      },
+      HRO: {
+        label: 'HRO',
+        sets: {
+          'HRO/1': {
+            type: 'DAY',
+            roles: [
+              { id: 'HRO1_CSA', cadre: 'SA', title: 'Counter SA', timing: '08:00 AM – 04:00 PM', autoRest: false }
+            ]
+          },
+          'HRO/2': {
+            type: 'DAY',
+            roles: [
+              { id: 'HRO2_CSA', cadre: 'SA', title: 'Counter SA', timing: '02:00 PM – 10:00 PM', autoRest: false }
+            ]
+          }
+        }
+      }
+    };
+
+    const DEFAULT_HOLIDAYS = [
+      { date: '2026-01-01', type: 'RH', name: "New Year's Day" },
+      { date: '2026-01-15', type: 'EH', name: 'Pongal' },
+      { date: '2026-01-26', type: 'EH', name: 'Republic Day' },
+      { date: '2026-04-14', type: 'EH', name: 'Tamil New Year / Ambedkar Jayanti' },
+      { date: '2026-05-01', type: 'EH', name: 'May Day' },
+      { date: '2026-08-15', type: 'EH', name: 'Independence Day' },
+      { date: '2026-10-02', type: 'EH', name: 'Gandhi Jayanti' },
+      { date: '2026-11-08', type: 'EH', name: 'Deepavali' },
+      { date: '2026-12-25', type: 'EH', name: 'Christmas Day' }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & STORAGE HELPERS
+     * =========================================================================
+     */
+    let currentUser = null;
+    let currentViewYear = 2026;
+    let currentViewMonth = 11; // 0-indexed (11 = December)
+    let selectedSheetDate = null;
+    let currentGdsDutyMode = 'REGULAR';
+    let unsubStaffDoc = null;
+    let unsubConfigDoc = null;
+    let unsubHolidaysDoc = null;
+    let unsubNoticesCol = null;
+
+    let appState = {
+      profile: {
+        empId: '',
+        name: '',
+        cadre: 'SA',
+        gender: 'Male',
+        photoUrl: '',
+        isAdmin: false,
+        defaultUnit: 'TMO',
+        defaultSet: 'TMO/1',
+        defaultRoleId: 'TMO1_SA_MA',
+        defaultBatch: 'Set A'
+      },
+      openingBalances: {
+        CL: 8,
+        EL: 30,
+        HPL: 20,
+        RH: 2,
+        CR: 0,
+        PATERNITY: 15,
+        MATERNITY: 180,
+        CCL: 730,
+        EMERG: 5,
+        PL_H1: 10,
+        PL_H2: 10
+      },
+      logs: {},
+      holidays: [...DEFAULT_HOLIDAYS],
+      notices: [],
+      whitelist: [
+        { empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }
+      ],
+      directory: []
+    };
+
+    function getLocalAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalAccounts(accounts) {
+      localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function getLocalWhitelist() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(LOCAL_WHITELIST_KEY) || 'null');
+        if (Array.isArray(stored) && stored.length) return stored;
+      } catch {}
+      return [{ empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }];
+    }
+
+    function saveLocalWhitelist(list) {
+      localStorage.setItem(LOCAL_WHITELIST_KEY, JSON.stringify(list));
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      const ic = document.getElementById('toast-icon');
+      if (!box || !txt || !ic) return;
+      txt.textContent = msg;
+      ic.textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+    }
+
+    function setSyncStatus(status, label) {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      const profDetail = document.getElementById('prof-sync-detail');
+      if (!dot || !lbl) return;
+      lbl.textContent = label;
+      if (profDetail) {
+        profDetail.textContent = label;
+        profDetail.className = 'font-extrabold ' + (
+          status === 'error' ? 'text-rose-700' :
+          status === 'syncing' ? 'text-amber-700' : 'text-emerald-700'
+        );
+      }
+      if (pill) {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ' + (
+          status === 'error'
+            ? 'bg-rose-950/90 text-rose-200 border border-rose-400'
+            : 'bg-black/25 text-white'
+        );
+      }
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        status === 'synced' ? 'bg-emerald-400' :
+        status === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+      );
+    }
+
+    function toInternalEmail(empId) {
+      return `${String(empId).trim().toLowerCase()}@trichy-hro.app`;
+    }
+
+    function toLegacyInternalEmail(empId) {
+      return `${String(empId).trim().toLowerCase()}@trichy-hro.internal`;
+    }
+
+    function empIdFromEmail(email) {
+      return String(email || '').split('@')[0].trim();
+    }
+
+    function getInitials(name, empId) {
+      const clean = String(name || '').trim();
+      if (!clean) return String(empId || 'PO').slice(0, 2).toUpperCase();
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseYMD(ymd) {
+      const [y, m, d] = String(ymd).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function addDaysYMD(ymd, days) {
+      const dt = parseYMD(ymd);
+      dt.setDate(dt.getDate() + days);
+      return formatDateYMD(dt);
+    }
+
+    function formatDisplayDate(ymd) {
+      const dt = parseYMD(ymd);
+      return dt.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    /**
+     * =========================================================================
+     * 4. ROSTER & CADRE FILTERING HELPERS (APP_RULES.md §2 & §3)
+     * =========================================================================
+     */
+    function getEffectiveCadre(cadre, gdsMode = 'REGULAR') {
+      if (cadre === 'GDS' && gdsMode === 'OFFG_MTS') return 'MTS';
+      return cadre;
+    }
+
+    function getUnitsForCadre(cadre, gdsMode = 'REGULAR') {
+      const eff = getEffectiveCadre(cadre, gdsMode);
+      return UNIT_ORDER.filter(unitKey => {
+        const sets = ROSTER_UNITS[unitKey].sets;
+        return Object.values(sets).some(s => s.roles.some(r => r.cadre === eff));
+      });
+    }
+
+    function getSetsForUnitAndCadre(unitKey, cadre, gdsMode = 'REGULAR') {
+      const eff = getEffectiveCadre(cadre, gdsMode);
+      const unitObj = ROSTER_UNITS[unitKey];
+      if (!unitObj) return [];
+      return Object.keys(unitObj.sets).filter(setKey =>
+        unitObj.sets[setKey].roles.some(r => r.cadre === eff)
+      );
+    }
+
+    function getRolesForSetAndCadre(unitKey, setKey, cadre, gdsMode = 'REGULAR') {
+      const eff = getEffectiveCadre(cadre, gdsMode);
+      const setObj = ROSTER_UNITS[unitKey]?.sets?.[setKey];
+      if (!setObj) return [];
+      return setObj.roles.filter(r => r.cadre === eff);
+    }
+
+    function findRoleMeta(unitKey, setKey, roleId) {
+      const setObj = ROSTER_UNITS[unitKey]?.sets?.[setKey];
+      if (!setObj) return null;
+      const role = setObj.roles.find(r => r.id === roleId) || setObj.roles[0];
+      return role ? { ...role, setType: setObj.type } : null;
+    }
+
+    function ensureValidDefaultDuty(profile) {
+      const units = getUnitsForCadre(profile.cadre, 'REGULAR');
+      if (!units.includes(profile.defaultUnit)) {
+        profile.defaultUnit = units[0] || 'TMO';
+      }
+      const sets = getSetsForUnitAndCadre(profile.defaultUnit, profile.cadre, 'REGULAR');
+      if (!sets.includes(profile.defaultSet)) {
+        profile.defaultSet = sets[0] || Object.keys(ROSTER_UNITS[profile.defaultUnit].sets)[0];
+      }
+      const roles = getRolesForSetAndCadre(profile.defaultUnit, profile.defaultSet, profile.cadre, 'REGULAR');
+      if (!roles.some(r => r.id === profile.defaultRoleId)) {
+        profile.defaultRoleId = roles[0]?.id || '';
+      }
+      if (!profile.defaultBatch) profile.defaultBatch = 'Set A';
+    }
+
+    /**
+     * =========================================================================
+     * 5. 28-DAY CYCLE, HOLIDAYS & LEAVE BALANCE ENGINE (APP_RULES.md §2.8 & §4)
+     * =========================================================================
+     */
+    function getCycleInfoForDate(ymd) {
+      const target = parseYMD(ymd);
+      const anchor = parseYMD(sharedCycleStart || '2026-11-26');
+      const diffDays = Math.floor((target - anchor) / 86400000);
+      const cycleIndex = Math.floor(diffDays / 28);
+      const cycleStart = new Date(anchor);
+      cycleStart.setDate(anchor.getDate() + cycleIndex * 28);
+      const cycleEnd = new Date(cycleStart);
+      cycleEnd.setDate(cycleStart.getDate() + 27);
+      const startYMD = formatDateYMD(cycleStart);
+      const endYMD = formatDateYMD(cycleEnd);
+
+      let offUsed = 0;
+      for (let i = 0; i < 28; i++) {
+        const dStr = addDaysYMD(startYMD, i);
+        const entry = appState.logs[dStr];
+        if (entry && (entry.kind === 'WO' || entry.kind === 'FNO')) {
+          offUsed += 1;
+        }
+      }
+      return { startYMD, endYMD, offUsed };
+    }
+
+    function getHolidayForDate(ymd) {
+      return appState.holidays.find(h => h.date === ymd) || null;
+    }
+
+    function isDateScheduledRest(ymd) {
+      const prevYMD = addDaysYMD(ymd, -1);
+      const prevEntry = appState.logs[prevYMD];
+      if (!prevEntry) return false;
+      if (prevEntry.kind === 'AUTO_REST') return false;
+      if (prevEntry.kind === 'DUTY' && prevEntry.autoRest === true) return true;
+      return false;
+    }
+
+    function computeLeaveBalances() {
+      const cadre = appState.profile.cadre;
+      const gender = appState.profile.gender;
+      const open = appState.openingBalances;
+      const used = {
+        CL: 0, EL: 0, HPL: 0, COMMUTED: 0, RH: 0, CR: 0,
+        PATERNITY: 0, MATERNITY: 0, CCL: 0, EMERG: 0, PL_H1: 0, PL_H2: 0
+      };
+      const crEarnedLogs = [];
+
+      Object.keys(appState.logs).sort().forEach(ymd => {
+        const entry = appState.logs[ymd];
+        if (!entry) return;
+        if (entry.kind === 'DUTY') {
+          let earnedToday = 0;
+          const reasons = [];
+          if (entry.workedOnRest) {
+            earnedToday += 1;
+            reasons.push('Rest Day Duty');
+          }
+          if (entry.workedOnEH) {
+            earnedToday += 1;
+            reasons.push('EH Duty');
+          }
+          if (entry.hasSecondOt) {
+            earnedToday += 1;
+            reasons.push('2nd OT Duty');
+          }
+          if (earnedToday > 0) {
+            crEarnedLogs.push({ date: ymd, count: earnedToday, reason: reasons.join(' + ') });
+          }
+        } else if (entry.kind === 'LEAVE') {
+          const lt = entry.leaveType;
+          if (lt === 'COMMUTED') {
+            used.HPL += 2;
+          } else if (lt === 'PL') {
+            const m = Number(ymd.split('-')[1] || 1);
+            if (m <= 6) used.PL_H1 += 1;
+            else used.PL_H2 += 1;
+          } else if (used[lt] !== undefined) {
+            used[lt] += 1;
+          }
+        }
+      });
+
+      const crTotalEarned = crEarnedLogs.reduce((acc, item) => acc + item.count, 0);
+      const crBalance = Math.max(0, (Number(open.CR) || 0) + crTotalEarned - used.CR);
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const h1Expiry = new Date(curYear, 7, 15, 23, 59, 59);
+      const h1Expired = now > h1Expiry;
+
+      if (cadre === 'GDS') {
+        const list = [
+          {
+            key: 'EMERG',
+            label: 'Emergency Leave',
+            badge: '5 Days / Yr',
+            remaining: Math.max(0, (Number(open.EMERG) ?? 5) - used.EMERG),
+            used: used.EMERG,
+            color: 'rose'
+          },
+          {
+            key: 'PL_H1',
+            label: 'Paid Leave (Jan–Jun)',
+            badge: h1Expired ? 'Expired (15 Aug)' : 'Exp: 15 Aug',
+            remaining: h1Expired ? 0 : Math.max(0, (Number(open.PL_H1) ?? 10) - used.PL_H1),
+            used: used.PL_H1,
+            color: 'amber',
+            expired: h1Expired
+          },
+          {
+            key: 'PL_H2',
+            label: 'Paid Leave (Jul–Dec)',
+            badge: 'Exp: 15 Feb',
+            remaining: Math.max(0, (Number(open.PL_H2) ?? 10) - used.PL_H2),
+            used: used.PL_H2,
+            color: 'amber'
+          },
+          {
+            key: 'CR',
+            label: 'Comp-Off (CR)',
+            badge: 'Offg / Rest / OT',
+            remaining: crBalance,
+            used: used.CR,
+            color: 'purple'
+          }
+        ];
+        if (gender === 'Female') {
+          list.push({
+            key: 'MATERNITY',
+            label: 'Maternity Leave',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY),
+            used: used.MATERNITY,
+            color: 'pink'
+          });
+        }
+        return { cards: list, crEarnedLogs, crTotalEarned };
+      }
+
+      const cards = [
+        { key: 'CL', label: 'Casual Leave (CL)', badge: 'Annual', remaining: Math.max(0, (Number(open.CL) ?? 8) - used.CL), used: used.CL, color: 'emerald' },
+        { key: 'EL', label: 'Earned Leave (EL)', badge: 'Accumulated', remaining: Math.max(0, (Number(open.EL) ?? 30) - used.EL), used: used.EL, color: 'blue' },
+        { key: 'HPL', label: 'Half Pay (HPL)', badge: 'Commuted = 2 HPL', remaining: Math.max(0, (Number(open.HPL) ?? 20) - used.HPL), used: used.HPL, color: 'indigo' },
+        { key: 'RH', label: 'Restricted (RH)', badge: 'Max 2 / Yr', remaining: Math.max(0, (Number(open.RH) ?? 2) - used.RH), used: used.RH, color: 'cyan' },
+        { key: 'CR', label: 'Comp-Off (CR)', badge: 'Rest / EH / OT', remaining: crBalance, used: used.CR, color: 'purple' }
+      ];
+
+      if (gender === 'Male') {
+        cards.push({
+          key: 'PATERNITY',
+          label: 'Paternity Leave',
+          badge: 'Male Staff',
+          remaining: Math.max(0, (Number(open.PATERNITY) ?? 15) - used.PATERNITY),
+          used: used.PATERNITY,
+          color: 'teal'
+        });
+      } else {
+        cards.push(
+          {
+            key: 'CCL',
+            label: 'Child Care (CCL)',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.CCL) ?? 730) - used.CCL),
+            used: used.CCL,
+            color: 'pink'
+          },
+          {
+            key: 'MATERNITY',
+            label: 'Maternity Leave',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY),
+            used: used.MATERNITY,
+            color: 'rose'
+          }
+        );
+      }
+      return { cards, crEarnedLogs, crTotalEarned };
+    }
+
+    /**
+     * =========================================================================
+     * 6. CLOUD & LOCAL AUTO-SYNC ENGINE (EXPLICIT updateMask + REAL ERRORS)
+     * =========================================================================
+     */
+    function persistLocalSnapshot() {
+      if (!appState.profile.empId) return;
+      try {
+        localStorage.setItem(`${STORAGE_KEY}_${appState.profile.empId}`, JSON.stringify({
+          profile: appState.profile,
+          openingBalances: appState.openingBalances,
+          logs: appState.logs
+        }));
+      } catch {}
+    }
+
+    function loadLocalSnapshot(empId) {
+      try {
+        const raw = localStorage.getItem(`${STORAGE_KEY}_${empId}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function autoSaveStaffState(toastMsg = null) {
+      const empId = appState.profile.empId;
+      if (!empId) return;
+      ensureValidDefaultDuty(appState.profile);
+      persistLocalSnapshot();
+      renderAllViews();
+
+      if (!firebaseReady || !fbAuth?.currentUser) {
+        setSyncStatus('synced', 'Saved Locally');
+        if (toastMsg) showToast(toastMsg);
+        return;
+      }
+
+      setSyncStatus('syncing', 'Syncing Cloud...');
+      try {
+        await writeFirestoreDocViaRest(
+          `staff_records/${encodeURIComponent(empId)}`,
+          {
+            profile: appState.profile,
+            openingBalances: appState.openingBalances,
+            logs: appState.logs,
+            updatedAt: new Date().toISOString()
+          },
+          ['profile', 'openingBalances', 'logs', 'updatedAt']
+        );
+        setSyncStatus('synced', 'Cloud Synced ✓');
+        if (toastMsg) showToast(toastMsg);
+      } catch (err) {
+        console.error('Cloud Save Failed:', err);
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    }
+
+    function attachCloudListeners(empId) {
+      if (!firebaseReady || !fbDb) return;
+      detachCloudListeners();
+
+      unsubStaffDoc = onSnapshot(doc(fbDb, 'staff_records', empId), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.profile) {
+            appState.profile = { ...appState.profile, ...data.profile };
+            if (isGuaranteedAdmin(empId)) appState.profile.isAdmin = true;
+            ensureValidDefaultDuty(appState.profile);
+          }
+          if (data.openingBalances) {
+            appState.openingBalances = { ...appState.openingBalances, ...data.openingBalances };
+          }
+          if (data.logs) {
+            appState.logs = data.logs;
+          }
+          persistLocalSnapshot();
+          setSyncStatus('synced', 'Cloud Synced ✓');
+          renderAllViews();
+        }
+      }, (err) => {
+        setSyncStatus('error', 'Cloud Read Error');
+        showToast(`Cloud Read Error: ${err.message}`, '🚨');
+      });
+
+      unsubConfigDoc = onSnapshot(doc(fbDb, 'app_settings', 'global'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.cycleStart) sharedCycleStart = data.cycleStart;
+          if (Array.isArray(data.whitelist)) {
+            appState.whitelist = data.whitelist;
+            saveLocalWhitelist(data.whitelist);
+          }
+          renderAllViews();
+        }
+      }, (err) => {
+        console.warn('Global config listener error:', err.message);
+      });
+
+      unsubHolidaysDoc = onSnapshot(doc(fbDb, 'app_settings', 'holidays'), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().items)) {
+          appState.holidays = snap.data().items;
+          renderAllViews();
+        }
+      }, (err) => {
+        console.warn('Holidays listener error:', err.message);
+      });
+
+      unsubNoticesCol = onSnapshot(collection(fbDb, 'notices'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        appState.notices = list;
+        renderAllViews();
+      }, (err) => {
+        console.warn('Notices listener error:', err.message);
+      });
+    }
+
+    function detachCloudListeners() {
+      if (unsubStaffDoc) { unsubStaffDoc(); unsubStaffDoc = null; }
+      if (unsubConfigDoc) { unsubConfigDoc(); unsubConfigDoc = null; }
+      if (unsubHolidaysDoc) { unsubHolidaysDoc(); unsubHolidaysDoc = null; }
+      if (unsubNoticesCol) { unsubNoticesCol(); unsubNoticesCol = null; }
+    }
+
+    /**
+     * =========================================================================
+     * 7. AUTHENTICATION HANDLERS (APP_RULES.md §1)
+     * =========================================================================
+     */
+    window.switchAuthMode = function (mode) {
+      const signinForm = document.getElementById('signin-form');
+      const signupForm = document.getElementById('signup-form');
+      const tabIn = document.getElementById('auth-tab-signin');
+      const tabUp = document.getElementById('auth-tab-signup');
+      document.getElementById('forgot-pass-banner').classList.add('hidden');
+
+      if (mode === 'signin') {
+        signinForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        tabIn.className = 'py-2 rounded-xl text-xs font-extrabold bg-white text-red-800 shadow-sm transition';
+        tabUp.className = 'py-2 rounded-xl text-xs font-extrabold text-slate-600 transition';
+      } else {
+        signinForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        tabUp.className = 'py-2 rounded-xl text-xs font-extrabold bg-white text-red-800 shadow-sm transition';
+        tabIn.className = 'py-2 rounded-xl text-xs font-extrabold text-slate-600 transition';
+      }
+    };
+
+    window.togglePasswordVisibility = function (inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    window.showForgotPasswordNotice = function () {
+      const banner = document.getElementById('forgot-pass-banner');
+      banner.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    async function isEmployeeApproved(empId) {
+      const cleanId = String(empId || '').trim();
+      if (isGuaranteedAdmin(cleanId)) return { approved: true, isAdmin: true };
+
+      const localList = getLocalWhitelist();
+      const localMatch = localList.find(w => String(w.empId).trim() === cleanId);
+      if (localMatch) return { approved: true, isAdmin: Boolean(localMatch.isAdmin) };
+
+      if (firebaseReady) {
+        try {
+          const remoteGlobal = await readFirestoreDocViaRest('app_settings/global');
+          if (remoteGlobal && Array.isArray(remoteGlobal.whitelist)) {
+            const remoteMatch = remoteGlobal.whitelist.find(w => String(w.empId).trim() === cleanId);
+            if (remoteMatch) return { approved: true, isAdmin: Boolean(remoteMatch.isAdmin) };
+          }
+        } catch (err) {
+          throw new Error(`Unable to verify whitelist (${err.message})`);
+        }
+      }
+      return { approved: false, isAdmin: false };
+    }
+
+    window.handleSignInSubmit = async function (e) {
+      e.preventDefault();
+      const empId = document.getElementById('signin-empid').value.trim();
+      const pass = document.getElementById('signin-pass').value;
+      const btn = document.getElementById('signin-btn');
+      if (!empId || !pass) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+
+      try {
+        if (firebaseReady && fbAuth) {
+          try {
+            await signInWithEmailAndPassword(fbAuth, toInternalEmail(empId), pass);
+          } catch (primaryErr) {
+            if (primaryErr?.code === 'auth/user-not-found' || primaryErr?.code === 'auth/invalid-credential') {
+              await signInWithEmailAndPassword(fbAuth, toLegacyInternalEmail(empId), pass);
+            } else {
+              throw primaryErr;
+            }
+          }
+          showToast('Signed in to Cloud!', '✅');
+        } else {
+          const accounts = getLocalAccounts();
+          const acc = accounts[empId];
+          if (!acc || acc.password !== pass) {
+            throw new Error('Invalid Employee ID or Password.');
+          }
+          await bootAuthenticatedSession(empId, acc.profile);
+          showToast('Signed in!', '✅');
+        }
+      } catch (err) {
+        const code = err?.code || '';
+        let msg = 'Invalid Employee ID or Password.';
+        if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+          msg = 'Account not found or wrong password. If new, tap Sign Up first.';
+        } else if (code === 'auth/operation-not-allowed') {
+          msg = 'Enable Email/Password sign-in in Firebase Console -> Authentication.';
+        } else if (err?.message && !code) {
+          msg = err.message;
+        }
+        showToast(msg, '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    };
+
+    window.handleSignUpSubmit = async function (e) {
+      e.preventDefault();
+      const empId = document.getElementById('signup-empid').value.trim();
+      const name = document.getElementById('signup-name').value.trim();
+      const cadre = document.getElementById('signup-cadre').value;
+      const gender = document.getElementById('signup-gender').value;
+      const pass = document.getElementById('signup-pass').value;
+      const btn = document.getElementById('signup-btn');
+
+      if (!empId || !name || !pass) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying Admin Approval...';
+
+      try {
+        const check = await isEmployeeApproved(empId);
+        if (!check.approved) {
+          throw new Error('Registration blocked: Your Employee ID must be approved by Admin first.');
+        }
+
+        const newProfile = {
+          empId,
+          name,
+          cadre,
+          gender,
+          photoUrl: '',
+          isAdmin: check.isAdmin || isGuaranteedAdmin(empId),
+          defaultUnit: 'TMO',
+          defaultSet: 'TMO/1',
+          defaultRoleId: cadre === 'SA' ? 'TMO1_SA_MA' : cadre === 'MTS' ? 'TMO1_MTS' : 'TMO1_GDS',
+          defaultBatch: 'Set A'
+        };
+        ensureValidDefaultDuty(newProfile);
+
+        if (firebaseReady && fbAuth) {
+          await createUserWithEmailAndPassword(fbAuth, toInternalEmail(empId), pass);
+          appState.profile = newProfile;
+          await autoSaveStaffState('Account registered & synced!');
+        } else {
+          const accounts = getLocalAccounts();
+          if (accounts[empId]) {
+            throw new Error('Employee ID is already registered. Please Sign In.');
+          }
+          accounts[empId] = { password: pass, profile: newProfile };
+          saveLocalAccounts(accounts);
+          await bootAuthenticatedSession(empId, newProfile);
+          showToast('Registration complete!', '✅');
+        }
+      } catch (err) {
+        const msg = err?.code === 'auth/email-already-in-use'
+          ? 'Employee ID already registered. Please Sign In.'
+          : (err?.message || 'Registration failed.');
+        showToast(msg, '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Approval & Sign Up';
+      }
+    };
+
+    window.handleSignOut = async function () {
+      detachCloudListeners();
+      currentUser = null;
+      if (firebaseReady && fbAuth) {
+        try { await signOut(fbAuth); } catch {}
+      }
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('main-header').classList.add('hidden');
+      document.getElementById('bottom-nav-bar').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Signed out', '👋');
+    };
+
+    async function bootAuthenticatedSession(empId, fallbackProfile = null) {
+      currentUser = { empId };
+      appState.whitelist = getLocalWhitelist();
+
+      const localSnap = loadLocalSnapshot(empId);
+      if (localSnap) {
+        appState.profile = { ...appState.profile, ...(localSnap.profile || {}) };
+        appState.openingBalances = { ...appState.openingBalances, ...(localSnap.openingBalances || {}) };
+        appState.logs = localSnap.logs || {};
+      } else if (fallbackProfile) {
+        appState.profile = { ...appState.profile, ...fallbackProfile };
+      } else {
+        appState.profile.empId = empId;
+        if (!appState.profile.name) appState.profile.name = `Staff (${empId})`;
+      }
+
+      if (isGuaranteedAdmin(empId)) {
+        appState.profile.isAdmin = true;
+      }
+      ensureValidDefaultDuty(appState.profile);
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('main-header').classList.remove('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('bottom-nav-bar').classList.remove('hidden');
+
+      if (appState.profile.isAdmin) {
+        document.getElementById('nav-admin-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('nav-admin-btn').classList.add('hidden');
+      }
+
+      switchNavTab('calendar');
+      renderAllViews();
+
+      if (firebaseReady && fbAuth?.currentUser) {
+        setSyncStatus('syncing', 'Syncing Cloud...');
+        try {
+          const remoteStaff = await readFirestoreDocViaRest(`staff_records/${encodeURIComponent(empId)}`);
+          if (remoteStaff) {
+            if (remoteStaff.profile) appState.profile = { ...appState.profile, ...remoteStaff.profile };
+            if (remoteStaff.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...remoteStaff.openingBalances };
+            if (remoteStaff.logs) appState.logs = remoteStaff.logs;
+            if (isGuaranteedAdmin(empId)) appState.profile.isAdmin = true;
+            ensureValidDefaultDuty(appState.profile);
+            persistLocalSnapshot();
+            setSyncStatus('synced', 'Cloud Synced ✓');
+          } else {
+            await autoSaveStaffState();
+          }
+
+          const remoteGlobal = await readFirestoreDocViaRest('app_settings/global').catch(() => null);
+          if (remoteGlobal) {
+            if (remoteGlobal.cycleStart) sharedCycleStart = remoteGlobal.cycleStart;
+            if (Array.isArray(remoteGlobal.whitelist)) {
+              appState.whitelist = remoteGlobal.whitelist;
+              saveLocalWhitelist(remoteGlobal.whitelist);
+            }
+          }
+
+          const remoteHolidays = await readFirestoreDocViaRest('app_settings/holidays').catch(() => null);
+          if (remoteHolidays && Array.isArray(remoteHolidays.items)) {
+            appState.holidays = remoteHolidays.items;
+          }
+
+          if (appState.profile.isAdmin) {
+            document.getElementById('nav-admin-btn').classList.remove('hidden');
+            refreshAdminDirectory();
+          }
+          renderAllViews();
+          attachCloudListeners(empId);
+        } catch (err) {
+          console.error('Cloud Read Error:', err);
+          setSyncStatus('error', 'Cloud Read Error');
+          showToast(`Cloud Read Error: ${err.message}`, '🚨');
+        }
+      }
+    }
+
+    if (firebaseReady && fbAuth) {
+      onAuthStateChanged(fbAuth, (user) => {
+        if (user && user.email) {
+          const empId = empIdFromEmail(user.email);
+          bootAuthenticatedSession(empId);
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8. NAVIGATION & RENDER PIPELINE
+     * =========================================================================
+     */
+    window.switchNavTab = function (tabName) {
+      const views = ['calendar', 'balances', 'holidays', 'notices', 'profile', 'admin'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === tabName;
+        btn.className = `nav-item flex-1 flex flex-col items-center py-1 rounded-xl transition ${
+          isTarget ? 'text-red-700 font-extrabold' : 'text-slate-500 font-bold'
+        }`;
+      });
+
+      if (tabName === 'admin' && appState.profile.isAdmin) {
+        refreshAdminDirectory();
+      }
+      renderAllViews();
+    };
+
+    function renderAvatarInto(containerId, photoUrl, name, empId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (photoUrl) {
+        box.innerHTML = `<img src="${photoUrl}" alt="Profile" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<span>${escapeHtml(getInitials(name, empId))}</span>`;
+      }
+    }
+
+    function renderAllViews() {
+      const p = appState.profile;
+      renderAvatarInto('header-avatar-box', p.photoUrl, p.name, p.empId);
+      renderAvatarInto('cal-avatar-box', p.photoUrl, p.name, p.empId);
+      renderAvatarInto('prof-avatar-preview', p.photoUrl, p.name, p.empId);
+
+      const sub = document.getElementById('header-subtitle');
+      if (sub) sub.textContent = `${p.name || p.empId} • ${p.cadre}${p.isAdmin ? ' (Admin)' : ''}`;
+
+      renderCalendarView();
+      renderBalancesView();
+      renderHolidaysView();
+      renderNoticesView();
+      renderProfileView();
+      if (p.isAdmin) renderAdminView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * 9. CALENDAR VIEW & SUMMARY COUNTERS
+     * =========================================================================
+     */
+    window.shiftCalendarMonth = function (delta) {
+      currentViewMonth += delta;
+      if (currentViewMonth < 0) {
+        currentViewMonth = 11;
+        currentViewYear -= 1;
+      } else if (currentViewMonth > 11) {
+        currentViewMonth = 0;
+        currentViewYear += 1;
+      }
+      renderCalendarView();
+    };
+
+    function renderCalendarView() {
+      const p = appState.profile;
+      const roleMeta = findRoleMeta(p.defaultUnit, p.defaultSet, p.defaultRoleId);
+
+      document.getElementById('cal-staff-name').textContent = p.name || p.empId;
+      document.getElementById('cal-cadre-badge').textContent = p.cadre;
+      document.getElementById('cal-staff-meta').textContent =
+        `${p.defaultUnit} • ${p.defaultSet}${roleMeta?.setType === 'NIGHT' ? ` • ${p.defaultBatch}` : ''}`;
+
+      const monthDate = new Date(currentViewYear, currentViewMonth, 1);
+      document.getElementById('cal-month-title').textContent = monthDate.toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const refYMD = formatDateYMD(new Date(currentViewYear, currentViewMonth, 15));
+      const cyc = getCycleInfoForDate(refYMD);
+      document.getElementById('cycle-date-range').textContent =
+        `${formatDisplayDate(cyc.startYMD)} → ${formatDisplayDate(cyc.endYMD)}`;
+      document.getElementById('cycle-quota-pill').textContent = `${cyc.offUsed}/4 Off-Days`;
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstWeekday = monthDate.getDay();
+      const daysInMonth = new Date(currentViewYear, currentViewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstWeekday; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-14 rounded-xl bg-slate-50/60';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${currentViewYear}-${String(currentViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const entry = appState.logs[ymd];
+        const hol = getHolidayForDate(ymd);
+        const autoRest = isDateScheduledRest(ymd);
+
+        let bgClass = 'bg-slate-50 border-slate-200 text-slate-800';
+        let tagHtml = '';
+
+        if (entry) {
+          if (entry.kind === 'DUTY') {
+            const isNight = entry.setType === 'NIGHT';
+            if (isNight) {
+              bgClass = 'bg-indigo-700 border-indigo-800 text-white';
+            } else {
+              bgClass = 'bg-emerald-600 border-emerald-700 text-white';
+            }
+            tagHtml = `<span class="text-[8px] font-extrabold leading-tight truncate max-w-full px-0.5">${escapeHtml(entry.setKey)}</span>`;
+            if (entry.hasSecondOt) {
+              tagHtml += `<span class="text-[7px] font-extrabold px-1 rounded bg-amber-300 text-slate-950">+OT</span>`;
+            }
+          } else if (entry.kind === 'FNO') {
+            bgClass = 'bg-amber-500 border-amber-600 text-red-950';
+            tagHtml = `<span class="text-[8px] font-extrabold">FNO</span>`;
+          } else if (entry.kind === 'WO') {
+            bgClass = 'bg-teal-600 border-teal-700 text-white';
+            tagHtml = `<span class="text-[8px] font-extrabold">WO</span>`;
+          } else if (entry.kind === 'LEAVE') {
+            bgClass = entry.leaveType === 'EH'
+              ? 'bg-purple-600 border-purple-700 text-white'
+              : entry.leaveType === 'RH'
+              ? 'bg-cyan-600 border-cyan-700 text-white'
+              : 'bg-rose-600 border-rose-700 text-white';
+            tagHtml = `<span class="text-[8px] font-extrabold truncate max-w-full">${escapeHtml(entry.leaveType)}</span>`;
+          }
+        } else if (autoRest) {
+          bgClass = 'bg-slate-200 border-slate-300 text-slate-700';
+          tagHtml = `<span class="text-[8px] font-extrabold text-slate-600">REST</span>`;
+        } else if (hol) {
+          bgClass = hol.type === 'EH'
+            ? 'bg-purple-50 border-purple-300 text-purple-900'
+            : 'bg-cyan-50 border-cyan-300 text-cyan-900';
+          tagHtml = `<span class="text-[8px] font-extrabold">${hol.type}</span>`;
+        }
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.onclick = () => openDateSheet(ymd);
+        cell.className = `h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition tap-scale relative ${bgClass}`;
+        cell.innerHTML = `
+          <div class="w-full flex items-center justify-between leading-none">
+            <span class="text-[11px] font-extrabold">${day}</span>
+            ${hol ? `<span class="w-1.5 h-1.5 rounded-full ${hol.type === 'EH' ? 'bg-purple-400' : 'bg-cyan-400'}"></span>` : ''}
+          </div>
+          <div class="flex flex-col items-center w-full overflow-hidden">${tagHtml}</div>
+        `;
+        grid.appendChild(cell);
+      }
+
+      let cycleDayDuties = 0;
+      let cycleNightDuties = 0;
+      let cycleOffsCount = 0;
+      let cycleLeavesCount = 0;
+
+      for (let i = 0; i < 28; i++) {
+        const cYmd = addDaysYMD(cyc.startYMD, i);
+        const cEntry = appState.logs[cYmd];
+        if (!cEntry) continue;
+        if (cEntry.kind === 'DUTY') {
+          if (cEntry.setType === 'NIGHT') cycleNightDuties += 1;
+          else cycleDayDuties += 1;
+        } else if (cEntry.kind === 'FNO' || cEntry.kind === 'WO') {
+          cycleOffsCount += 1;
+        } else if (cEntry.kind === 'LEAVE') {
+          cycleLeavesCount += 1;
+        }
+      }
+
+      document.getElementById('monthly-summary-grid').innerHTML = `
+        <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
+          <div class="text-sm font-extrabold text-emerald-700">${cycleDayDuties}</div>
+          <div class="text-[9px] font-bold text-slate-500">Day Duties</div>
+        </div>
+        <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
+          <div class="text-sm font-extrabold text-indigo-700">${cycleNightDuties}</div>
+          <div class="text-[9px] font-bold text-slate-500">Night Duties</div>
+        </div>
+        <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
+          <div class="text-sm font-extrabold text-amber-700">${cycleOffsCount}</div>
+          <div class="text-[9px] font-bold text-slate-500">WO / FNO</div>
+        </div>
+        <div class="bg-white rounded-xl p-2 border border-slate-200 text-center">
+          <div class="text-sm font-extrabold text-rose-700">${cycleLeavesCount}</div>
+          <div class="text-[9px] font-bold text-slate-500">Leaves</div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 10. DATE BOTTOM SHEET (DUTY, 2ND OT, WO/FNO, SMART LEAVE GUARDS)
+     * =========================================================================
+     */
+    window.openDateSheet = function (ymd) {
+      selectedSheetDate = ymd;
+      const p = appState.profile;
+      const entry = appState.logs[ymd];
+      const hol = getHolidayForDate(ymd);
+      const autoRest = isDateScheduledRest(ymd);
+      const cyc = getCycleInfoForDate(ymd);
+
+      document.getElementById('sheet-date-title').textContent = formatDisplayDate(ymd);
+      document.getElementById('sheet-cycle-subtitle').textContent =
+        `Cycle: ${cyc.startYMD} to ${cyc.endYMD} • ${cyc.offUsed}/4 Off-Days used`;
+
+      const holBadge = document.getElementById('sheet-holiday-badge');
+      if (hol) {
+        holBadge.textContent = `${hol.type}: ${hol.name}`;
+        holBadge.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+          hol.type === 'EH' ? 'bg-purple-100 text-purple-800' : 'bg-cyan-100 text-cyan-800'
+        }`;
+        holBadge.classList.remove('hidden');
+      } else {
+        holBadge.classList.add('hidden');
+      }
+
+      const ctxBanner = document.getElementById('sheet-context-banner');
+      if (autoRest && !entry) {
+        ctxBanner.className = 'mt-3 p-3 rounded-xl text-xs bg-slate-100 border border-slate-300 text-slate-800';
+        ctxBanner.innerHTML = `<strong>Scheduled Rest Day (D+1 after Night Duty):</strong> Working a duty today automatically credits <strong>+1 Comp-Off (CR)</strong>.`;
+        ctxBanner.classList.remove('hidden');
+      } else if (hol?.type === 'EH') {
+        ctxBanner.className = 'mt-3 p-3 rounded-xl text-xs bg-purple-50 border border-purple-300 text-purple-950';
+        ctxBanner.innerHTML = `<strong>Effective Holiday (${escapeHtml(hol.name)}):</strong> Marking duty credits <strong>+1 CR</strong>. Leave tab shows only <strong>EH</strong>.`;
+        ctxBanner.classList.remove('hidden');
+      } else if (hol?.type === 'RH') {
+        ctxBanner.className = 'mt-3 p-3 rounded-xl text-xs bg-cyan-50 border border-cyan-300 text-cyan-950';
+        ctxBanner.innerHTML = `<strong>Restricted Holiday (${escapeHtml(hol.name)}):</strong> RH leave is enabled for this date.`;
+        ctxBanner.classList.remove('hidden');
+      } else {
+        ctxBanner.classList.add('hidden');
+      }
+
+      const gdsBox = document.getElementById('gds-mode-box');
+      if (p.cadre === 'GDS') {
+        gdsBox.classList.remove('hidden');
+        currentGdsDutyMode = (entry?.kind === 'DUTY' && entry.gdsMode) ? entry.gdsMode : 'REGULAR';
+        updateGdsModeButtons();
+      } else {
+        gdsBox.classList.add('hidden');
+        currentGdsDutyMode = 'REGULAR';
+      }
+
+      populateSheetDutySelectors(entry);
+      populateSheetLeaveOptions(ymd, hol, entry);
+
+      document.getElementById('sheet-clear-box').classList.toggle('hidden', !entry);
+
+      if (entry?.kind === 'WO' || entry?.kind === 'FNO') switchSheetMode('off');
+      else if (entry?.kind === 'LEAVE') switchSheetMode('leave');
+      else switchSheetMode('duty');
+
+      document.getElementById('date-sheet-backdrop').classList.remove('hidden');
+      document.getElementById('date-sheet').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeDateSheet = function () {
+      document.getElementById('date-sheet-backdrop').classList.add('hidden');
+      document.getElementById('date-sheet').classList.add('hidden');
+      selectedSheetDate = null;
+    };
+
+    window.switchSheetMode = function (mode) {
+      ['duty', 'off', 'leave'].forEach(m => {
+        document.getElementById(`smode-${m}`).classList.toggle('hidden', m !== mode);
+        const tab = document.getElementById(`stab-${m}`);
+        tab.className = m === mode
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-red-800 shadow-sm'
+          : 'py-2 rounded-lg text-xs font-extrabold text-slate-600';
+      });
+    };
+
+    window.setGdsDutyMode = function (mode) {
+      currentGdsDutyMode = mode;
+      updateGdsModeButtons();
+      populateSheetDutySelectors(null);
+    };
+
+    function updateGdsModeButtons() {
+      const regBtn = document.getElementById('gds-mode-reg');
+      const mtsBtn = document.getElementById('gds-mode-mts');
+      if (currentGdsDutyMode === 'REGULAR') {
+        regBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-red-700 bg-red-50 text-red-900 font-extrabold text-xs';
+        mtsBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs';
+      } else {
+        mtsBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-red-700 bg-red-50 text-red-900 font-extrabold text-xs';
+        regBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs';
+      }
+    }
+
+    function populateSheetDutySelectors(existingEntry) {
+      const p = appState.profile;
+      const units = getUnitsForCadre(p.cadre, currentGdsDutyMode);
+      const unitSel = document.getElementById('sheet-unit');
+      unitSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+
+      const targetUnit = (existingEntry?.kind === 'DUTY' && units.includes(existingEntry.unitKey))
+        ? existingEntry.unitKey
+        : (units.includes(p.defaultUnit) ? p.defaultUnit : units[0]);
+      unitSel.value = targetUnit;
+
+      onSheetUnitChange(existingEntry);
+
+      const otToggle = document.getElementById('sheet-ot-toggle');
+      const otFields = document.getElementById('sheet-ot-fields');
+      const otUnitSel = document.getElementById('sheet-ot-unit');
+      otUnitSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+
+      if (existingEntry?.kind === 'DUTY' && existingEntry.hasSecondOt && existingEntry.otDuty) {
+        otToggle.checked = true;
+        otFields.classList.remove('hidden');
+        otUnitSel.value = units.includes(existingEntry.otDuty.unitKey) ? existingEntry.otDuty.unitKey : units[0];
+        onSheetOtUnitChange(existingEntry.otDuty);
+      } else {
+        otToggle.checked = false;
+        otFields.classList.add('hidden');
+        otUnitSel.value = targetUnit;
+        onSheetOtUnitChange(null);
+      }
+    }
+
+    window.onSheetUnitChange = function (existingEntry = null) {
+      const p = appState.profile;
+      const unitKey = document.getElementById('sheet-unit').value;
+      const sets = getSetsForUnitAndCadre(unitKey, p.cadre, currentGdsDutyMode);
+      const setSel = document.getElementById('sheet-set');
+      setSel.innerHTML = sets.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      if (existingEntry?.kind === 'DUTY' && sets.includes(existingEntry.setKey)) {
+        setSel.value = existingEntry.setKey;
+      } else if (sets.includes(p.defaultSet)) {
+        setSel.value = p.defaultSet;
+      }
+      onSheetSetChange(existingEntry);
+    };
+
+    window.onSheetSetChange = function (existingEntry = null) {
+      const p = appState.profile;
+      const unitKey = document.getElementById('sheet-unit').value;
+      const setKey = document.getElementById('sheet-set').value;
+      const roles = getRolesForSetAndCadre(unitKey, setKey, p.cadre, currentGdsDutyMode);
+      const shiftSel = document.getElementById('sheet-shift');
+
+      const prefix = (p.cadre === 'GDS' && currentGdsDutyMode === 'OFFG_MTS') ? 'Officiating MTS • ' : '';
+      shiftSel.innerHTML = roles.map(r =>
+        `<option value="${r.id}">${prefix}${escapeHtml(r.title)} (${escapeHtml(r.timing)})</option>`
+      ).join('');
+
+      if (existingEntry?.kind === 'DUTY' && roles.some(r => r.id === existingEntry.roleId)) {
+        shiftSel.value = existingEntry.roleId;
+      } else if (roles.some(r => r.id === p.defaultRoleId)) {
+        shiftSel.value = p.defaultRoleId;
+      }
+
+      const setType = ROSTER_UNITS[unitKey]?.sets?.[setKey]?.type;
+      const batchBox = document.getElementById('sheet-batch-box');
+      const batchSel = document.getElementById('sheet-batch');
+      if (setType === 'NIGHT') {
+        batchBox.classList.remove('hidden');
+        batchSel.value = existingEntry?.batch || p.defaultBatch || 'Set A';
+      } else {
+        batchBox.classList.add('hidden');
+      }
+    };
+
+    window.onSheetShiftChange = function () {};
+
+    window.toggleOvertimeSection = function () {
+      const checked = document.getElementById('sheet-ot-toggle').checked;
+      document.getElementById('sheet-ot-fields').classList.toggle('hidden', !checked);
+    };
+
+    window.onSheetOtUnitChange = function (existingOt = null) {
+      const p = appState.profile;
+      const unitKey = document.getElementById('sheet-ot-unit').value;
+      const sets = getSetsForUnitAndCadre(unitKey, p.cadre, currentGdsDutyMode);
+      const setSel = document.getElementById('sheet-ot-set');
+      setSel.innerHTML = sets.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (existingOt && sets.includes(existingOt.setKey)) setSel.value = existingOt.setKey;
+      onSheetOtSetChange(existingOt);
+    };
+
+    window.onSheetOtSetChange = function (existingOt = null) {
+      const p = appState.profile;
+      const unitKey = document.getElementById('sheet-ot-unit').value;
+      const setKey = document.getElementById('sheet-ot-set').value;
+      const roles = getRolesForSetAndCadre(unitKey, setKey, p.cadre, currentGdsDutyMode);
+      const shiftSel = document.getElementById('sheet-ot-shift');
+      shiftSel.innerHTML = roles.map(r =>
+        `<option value="${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.timing)})</option>`
+      ).join('');
+      if (existingOt && roles.some(r => r.id === existingOt.roleId)) shiftSel.value = existingOt.roleId;
+    };
+
+    window.saveSheetDuty = async function () {
+      if (!selectedSheetDate) return;
+      const p = appState.profile;
+      const unitKey = document.getElementById('sheet-unit').value;
+      const setKey = document.getElementById('sheet-set').value;
+      const roleId = document.getElementById('sheet-shift').value;
+      const roleMeta = findRoleMeta(unitKey, setKey, roleId);
+      if (!roleMeta) return;
+
+      const batch = roleMeta.setType === 'NIGHT' ? document.getElementById('sheet-batch').value : null;
+      const workedOnRest = isDateScheduledRest(selectedSheetDate);
+      const hol = getHolidayForDate(selectedSheetDate);
+      const workedOnEH = hol?.type === 'EH';
+
+      const hasSecondOt = document.getElementById('sheet-ot-toggle').checked;
+      let otDuty = null;
+      if (hasSecondOt) {
+        const otUnit = document.getElementById('sheet-ot-unit').value;
+        const otSet = document.getElementById('sheet-ot-set').value;
+        const otRoleId = document.getElementById('sheet-ot-shift').value;
+        const otMeta = findRoleMeta(otUnit, otSet, otRoleId);
+        otDuty = {
+          unitKey: otUnit,
+          setKey: otSet,
+          roleId: otRoleId,
+          title: otMeta?.title || 'OT Duty',
+          timing: otMeta?.timing || ''
+        };
+      }
+
+      appState.logs[selectedSheetDate] = {
+        kind: 'DUTY',
+        unitKey,
+        setKey,
+        roleId,
+        roleTitle: (p.cadre === 'GDS' && currentGdsDutyMode === 'OFFG_MTS')
+          ? `Officiating MTS (${roleMeta.title})`
+          : roleMeta.title,
+        timing: roleMeta.timing,
+        setType: roleMeta.setType,
+        autoRest: Boolean(roleMeta.autoRest),
+        batch,
+        gdsMode: p.cadre === 'GDS' ? currentGdsDutyMode : null,
+        workedOnRest,
+        workedOnEH,
+        hasSecondOt,
+        otDuty
+      };
+
+      const crCount = (workedOnRest ? 1 : 0) + (workedOnEH ? 1 : 0) + (hasSecondOt ? 1 : 0);
+      const msg = crCount > 0
+        ? `Duty saved! (+${crCount} Comp-Off CR credited)`
+        : (roleMeta.autoRest ? 'Night duty saved! Next day marked REST.' : 'Duty saved!');
+
+      closeDateSheet();
+      await autoSaveStaffState(msg);
+    };
+
+    window.saveSheetOff = async function (offKind) {
+      if (!selectedSheetDate) return;
+      const cyc = getCycleInfoForDate(selectedSheetDate);
+      const needed = offKind === 'FNO' ? 2 : 1;
+
+      let existingOnTarget = 0;
+      if (['WO', 'FNO'].includes(appState.logs[selectedSheetDate]?.kind)) existingOnTarget += 1;
+      const nextDate = addDaysYMD(selectedSheetDate, 1);
+      if (offKind === 'FNO' && ['WO', 'FNO'].includes(appState.logs[nextDate]?.kind)) existingOnTarget += 1;
+
+      if (cyc.offUsed - existingOnTarget + needed > 4) {
+        showToast(`28-day cycle limit is 4 off-days (${cyc.offUsed}/4 already used).`, '⚠️');
+        return;
+      }
+
+      appState.logs[selectedSheetDate] = { kind: offKind };
+      if (offKind === 'FNO') {
+        appState.logs[nextDate] = { kind: 'FNO', isDay2: true };
+      }
+
+      closeDateSheet();
+      await autoSaveStaffState(offKind === 'FNO' ? '2-Day FNO marked!' : '1-Day Weekly Off marked!');
+    };
+
+    function populateSheetLeaveOptions(ymd, hol, existingEntry) {
+      const p = appState.profile;
+      const { cards } = computeLeaveBalances();
+      const balMap = {};
+      cards.forEach(c => { balMap[c.key] = c.remaining; });
+
+      const sel = document.getElementById('sheet-leave-type');
+      const hint = document.getElementById('leave-guard-hint');
+
+      if (hol?.type === 'EH') {
+        hint.textContent = `Effective Holiday (${hol.name}): Only EH leave is shown.`;
+        sel.innerHTML = `<option value="EH">EH — Effective Holiday (${escapeHtml(hol.name)})</option>`;
+        sel.value = 'EH';
+        return;
+      }
+
+      const isRhDate = hol?.type === 'RH';
+      hint.textContent = isRhDate
+        ? `Restricted Holiday (${hol.name}): RH option is enabled. Zero-balance leaves are disabled.`
+        : `Zero-balance leaves are greyed out. RH is disabled because this date is not an RH.`;
+
+      const options = [];
+      if (p.cadre === 'GDS') {
+        const m = Number(ymd.split('-')[1] || 1);
+        const plKey = m <= 6 ? 'PL_H1' : 'PL_H2';
+        options.push(
+          { value: 'EMERG', label: `Emergency Leave (${balMap.EMERG ?? 0} left)`, disabled: (balMap.EMERG ?? 0) <= 0 },
+          { value: 'PL', label: `Paid Leave (${balMap[plKey] ?? 0} left)`, disabled: (balMap[plKey] ?? 0) <= 0 },
+          { value: 'CR', label: `Comp-Off (CR) (${balMap.CR ?? 0} left)`, disabled: (balMap.CR ?? 0) <= 0 }
+        );
+        if (p.gender === 'Female') {
+          options.push({ value: 'MATERNITY', label: `Maternity Leave (${balMap.MATERNITY ?? 0} left)`, disabled: (balMap.MATERNITY ?? 0) <= 0 });
+        }
+      } else {
+        options.push(
+          { value: 'CL', label: `Casual Leave (CL) (${balMap.CL ?? 0} left)`, disabled: (balMap.CL ?? 0) <= 0 },
+          { value: 'EL', label: `Earned Leave (EL) (${balMap.EL ?? 0} left)`, disabled: (balMap.EL ?? 0) <= 0 },
+          { value: 'HPL', label: `Half Pay Leave (HPL) (${balMap.HPL ?? 0} left)`, disabled: (balMap.HPL ?? 0) <= 0 },
+          { value: 'COMMUTED', label: `Commuted Leave (Uses 2 HPL • ${balMap.HPL ?? 0} HPL left)`, disabled: (balMap.HPL ?? 0) < 2 },
+          {
+            value: 'RH',
+            label: isRhDate
+              ? `Restricted Holiday (RH) (${balMap.RH ?? 0} left)`
+              : `Restricted Holiday (RH) — Disabled (Not an RH Date)`,
+            disabled: !isRhDate || (balMap.RH ?? 0) <= 0
+          },
+          { value: 'CR', label: `Comp-Off (CR) (${balMap.CR ?? 0} left)`, disabled: (balMap.CR ?? 0) <= 0 }
+        );
+        if (p.gender === 'Male') {
+          options.push({ value: 'PATERNITY', label: `Paternity Leave (${balMap.PATERNITY ?? 0} left)`, disabled: (balMap.PATERNITY ?? 0) <= 0 });
+        } else {
+          options.push(
+            { value: 'CCL', label: `Child Care Leave (CCL) (${balMap.CCL ?? 0} left)`, disabled: (balMap.CCL ?? 0) <= 0 },
+            { value: 'MATERNITY', label: `Maternity Leave (${balMap.MATERNITY ?? 0} left)`, disabled: (balMap.MATERNITY ?? 0) <= 0 }
+          );
+        }
+      }
+
+      sel.innerHTML = options.map(opt =>
+        `<option value="${opt.value}" ${opt.disabled ? 'disabled class="text-slate-400 bg-slate-100"' : ''}>${escapeHtml(opt.label)}</option>`
+      ).join('');
+
+      const firstEnabled = options.find(o => !o.disabled);
+      if (existingEntry?.kind === 'LEAVE' && options.some(o => o.value === existingEntry.leaveType && !o.disabled)) {
+        sel.value = existingEntry.leaveType;
+      } else if (firstEnabled) {
+        sel.value = firstEnabled.value;
+      }
+    }
+
+    window.saveSheetLeave = async function () {
+      if (!selectedSheetDate) return;
+      const sel = document.getElementById('sheet-leave-type');
+      const selectedOpt = sel.options[sel.selectedIndex];
+      if (!selectedOpt || selectedOpt.disabled) {
+        showToast('Selected leave has 0 balance or is not allowed on this date.', '⚠️');
+        return;
+      }
+
+      appState.logs[selectedSheetDate] = {
+        kind: 'LEAVE',
+        leaveType: sel.value
+      };
+
+      closeDateSheet();
+      await autoSaveStaffState(`${sel.value} leave applied!`);
+    };
+
+    window.clearSheetEntry = async function () {
+      if (!selectedSheetDate) return;
+      delete appState.logs[selectedSheetDate];
+      closeDateSheet();
+      await autoSaveStaffState('Date cleared');
+    };
+
+    /**
+     * =========================================================================
+     * 11. BALANCES, HOLIDAYS & NOTICES VIEWS
+     * =========================================================================
+     */
+    function renderBalancesView() {
+      const { cards, crEarnedLogs, crTotalEarned } = computeLeaveBalances();
+      const grid = document.getElementById('balances-cards-grid');
+
+      grid.innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold text-slate-800 truncate">${escapeHtml(c.label)}</span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${c.remaining}</div>
+          <div class="flex items-center justify-between mt-1 text-[10px] text-slate-500">
+            <span>Used: ${c.used}</span>
+            <span class="font-bold text-slate-600">${escapeHtml(c.badge)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('gds-pl-info-card').classList.toggle('hidden', appState.profile.cadre !== 'GDS');
+      document.getElementById('cr-total-pill').textContent = `+${crTotalEarned} Earned`;
+
+      const logList = document.getElementById('compoff-log-list');
+      if (!crEarnedLogs.length) {
+        logList.innerHTML = `<p class="text-slate-400 italic">No Comp-Offs earned yet. Work on a Rest Day, EH, or add a 2nd Overtime Duty to earn +1 CR.</p>`;
+      } else {
+        logList.innerHTML = crEarnedLogs.slice().reverse().map(item => `
+          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-purple-50 text-purple-950">
+            <span class="font-bold">${formatDisplayDate(item.date)} • ${escapeHtml(item.reason)}</span>
+            <span class="font-extrabold text-purple-700">+${item.count} CR</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderHolidaysView() {
+      const ehList = appState.holidays.filter(h => h.type === 'EH').sort((a, b) => a.date.localeCompare(b.date));
+      const rhList = appState.holidays.filter(h => h.type === 'RH').sort((a, b) => a.date.localeCompare(b.date));
+
+      document.getElementById('eh-holiday-list').innerHTML = ehList.length
+        ? ehList.map(h => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50 border border-purple-200">
+              <div>
+                <div class="text-xs font-extrabold text-purple-950">${escapeHtml(h.name)}</div>
+                <div class="text-[11px] text-purple-700">${formatDisplayDate(h.date)}</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-700 text-white">EH</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400">No Effective Holidays added yet.</p>`;
+
+      document.getElementById('rh-holiday-list').innerHTML = rhList.length
+        ? rhList.map(h => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyan-50 border border-cyan-200">
+              <div>
+                <div class="text-xs font-extrabold text-cyan-950">${escapeHtml(h.name)}</div>
+                <div class="text-[11px] text-cyan-700">${formatDisplayDate(h.date)}</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-700 text-white">RH</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400">No Restricted Holidays added yet.</p>`;
+    }
+
+    function renderNoticesView() {
+      const container = document.getElementById('notices-list');
+      if (!appState.notices.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 text-center text-xs text-slate-500">
+            No notices posted by Admin yet.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.notices.map(n => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">${escapeHtml(n.title)}</h3>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+              n.priority === 'Urgent' ? 'bg-rose-100 text-rose-800' :
+              n.priority === 'Important' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'
+            }">${escapeHtml(n.priority || 'General')}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+          <div class="text-[10px] text-slate-400 pt-1">Posted by Admin • ${escapeHtml(n.dateLabel || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 12. PROFILE VIEW (PHOTO, DEFAULT DUTY SET, INITIAL BALANCES)
+     * =========================================================================
+     */
+    function renderProfileView() {
+      const p = appState.profile;
+      ensureValidDefaultDuty(p);
+
+      document.getElementById('prof-display-name').textContent = p.name || p.empId;
+      document.getElementById('prof-display-empid').textContent = `Employee ID: ${p.empId}${p.isAdmin ? ' • Admin' : ''}`;
+      document.getElementById('prof-remove-photo-btn').classList.toggle('hidden', !p.photoUrl);
+
+      document.getElementById('prof-name-input').value = p.name || '';
+      document.getElementById('prof-cadre-select').value = p.cadre;
+      document.getElementById('prof-gender-select').value = p.gender;
+
+      const units = getUnitsForCadre(p.cadre, 'REGULAR');
+      const unitSel = document.getElementById('prof-unit-select');
+      unitSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+      unitSel.value = p.defaultUnit;
+
+      const sets = getSetsForUnitAndCadre(p.defaultUnit, p.cadre, 'REGULAR');
+      const setSel = document.getElementById('prof-set-select');
+      setSel.innerHTML = sets.map(s => `<option value="${s}">${s}</option>`).join('');
+      setSel.value = p.defaultSet;
+
+      const roles = getRolesForSetAndCadre(p.defaultUnit, p.defaultSet, p.cadre, 'REGULAR');
+      const dutySel = document.getElementById('prof-duty-select');
+      dutySel.innerHTML = roles.map(r =>
+        `<option value="${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.timing)})</option>`
+      ).join('');
+      dutySel.value = p.defaultRoleId;
+
+      const setType = ROSTER_UNITS[p.defaultUnit]?.sets?.[p.defaultSet]?.type;
+      const batchBox = document.getElementById('prof-night-batch-box');
+      if (setType === 'NIGHT') {
+        batchBox.classList.remove('hidden');
+        document.getElementById('prof-batch-select').value = p.defaultBatch || 'Set A';
+      } else {
+        batchBox.classList.add('hidden');
+      }
+
+      const open = appState.openingBalances;
+      const fields = p.cadre === 'GDS'
+        ? [
+            { key: 'EMERG', label: 'Emergency Leave (Max 5)' },
+            { key: 'PL_H1', label: 'Paid Leave Jan–Jun (Max 10)' },
+            { key: 'PL_H2', label: 'Paid Leave Jul–Dec (Max 10)' },
+            { key: 'CR', label: 'Initial Comp-Off (CR)' }
+          ]
+        : [
+            { key: 'CL', label: 'Casual Leave (CL)' },
+            { key: 'EL', label: 'Earned Leave (EL)' },
+            { key: 'HPL', label: 'Half Pay Leave (HPL)' },
+            { key: 'RH', label: 'Restricted Holiday (RH)' },
+            { key: 'CR', label: 'Initial Comp-Off (CR)' },
+            ...(p.gender === 'Male'
+              ? [{ key: 'PATERNITY', label: 'Paternity Leave' }]
+              : [
+                  { key: 'CCL', label: 'Child Care Leave (CCL)' },
+                  { key: 'MATERNITY', label: 'Maternity Leave' }
+                ])
+          ];
+
+      document.getElementById('opening-balances-editor').innerHTML = fields.map(f => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="block text-[10px] font-bold text-slate-600 mb-1">${escapeHtml(f.label)}</label>
+          <input type="number" min="0" value="${open[f.key] ?? 0}" onchange="updateOpeningBalance('${f.key}', this.value)"
+            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold bg-white" />
+        </div>
+      `).join('');
+    }
+
+    window.handleProfilePhotoUpload = function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement('canvas');
+          const maxDim = 220;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          appState.profile.photoUrl = canvas.toDataURL('image/jpeg', 0.82);
+          await autoSaveStaffState('Profile picture updated!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeProfilePhoto = async function () {
+      appState.profile.photoUrl = '';
+      await autoSaveStaffState('Profile picture removed');
+    };
+
+    window.saveProfileFields = async function () {
+      appState.profile.name = document.getElementById('prof-name-input').value.trim() || appState.profile.empId;
+      appState.profile.defaultBatch = document.getElementById('prof-batch-select').value;
+      await autoSaveStaffState('Profile updated');
+    };
+
+    window.onProfileCadreChange = async function () {
+      appState.profile.cadre = document.getElementById('prof-cadre-select').value;
+      ensureValidDefaultDuty(appState.profile);
+      await autoSaveStaffState('Cadre updated');
+    };
+
+    window.onProfileGenderChange = async function () {
+      appState.profile.gender = document.getElementById('prof-gender-select').value;
+      await autoSaveStaffState('Gender updated');
+    };
+
+    window.onProfileUnitChange = async function () {
+      appState.profile.defaultUnit = document.getElementById('prof-unit-select').value;
+      ensureValidDefaultDuty(appState.profile);
+      await autoSaveStaffState('Default unit updated');
+    };
+
+    window.onProfileSetChange = async function () {
+      appState.profile.defaultSet = document.getElementById('prof-set-select').value;
+      ensureValidDefaultDuty(appState.profile);
+      await autoSaveStaffState('Default set updated');
+    };
+
+    window.onProfileDutyChange = async function () {
+      appState.profile.defaultRoleId = document.getElementById('prof-duty-select').value;
+      await autoSaveStaffState('Default duty updated');
+    };
+
+    window.updateOpeningBalance = async function (key, val) {
+      appState.openingBalances[key] = Math.max(0, Number(val) || 0);
+      await autoSaveStaffState('Initial leave balance saved');
+    };
+
+    /**
+     * =========================================================================
+     * 13. ADMIN CONSOLE FUNCTIONS (APP_RULES.md §5.2)
+     * =========================================================================
+     */
+    function renderAdminView() {
+      if (!appState.profile.isAdmin) return;
+      document.getElementById('admin-cycle-start').value = sharedCycleStart;
+
+      const sortedHols = [...appState.holidays].sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('admin-holidays-list').innerHTML = sortedHols.map((h, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <span class="font-extrabold ${h.type === 'EH' ? 'text-purple-800' : 'text-cyan-800'}">[${h.type}]</span>
+            <span class="font-bold text-slate-800">${escapeHtml(h.name)}</span>
+            <span class="text-[10px] text-slate-500 ml-1">(${h.date})</span>
+          </div>
+          <button type="button" onclick="adminDeleteHoliday(${idx})" class="text-rose-600 font-extrabold px-2 py-0.5">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-notices-manage-list').innerHTML = appState.notices.map(n => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">${escapeHtml(n.title)}</div>
+            <div class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(n.body)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="adminStartEditNotice('${escapeHtml(n.id)}')" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Edit</button>
+            <button type="button" onclick="adminDeleteNotice('${escapeHtml(n.id)}')" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Del</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-whitelist-container').innerHTML = appState.whitelist.map(w => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <span class="font-extrabold text-slate-900">${escapeHtml(w.empId)}</span>
+            <span class="text-slate-600 ml-1">• ${escapeHtml(w.name || 'Staff')}</span>
+          </div>
+          ${isGuaranteedAdmin(w.empId)
+            ? `<span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Primary Admin</span>`
+            : `<button type="button" onclick="adminRemoveAllowedEmployee('${escapeHtml(w.empId)}')" class="text-rose-600 font-extrabold text-[11px]">Remove</button>`}
+        </div>
+      `).join('');
+    }
+
+    window.adminSaveCycleStart = async function () {
+      if (!appState.profile.isAdmin) return;
+      const val = document.getElementById('admin-cycle-start').value;
+      if (!val) return;
+      sharedCycleStart = val;
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAllViews();
+        showToast('28-Day Cycle Start Date updated!', '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminAddHoliday = async function () {
+      if (!appState.profile.isAdmin) return;
+      const date = document.getElementById('admin-hol-date').value;
+      const type = document.getElementById('admin-hol-type').value;
+      const name = document.getElementById('admin-hol-name').value.trim();
+      if (!date || !name) {
+        showToast('Enter both holiday date and name.', '⚠️');
+        return;
+      }
+      appState.holidays = appState.holidays.filter(h => h.date !== date);
+      appState.holidays.push({ date, type, name });
+      document.getElementById('admin-hol-name').value = '';
+
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/holidays',
+            { items: appState.holidays },
+            ['items']
+          );
+        }
+        renderAllViews();
+        showToast(`${type} holiday added!`, '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminDeleteHoliday = async function (sortedIdx) {
+      if (!appState.profile.isAdmin) return;
+      const sortedHols = [...appState.holidays].sort((a, b) => a.date.localeCompare(b.date));
+      const target = sortedHols[sortedIdx];
+      if (!target) return;
+      appState.holidays = appState.holidays.filter(h => !(h.date === target.date && h.name === target.name));
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/holidays',
+            { items: appState.holidays },
+            ['items']
+          );
+        }
+        renderAllViews();
+        showToast('Holiday removed', '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminSaveNotice = async function () {
+      if (!appState.profile.isAdmin) return;
+      const editId = document.getElementById('admin-notice-edit-id').value;
+      const title = document.getElementById('admin-notice-title').value.trim();
+      const priority = document.getElementById('admin-notice-priority').value;
+      const body = document.getElementById('admin-notice-body').value.trim();
+      if (!title || !body) {
+        showToast('Enter notice title and message.', '⚠️');
+        return;
+      }
+
+      const id = editId || `notice_${Date.now()}`;
+      const payload = {
+        id,
+        title,
+        priority,
+        body,
+        dateLabel: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        createdAt: new Date().toISOString()
+      };
+
+      const idx = appState.notices.findIndex(n => n.id === id);
+      if (idx >= 0) appState.notices[idx] = payload;
+      else appState.notices.unshift(payload);
+
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            `notices/${encodeURIComponent(id)}`,
+            payload,
+            ['id', 'title', 'priority', 'body', 'dateLabel', 'createdAt']
+          );
+        }
+        adminCancelNoticeEdit();
+        renderAllViews();
+        showToast(editId ? 'Notice updated!' : 'Notice posted!', '📢');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminStartEditNotice = function (id) {
+      const n = appState.notices.find(item => item.id === id);
+      if (!n) return;
+      document.getElementById('admin-notice-edit-id').value = n.id;
+      document.getElementById('admin-notice-title').value = n.title;
+      document.getElementById('admin-notice-priority').value = n.priority || 'General';
+      document.getElementById('admin-notice-body').value = n.body;
+      document.getElementById('admin-notice-form-heading').textContent = 'Edit Official Notice';
+      document.getElementById('admin-notice-submit-btn').textContent = 'Update Notice';
+      document.getElementById('admin-notice-cancel-edit').classList.remove('hidden');
+    };
+
+    window.adminCancelNoticeEdit = function () {
+      document.getElementById('admin-notice-edit-id').value = '';
+      document.getElementById('admin-notice-title').value = '';
+      document.getElementById('admin-notice-body').value = '';
+      document.getElementById('admin-notice-form-heading').textContent = 'Post Official Notice';
+      document.getElementById('admin-notice-submit-btn').textContent = 'Post Notice';
+      document.getElementById('admin-notice-cancel-edit').classList.add('hidden');
+    };
+
+    window.adminDeleteNotice = async function (id) {
+      if (!appState.profile.isAdmin) return;
+      appState.notices = appState.notices.filter(n => n.id !== id);
+      try {
+        if (firebaseReady && fbDb) {
+          await deleteDoc(doc(fbDb, 'notices', id));
+        }
+        renderAllViews();
+        showToast('Notice deleted', '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Delete Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminAddAllowedEmployee = async function () {
+      if (!appState.profile.isAdmin) return;
+      const empId = document.getElementById('admin-allow-empid').value.trim();
+      const name = document.getElementById('admin-allow-name').value.trim() || 'Approved Staff';
+      if (!empId) {
+        showToast('Enter Employee ID to approve.', '⚠️');
+        return;
+      }
+      if (!appState.whitelist.some(w => String(w.empId) === empId)) {
+        appState.whitelist.push({ empId, name, isAdmin: isGuaranteedAdmin(empId) });
+      }
+      saveLocalWhitelist(appState.whitelist);
+      document.getElementById('admin-allow-empid').value = '';
+      document.getElementById('admin-allow-name').value = '';
+
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAdminView();
+        showToast(`Employee ID ${empId} approved for registration!`, '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.adminRemoveAllowedEmployee = async function (empId) {
+      if (!appState.profile.isAdmin || isGuaranteedAdmin(empId)) return;
+      appState.whitelist = appState.whitelist.filter(w => String(w.empId) !== String(empId));
+      saveLocalWhitelist(appState.whitelist);
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAdminView();
+        showToast(`Removed ${empId} from whitelist`, '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
+    };
+
+    window.refreshAdminDirectory = async function () {
+      if (!appState.profile.isAdmin) return;
+      const list = [];
+      if (firebaseReady && fbDb) {
+        try {
+          const snap = await getDocs(collection(fbDb, 'staff_records'));
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        } catch {}
+      }
+      if (!list.length) {
+        list.push({
+          id: appState.profile.empId,
+          profile: appState.profile,
+          openingBalances: appState.openingBalances,
+          logs: appState.logs
+        });
+      }
+      appState.directory = list;
+
+      const dirBox = document.getElementById('admin-staff-directory');
+      dirBox.innerHTML = list.map((item, idx) => {
+        const prof = item.profile || {};
+        const avatarHtml = prof.photoUrl
+          ? `<img src="${prof.photoUrl}" class="w-10 h-10 rounded-full object-cover shrink-0" />`
+          : `<div class="w-10 h-10 rounded-full bg-red-800 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
+        return `
+          <button type="button" onclick="adminInspectStaff(${idx})" class="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 text-left transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs text-slate-900 truncate">${escapeHtml(prof.name || item.id)}</div>
+                <div class="text-[10px] text-slate-500">ID: ${escapeHtml(item.id)} • ${escapeHtml(prof.cadre || 'SA')} • ${escapeHtml(prof.defaultSet || '')}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold text-red-700 shrink-0">Inspect →</span>
+          </button>
+        `;
+      }).join('');
+    };
+
+    window.adminInspectStaff = function (idx) {
+      const item = appState.directory[idx];
+      if (!item) return;
+      const prof = item.profile || {};
+      const open = item.openingBalances || {};
+      const logCount = Object.keys(item.logs || {}).length;
+      const panel = document.getElementById('admin-staff-detail-panel');
+
+      const photoHtml = prof.photoUrl
+        ? `<img src="${prof.photoUrl}" class="w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />`
+        : `<div class="w-16 h-16 rounded-2xl bg-red-800 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
+
+      panel.innerHTML = `
+        <div class="flex items-center gap-3">
+          ${photoHtml}
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(prof.name || item.id)}</div>
+            <div class="text-xs text-slate-600">Employee ID: <strong>${escapeHtml(item.id)}</strong></div>
+            <div class="text-[11px] text-slate-500">Cadre: ${escapeHtml(prof.cadre || 'SA')} • Gender: ${escapeHtml(prof.gender || 'Male')}</div>
+            <div class="text-[11px] text-slate-500">Default Set: ${escapeHtml(prof.defaultUnit || '')} / ${escapeHtml(prof.defaultSet || '')} (${escapeHtml(prof.defaultBatch || 'Set A')})</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>${logCount}</strong><div class="text-[9px] text-slate-500">Entries</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>CL:${open.CL ?? 0} / EL:${open.EL ?? 0}</strong><div class="text-[9px] text-slate-500">Opening</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>HPL:${open.HPL ?? 0} / RH:${open.RH ?? 0}</strong><div class="text-[9px] text-slate-500">Opening</div></div>
+        </div>
+      `;
+      panel.classList.remove('hidden');
+    };
+
+    // Initialize icons on first paint
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
