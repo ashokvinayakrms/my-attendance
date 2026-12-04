@@ -27,6 +27,12 @@
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-slate-200/80">
+  <!-- Startup loading screen: stays until we know if a user is already signed in -->
+  <div id="startup-splash" style="position:fixed;inset:0;z-index:9999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#F8FAFC;font-family:inherit;">
+    <div style="width:34px;height:34px;border:3px solid rgba(255,255,255,0.25);border-top-color:#FBBF24;border-radius:50%;animation:startupspin 0.8s linear infinite;"></div>
+    <div style="font-size:13px;font-weight:700;letter-spacing:0.04em;">My Attendance</div>
+  </div>
+  <style>@keyframes startupspin{to{transform:rotate(360deg)}}</style>
 
   <!-- App Shell Container -->
   <div id="app-root" class="w-full max-w-md min-h-screen bg-slate-50 shadow-2xl flex flex-col relative overflow-x-hidden">
@@ -61,7 +67,7 @@
     <!-- =====================================================================
          SECTION 1: FIRST PAGE (LOGIN / SIGN UP) — APP_RULES.md §1
     ====================================================================== -->
-    <main id="auth-screen" class="flex-1 p-4 flex flex-col justify-center space-y-4">
+    <main id="auth-screen" class="hidden flex-1 p-4 flex flex-col justify-center space-y-4">
       <!-- App Name Cleanly Above Login Card -->
       <div class="text-center space-y-1.5 pt-2">
         <div class="w-14 h-14 rounded-2xl post-gradient text-amber-300 font-extrabold text-xl flex items-center justify-center mx-auto shadow-lg">
@@ -724,6 +730,16 @@
   </div>
 
   <!-- Firebase v11 Modular SDK + Complete App Engine (APP_RULES.md) -->
+  <script>
+    // Offline support: lets the app open without internet after it has been opened once online
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (err) {
+          console.warn('Offline support not available:', err && err.message);
+        });
+      });
+    }
+  </script>
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
     import {
@@ -767,7 +783,6 @@
     }
 
     const STORAGE_KEY = 'my_attendance_v273_state';
-    const LAST_USER_KEY = 'my_attendance_last_empid_v273';
     let sharedCycleStart = '2026-11-26';
 
     let fbApp = null;
@@ -1939,7 +1954,6 @@
     window.handleSignOut = async function () {
       detachCloudListeners();
       currentUser = null;
-      try { localStorage.removeItem(LAST_USER_KEY); } catch {}
       if (firebaseReady && fbAuth) {
         try { await signOut(fbAuth); } catch {}
       }
@@ -1952,7 +1966,6 @@
 
     async function bootAuthenticatedSession(empId, fallbackProfile = null) {
       currentUser = { empId };
-      try { localStorage.setItem(LAST_USER_KEY, String(empId).trim()); } catch {}
       appState.whitelist = getLocalWhitelist();
 
       const localSnap = loadLocalSnapshot(empId);
@@ -1980,6 +1993,7 @@
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('main-app').classList.remove('hidden');
       document.getElementById('bottom-nav-bar').classList.remove('hidden');
+      hideStartupSplash();
 
       updateAdminNavVisibility();
 
@@ -2039,29 +2053,32 @@
       }
     }
 
+    function hideStartupSplash() {
+      const el = document.getElementById('startup-splash');
+      if (el) el.remove();
+    }
+
+    function showLoginScreenNow() {
+      const main = document.getElementById('main-app');
+      if (main && !main.classList.contains('hidden')) return; // already signed in
+      document.getElementById('auth-screen').classList.remove('hidden');
+      hideStartupSplash();
+    }
+
     if (firebaseReady && fbAuth) {
       onAuthStateChanged(fbAuth, (user) => {
         if (user && user.email) {
           const empId = empIdFromEmail(user.email);
           bootAuthenticatedSession(empId);
         } else {
-          // If Firebase confirms no active session, ensure login screen is shown
-          try { localStorage.removeItem(LAST_USER_KEY); } catch {}
-          document.getElementById('main-app').classList.add('hidden');
-          document.getElementById('main-header').classList.add('hidden');
-          document.getElementById('bottom-nav-bar').classList.add('hidden');
-          document.getElementById('auth-screen').classList.remove('hidden');
+          showLoginScreenNow();
         }
       });
+      // Safety net: if the sign-in check takes too long (very slow network), show the login page.
+      setTimeout(showLoginScreenNow, 6000);
+    } else {
+      showLoginScreenNow();
     }
-
-    // Instant startup paint if user was already signed in (eliminates 1s login flash)
-    try {
-      const cachedEmpId = localStorage.getItem(LAST_USER_KEY);
-      if (cachedEmpId && loadLocalSnapshot(cachedEmpId)) {
-        bootAuthenticatedSession(cachedEmpId);
-      }
-    } catch {}
 
     /**
      * =========================================================================
