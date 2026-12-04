@@ -40,7 +40,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="font-extrabold text-sm tracking-tight truncate">My Attendance</h1>
+              <h1 class="font-extrabold text-sm tracking-tight truncate"><strong>MY ATTENDANCE</strong></h1>
             </div>
             <p id="header-subtitle" class="text-[11px] text-red-100 truncate">Trichy HRO • Cloud Auto-Sync</p>
           </div>
@@ -68,7 +68,7 @@
           <i data-lucide="calendar-check-2" class="w-7 h-7"></i>
         </div>
         <div class="flex items-center justify-center gap-2">
-          <h1 class="font-extrabold text-2xl text-slate-900 tracking-tight">My Attendance</h1>
+          <h1 class="font-extrabold text-2xl text-slate-900 tracking-tight"><strong>MY ATTENDANCE</strong></h1>
         </div>
         <p class="text-xs font-medium text-slate-500">Trichy HRO • RMS • TMO • ICH • PH Duty & Leave Portal</p>
       </div>
@@ -1408,7 +1408,59 @@
 
       const cards = [
         { key: 'CL', label: 'Casual Leave (CL)', badge: 'Annual', remaining: Math.max(0, (Number(open.CL) ?? 8) - used.CL), used: used.CL, color: 'emerald' },
-        { key: 'EL', label: 'Earned Leave (EL)', badge: 'Accumulated', remaining: Math.max(0, (Number(open.EL) ?? 30) - used.EL), used: used.EL, color: 'blue' },
+        (() => {
+          // Official CCS (Leave) Rules 300 + 15 EL Rule (Jan 1 & Jul 1 credit, 300 cap + up to 10 days half-year buffer)
+          const refYear = Math.max(currentViewYear, new Date().getFullYear());
+          const startYear = Number((sharedCycleStart || '2026-01-01').split('-')[0]) || refYear;
+          let mainEl = Math.min(300, Math.max(0, Number(open.EL) ?? 30));
+          let extraEl = Math.max(0, (Number(open.EL) ?? 30) - 300);
+
+          const elDates = Object.keys(appState.logs)
+            .filter(d => appState.logs[d]?.kind === 'LEAVE' && appState.logs[d]?.leaveType === 'EL')
+            .sort();
+
+          // Process half-years from startYear H1 through refYear H2 (up to active view / current half)
+          const activeHalfEnd = (currentViewYear > now.getFullYear() || (currentViewYear === now.getFullYear() && currentViewMonth >= 6))
+            ? `${currentViewYear}-12-31`
+            : `${Math.max(currentViewYear, now.getFullYear())}-${(currentViewYear > now.getFullYear() ? currentViewMonth : now.getMonth()) >= 6 ? '12-31' : '06-30'}`;
+
+          for (let yr = startYear; yr <= refYear; yr++) {
+            const halves = [
+              { creditDate: `${yr}-01-01`, start: `${yr}-01-01`, end: `${yr}-06-30` },
+              { creditDate: `${yr}-07-01`, start: `${yr}-07-01`, end: `${yr}-12-31` }
+            ];
+            halves.forEach(h => {
+              if (h.start > activeHalfEnd) return;
+              // Credit +15 EL on Jan 1 / Jul 1 if the half-year boundary has been reached
+              if (h.creditDate >= `${startYear}-01-01` && yr > startYear) {
+                const totalAfterCredit = mainEl + 15;
+                mainEl = Math.min(300, totalAfterCredit);
+                extraEl = Math.max(0, totalAfterCredit - 300);
+              }
+              // Deduct EL availed in this half-year from extraEl (300+10 buffer) first, then mainEl
+              const usedInHalf = elDates.filter(d => d >= h.start && d <= h.end).length;
+              if (usedInHalf > 0) {
+                const fromExtra = Math.min(extraEl, usedInHalf);
+                extraEl -= fromExtra;
+                const remToDeduct = usedInHalf - fromExtra;
+                mainEl = Math.max(0, mainEl - remToDeduct);
+              }
+              // If this half-year has already ended before the active half, unavailed extraEl lapses
+              if (h.end < activeHalfEnd) {
+                extraEl = 0;
+              }
+            });
+          }
+
+          return {
+            key: 'EL',
+            label: 'Earned Leave (EL)',
+            badge: extraEl > 0 ? `${extraEl} Lapses Half-End` : 'Max 300 + 15 Rule',
+            remaining: mainEl + extraEl,
+            used: used.EL,
+            color: 'blue'
+          };
+        })(),
         { key: 'HPL', label: 'Half Pay (HPL)', badge: 'Commuted = 2 HPL', remaining: Math.max(0, (Number(open.HPL) ?? 20) - used.HPL), used: used.HPL, color: 'indigo' },
         { key: 'RH', label: 'Restricted (RH)', badge: 'Max 2 / Yr', remaining: Math.max(0, (Number(open.RH) ?? 2) - used.RH), used: used.RH, color: 'cyan' },
         { key: 'CR', label: 'Comp-Off (CR)', badge: 'Rest / EH / OT', remaining: crBalance, used: used.CR, color: 'purple' }
