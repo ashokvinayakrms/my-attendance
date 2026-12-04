@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#B71C1C" />
   <title>My Attendance</title>
   <link rel="manifest" href="manifest.json" />
@@ -1117,6 +1117,16 @@
       localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
     }
 
+    // Offline-mode passwords are stored as a salted SHA-256 hash, never as plain text.
+    async function hashLocalPassword(empId, pass) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Secure storage is not available in this browser. Please use HTTPS.');
+      }
+      const data = new TextEncoder().encode('my-attendance|' + String(empId).trim().toLowerCase() + '|' + pass);
+      const buf = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
     function getLocalWhitelist() {
       try {
         const stored = JSON.parse(localStorage.getItem(LOCAL_WHITELIST_KEY) || 'null');
@@ -1828,7 +1838,20 @@
         } else {
           const accounts = getLocalAccounts();
           const acc = accounts[empId];
-          if (!acc || acc.password !== pass) {
+          const enteredHash = await hashLocalPassword(empId, pass);
+          let passwordOk = false;
+          if (acc && acc.passwordHash) {
+            passwordOk = acc.passwordHash === enteredHash;
+          } else if (acc && typeof acc.password === 'string') {
+            // Older account saved with a plain-text password: check it once, then upgrade to a hash.
+            passwordOk = acc.password === pass;
+            if (passwordOk) {
+              acc.passwordHash = enteredHash;
+              delete acc.password;
+              saveLocalAccounts(accounts);
+            }
+          }
+          if (!passwordOk) {
             throw new Error('Invalid Employee ID or Password.');
           }
           await bootAuthenticatedSession(empId, acc.profile);
@@ -1896,7 +1919,7 @@
           if (accounts[empId]) {
             throw new Error('Employee ID is already registered. Please Sign In.');
           }
-          accounts[empId] = { password: pass, profile: newProfile };
+          accounts[empId] = { passwordHash: await hashLocalPassword(empId, pass), profile: newProfile };
           saveLocalAccounts(accounts);
           await bootAuthenticatedSession(empId, newProfile);
           showToast('Registration complete!', '✅');
