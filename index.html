@@ -3,2138 +3,475 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>My Attendance — Trichy HRO (v2.7.3)</title>
+  <meta name="theme-color" content="#B71C1C" />
+  <title>My Attendance • v2.7.3</title>
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      height: auto;
-      min-height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #F1F5F9; color: #0F172A; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tap-scale:active { transform: scale(0.97); }
+    .post-gradient { background: linear-gradient(135deg, #B71C1C 0%, #8E0000 100%); }
+    .gold-badge { background: #FFB300; color: #4A0E0E; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .safe-pb { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-in { animation: fadeSlideUp 0.2s ease-out forwards; }
+    .sheet-enter { animation: slideUp 0.22s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-y-auto">
-  <!-- FLOATING TOAST -->
-  <div id="toast-box" class="fixed top-4 inset-x-0 z-50 flex justify-center px-4 pointer-events-none hidden">
-    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold bg-slate-900 text-white border border-slate-700 text-center"></div>
-  </div>
+<body class="min-h-screen flex justify-center bg-slate-200/80">
 
-  <!-- AUTH SCREEN -->
-  <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-8 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800">
-    <!-- HEADER BRANDING ABOVE LOGIN CARD -->
-    <div class="text-center mb-6">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 mb-3">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      </div>
-      <div class="flex items-center justify-center gap-2">
-        <h1 class="text-2xl font-extrabold text-white tracking-tight">My Attendance</h1>
-        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">v2.7.3</span>
-      </div>
-      <p class="text-xs text-slate-400 mt-1">Trichy HRO • Duty, Off-Day & Leave Portal</p>
-    </div>
+  <!-- App Shell Container -->
+  <div id="app-root" class="w-full max-w-md min-h-screen bg-slate-50 shadow-2xl flex flex-col relative overflow-x-hidden">
 
-    <!-- LOGIN / SIGNUP CARD -->
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-7">
-      <!-- MODE TABS -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-5">
-        <button type="button" id="tab-signin" onclick="switchAuthMode('signin')" class="py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition">Sign In</button>
-        <button type="button" id="tab-signup" onclick="switchAuthMode('signup')" class="py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition">Sign Up (New Staff)</button>
-      </div>
-
-      <!-- SIGN IN FORM -->
-      <form id="form-signin" onsubmit="handleSignIn(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Employee ID</label>
-          <input id="signin-empid" type="text" required placeholder="e.g. 10295777" autocomplete="username"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-slate-700">Password</label>
-            <button type="button" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Forgot Password?</button>
-          </div>
-          <div class="relative">
-            <input id="signin-pass" type="password" required placeholder="Enter password" autocomplete="current-password"
-              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" onclick="togglePasswordVisibility('signin-pass', this)" aria-label="Toggle Password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <button type="submit" id="btn-signin" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
-          Sign In to Portal
-        </button>
-      </form>
-
-      <!-- SIGN UP FORM -->
-      <form id="form-signup" onsubmit="handleSignUp(event)" class="space-y-3.5 hidden">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
-          Only Employee IDs <strong>pre-approved by Admin</strong> can complete registration.
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Employee ID</label>
-            <input id="signup-empid" type="text" required placeholder="Approved ID"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <input id="signup-name" type="text" required placeholder="Your Name"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Cadre</label>
-            <select id="signup-cadre" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="SA">SA (Sorting Assistant)</option>
-              <option value="MTS">MTS</option>
-              <option value="GDS">GDS</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Gender</label>
-            <select id="signup-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Create Password (min 6 chars)</label>
-          <div class="relative">
-            <input id="signup-pass" type="password" minlength="6" required placeholder="Create password"
-              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" onclick="togglePasswordVisibility('signup-pass', this)" aria-label="Toggle Password"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <button type="submit" id="btn-signup" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
-          Verify ID & Create Account
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden w-full flex-1 flex flex-col overflow-y-auto">
-    <!-- TOP HEADER -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md">
-      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+    <!-- Top App Bar (Shown after login) -->
+    <header id="main-header" class="hidden post-gradient text-white px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="header-avatar" class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0 border border-indigo-400/40">
-            U
+          <div id="header-avatar-box" class="w-9 h-9 rounded-xl gold-badge flex items-center justify-center font-extrabold text-sm shadow-inner shrink-0 overflow-hidden">
+            <span>PO</span>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span id="header-name" class="font-bold text-sm truncate">Employee</span>
-              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-500/30 text-indigo-200 shrink-0">v2.7.3</span>
+              <h1 class="font-extrabold text-sm tracking-tight truncate">My Attendance</h1>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/15 text-amber-200 shrink-0">v2.7.3</span>
             </div>
-            <p id="header-sub" class="text-[11px] text-slate-400 truncate">ID: — • SA</p>
+            <p id="header-subtitle" class="text-[11px] text-red-100 truncate">Trichy HRO • Cloud Auto-Sync</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="sync-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            Cloud Synced ✓
-          </span>
-          <button type="button" onclick="handleSignOut()" title="Sign Out" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
+        <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-bold shrink-0">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="sync-label">Cloud Synced ✓</span>
         </div>
       </div>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main id="main-content" class="flex-1 w-full max-w-2xl mx-auto px-3.5 py-4 safe-pb overflow-y-auto"></main>
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+      <span id="toast-icon">✅</span>
+      <span id="toast-text" class="flex-1">Saved</span>
+    </div>
 
-    <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 shadow-lg">
-      <div id="bottom-nav" class="max-w-2xl mx-auto grid grid-cols-6 gap-0.5">
-        <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="nav-btn flex flex-col items-center py-1 rounded-xl text-indigo-600">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Calendar</span>
-        </button>
-        <button type="button" data-tab="balances" onclick="switchTab('balances')" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Balances</span>
-        </button>
-        <button type="button" data-tab="holidays" onclick="switchTab('holidays')" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Holidays</span>
-        </button>
-        <button type="button" data-tab="notices" onclick="switchTab('notices')" class="nav-btn relative flex flex-col items-center py-1 rounded-xl text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-          <span id="notice-badge" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full bg-rose-500"></span>
-          <span class="text-[10px] font-bold mt-0.5">Notices</span>
-        </button>
-        <button type="button" data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Profile</span>
-        </button>
-        <button type="button" id="nav-admin-btn" data-tab="admin" onclick="switchTab('admin')" class="nav-btn hidden flex flex-col items-center py-1 rounded-xl text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Admin</span>
-        </button>
+    <!-- =====================================================================
+         SECTION 1: FIRST PAGE (LOGIN / SIGN UP) — APP_RULES.md §1
+    ====================================================================== -->
+    <main id="auth-screen" class="flex-1 p-4 flex flex-col justify-center space-y-4">
+      <!-- App Name & Version Cleanly Above Login Card -->
+      <div class="text-center space-y-1.5 pt-2">
+        <div class="w-14 h-14 rounded-2xl post-gradient text-amber-300 font-extrabold text-xl flex items-center justify-center mx-auto shadow-lg">
+          <i data-lucide="calendar-check-2" class="w-7 h-7"></i>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <h1 class="font-extrabold text-2xl text-slate-900 tracking-tight">My Attendance</h1>
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full gold-badge shadow-sm">v2.7.3</span>
+        </div>
+        <p class="text-xs font-medium text-slate-500">Trichy HRO • RMS • TMO • ICH • PH Duty & Leave Portal</p>
       </div>
-    </nav>
-  </div>
 
-  <!-- DATE ACTION MODAL / BOTTOM SHEET -->
-  <div id="date-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="date-modal-card" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl animate-in"></div>
-  </div>
-
-  <!-- ADMIN STAFF INSPECTOR MODAL -->
-  <div id="staff-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="staff-modal-card" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl animate-in"></div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-    // =========================================================================
-    // 1. LIVE FIREBASE CONFIG & CONSTANTS
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyA9LSb5dic3nX5VboanSSLq3ZxH9ZcOmC4",
-      authDomain: "my-attendance-hro-trichy.firebaseapp.com",
-      projectId: "my-attendance-hro-trichy",
-      storageBucket: "my-attendance-hro-trichy.firebasestorage.app",
-      messagingSenderId: "226004163954",
-      appId: "1:226004163954:web:7880799f6569431ccf11eb"
-    };
-
-    const ADMIN_EMP_IDS = ["10295777"];
-    const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
-
-    const fbApp = initializeApp(firebaseConfig);
-    const fbAuth = getAuth(fbApp);
-
-    // =========================================================================
-    // 2. COMPLETE DUTY ROSTER DIRECTORY (5 UNITS ONLY: TMO, RMS, ICH, PH, HRO)
-    // =========================================================================
-    const UNITS = ["TMO", "RMS", "ICH", "PH", "HRO"];
-
-    const DUTY_CATALOG = [
-      // UNIT 1: TMO
-      { id: "TMO1_SA_MA", unit: "TMO", set: "TMO/1", type: "Day", cadre: "SA", role: "Mail Agent", timing: "06:00 AM – 02:00 PM", autoRest: false },
-      { id: "TMO1_SA_CSA", unit: "TMO", set: "TMO/1", type: "Day", cadre: "SA", role: "Counter SA", timing: "06:00 AM – 02:00 PM", autoRest: false },
-      { id: "TMO1_MTS", unit: "TMO", set: "TMO/1", type: "Day", cadre: "MTS", role: "MTS", timing: "06:00 AM – 02:00 PM", autoRest: false },
-      { id: "TMO1_GDS", unit: "TMO", set: "TMO/1", type: "Day", cadre: "GDS", role: "GDS", timing: "08:00 AM – 01:00 PM", autoRest: false },
-
-      { id: "TMO2_SA_MA11", unit: "TMO", set: "TMO/2", type: "Day", cadre: "SA", role: "Mail Agent (11–7)", timing: "11:00 AM – 07:00 PM", autoRest: false },
-      { id: "TMO2_SA_MA1", unit: "TMO", set: "TMO/2", type: "Day", cadre: "SA", role: "Mail Agent (1–9)", timing: "01:00 PM – 09:00 PM", autoRest: false },
-      { id: "TMO2_SA_CSA", unit: "TMO", set: "TMO/2", type: "Day", cadre: "SA", role: "Counter SA", timing: "02:00 PM – 10:00 PM", autoRest: false },
-      { id: "TMO2_MTS", unit: "TMO", set: "TMO/2", type: "Day", cadre: "MTS", role: "MTS", timing: "01:00 PM – 09:00 PM", autoRest: false },
-      { id: "TMO2_GDS", unit: "TMO", set: "TMO/2", type: "Day", cadre: "GDS", role: "GDS", timing: "03:30 PM – 08:30 PM", autoRest: false },
-
-      { id: "TMO3_SA_CMA", unit: "TMO", set: "TMO/3", type: "Night", cadre: "SA", role: "Chief Mail Agent (CMA)", timing: "08:00 PM – 08:40 AM", autoRest: true },
-      { id: "TMO3_SA_AMA", unit: "TMO", set: "TMO/3", type: "Night", cadre: "SA", role: "Assistant Mail Agent (AMA)", timing: "07:00 PM – 07:40 AM", autoRest: true },
-      { id: "TMO3_SA_CSA", unit: "TMO", set: "TMO/3", type: "Night", cadre: "SA", role: "Counter SA", timing: "06:00 PM – 06:40 AM", autoRest: true },
-      { id: "TMO3_MTS_7", unit: "TMO", set: "TMO/3", type: "Night", cadre: "MTS", role: "MTS (7–7:40)", timing: "07:00 PM – 07:40 AM", autoRest: true },
-      { id: "TMO3_MTS_8", unit: "TMO", set: "TMO/3", type: "Night", cadre: "MTS", role: "MTS (8–8:40)", timing: "08:00 PM – 08:40 AM", autoRest: true },
-      { id: "TMO3_GDS", unit: "TMO", set: "TMO/3", type: "Night", cadre: "GDS", role: "GDS", timing: "04:00 PM – 08:00 PM", autoRest: false },
-
-      { id: "PHTMO_SA_MA", unit: "TMO", set: "PH TMO", type: "Night", cadre: "SA", role: "Mail Agent", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "PHTMO_MTS", unit: "TMO", set: "PH TMO", type: "Night", cadre: "MTS", role: "MTS", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "PHTMO_GDS_1", unit: "TMO", set: "PH TMO", type: "Night", cadre: "GDS", role: "GDS (1 AM – 5 AM)", timing: "01:00 AM – 05:00 AM", autoRest: false },
-      { id: "PHTMO_GDS_8", unit: "TMO", set: "PH TMO", type: "Night", cadre: "GDS", role: "GDS (8 PM – 12 AM)", timing: "08:00 PM – 12:00 AM", autoRest: false },
-
-      // UNIT 2: RMS
-      { id: "RMS1_SA", unit: "RMS", set: "RMS/1", type: "Day", cadre: "SA", role: "SA", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "RMS1_MTS", unit: "RMS", set: "RMS/1", type: "Day", cadre: "MTS", role: "MTS", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "RMS1_GDS", unit: "RMS", set: "RMS/1", type: "Day", cadre: "GDS", role: "GDS", timing: "11:00 AM – 04:00 PM", autoRest: false },
-
-      { id: "RMS2_SA", unit: "RMS", set: "RMS/2", type: "Night", cadre: "SA", role: "SA", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "RMS2_MTS_5", unit: "RMS", set: "RMS/2", type: "Night", cadre: "MTS", role: "MTS (5:20–6:00)", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "RMS2_MTS_7", unit: "RMS", set: "RMS/2", type: "Night", cadre: "MTS", role: "MTS (7:20–8:00)", timing: "07:20 PM – 08:00 AM", autoRest: true },
-      { id: "RMS2_GDS", unit: "RMS", set: "RMS/2", type: "Night", cadre: "GDS", role: "GDS", timing: "01:00 AM – 05:00 AM", autoRest: false },
-
-      // UNIT 3: ICH
-      { id: "ICH1_SA", unit: "ICH", set: "ICH/1", type: "Day", cadre: "SA", role: "SA", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "ICH1_MTS", unit: "ICH", set: "ICH/1", type: "Day", cadre: "MTS", role: "MTS", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "ICH1_GDS", unit: "ICH", set: "ICH/1", type: "Day", cadre: "GDS", role: "GDS", timing: "11:00 AM – 04:00 PM", autoRest: false },
-
-      { id: "ICH2_SA", unit: "ICH", set: "ICH/2", type: "Night", cadre: "SA", role: "SA", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "ICH2_SA_SSA", unit: "ICH", set: "ICH/2", type: "Night", cadre: "SA", role: "SSA (Daily Night Duty)", timing: "11:00 PM – 05:00 AM", autoRest: false },
-      { id: "ICH2_MTS", unit: "ICH", set: "ICH/2", type: "Night", cadre: "MTS", role: "MTS", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "ICH2_GDS_8", unit: "ICH", set: "ICH/2", type: "Night", cadre: "GDS", role: "GDS (8 PM – 12 AM)", timing: "08:00 PM – 12:00 AM", autoRest: false },
-      { id: "ICH2_GDS_1", unit: "ICH", set: "ICH/2", type: "Night", cadre: "GDS", role: "GDS (1 AM – 5 AM)", timing: "01:00 AM – 05:00 AM", autoRest: false },
-
-      // UNIT 4: PH
-      { id: "PH1_SA", unit: "PH", set: "PH/1", type: "Day", cadre: "SA", role: "SA", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "PH1_MTS", unit: "PH", set: "PH/1", type: "Day", cadre: "MTS", role: "MTS", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "PH1_GDS", unit: "PH", set: "PH/1", type: "Day", cadre: "GDS", role: "GDS", timing: "11:00 AM – 04:00 PM", autoRest: false },
-
-      { id: "PH2_SA", unit: "PH", set: "PH/2", type: "Night", cadre: "SA", role: "SA", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "PH2_MTS", unit: "PH", set: "PH/2", type: "Night", cadre: "MTS", role: "MTS", timing: "05:20 PM – 06:00 AM", autoRest: true },
-      { id: "PH2_MTS_SMTS", unit: "PH", set: "PH/2", type: "Night", cadre: "MTS", role: "SMTS (Daily Night Duty)", timing: "11:00 PM – 05:00 AM", autoRest: false },
-      { id: "PH2_GDS_6", unit: "PH", set: "PH/2", type: "Night", cadre: "GDS", role: "GDS (6 PM – 11 PM)", timing: "06:00 PM – 11:00 PM", autoRest: false },
-      { id: "PH2_GDS_1", unit: "PH", set: "PH/2", type: "Night", cadre: "GDS", role: "GDS (1 AM – 5 AM)", timing: "01:00 AM – 05:00 AM", autoRest: false },
-
-      // UNIT 5: HRO (Counter SA Only)
-      { id: "HRO1_SA", unit: "HRO", set: "HRO/1", type: "Day", cadre: "SA", role: "Counter SA", timing: "08:00 AM – 04:00 PM", autoRest: false },
-      { id: "HRO2_SA", unit: "HRO", set: "HRO/2", type: "Day", cadre: "SA", role: "Counter SA", timing: "02:00 PM – 10:00 PM", autoRest: false }
-    ];
-
-    const LEAVE_META = {
-      CL: { label: "Casual Leave (CL)", short: "CL", defaultOpen: 8 },
-      EL: { label: "Earned Leave (EL)", short: "EL", defaultOpen: 30 },
-      HPL: { label: "Half Pay Leave (HPL)", short: "HPL", defaultOpen: 20 },
-      COMMUTED: { label: "Commuted Leave (2 HPL/day)", short: "Commuted", defaultOpen: 0 },
-      RH: { label: "Restricted Holiday (RH)", short: "RH", defaultOpen: 2 },
-      CR: { label: "Comp-Off (CR)", short: "CR", defaultOpen: 0 },
-      PATERNITY: { label: "Paternity Leave", short: "Paternity", defaultOpen: 15 },
-      CCL: { label: "Child Care Leave (CCL)", short: "CCL", defaultOpen: 730 },
-      MATERNITY: { label: "Maternity Leave", short: "Maternity", defaultOpen: 180 },
-      EMERGENCY: { label: "Emergency Leave (GDS)", short: "Emergency", defaultOpen: 5 },
-      PL: { label: "Paid Leave (GDS 10/6m)", short: "PL", defaultOpen: 10 },
-      EH: { label: "Effective Holiday (EH)", short: "EH", defaultOpen: 0 }
-    };
-
-    // =========================================================================
-    // 3. APP STATE & OFFLINE-FIRST CACHE
-    // =========================================================================
-    let currentUser = null;
-    let currentEmpId = null;
-    let activeTab = "calendar";
-    let viewYear = new Date().getFullYear();
-    let viewMonth = new Date().getMonth();
-    let pendingOfflineSync = false;
-
-    let appState = {
-      profile: {
-        empId: "",
-        name: "",
-        cadre: "SA",
-        gender: "Male",
-        photo: "",
-        defaultUnit: "TMO",
-        defaultDutyId: "TMO1_SA_MA",
-        defaultNightGroup: "Set A"
-      },
-      openingBalances: {
-        CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0,
-        PATERNITY: 15, CCL: 730, MATERNITY: 180,
-        EMERGENCY: 5, PL: 10, EH: 0
-      },
-      logs: {} // { "YYYY-MM-DD": { kind: "duty"|"off"|"leave"|"rest", ... } }
-    };
-
-    let globalSettings = {
-      cycleStartYMD: "2026-11-09",
-      allowedEmployees: ["10295777"],
-      holidays: [] // [{ id, date, name, type: "RH"|"EH" }]
-    };
-
-    let noticesList = [];
-    let editingNoticeId = null;
-    let allStaffCache = [];
-
-    function saveLocalBackup() {
-      if (!currentEmpId) return;
-      try {
-        localStorage.setItem(`trichy_hro_staff_${currentEmpId}`, JSON.stringify(appState));
-        localStorage.setItem(`trichy_hro_global`, JSON.stringify(globalSettings));
-        localStorage.setItem(`trichy_hro_notices`, JSON.stringify(noticesList));
-      } catch (_) {}
-    }
-
-    function loadLocalBackup() {
-      if (!currentEmpId) return false;
-      try {
-        const rawStaff = localStorage.getItem(`trichy_hro_staff_${currentEmpId}`);
-        const rawGlobal = localStorage.getItem(`trichy_hro_global`);
-        const rawNotices = localStorage.getItem(`trichy_hro_notices`);
-        if (rawGlobal) {
-          const g = JSON.parse(rawGlobal);
-          globalSettings = { ...globalSettings, ...g };
-        }
-        if (rawNotices) {
-          noticesList = JSON.parse(rawNotices) || [];
-        }
-        if (rawStaff) {
-          const s = JSON.parse(rawStaff);
-          if (s.profile) appState.profile = { ...appState.profile, ...s.profile, empId: currentEmpId };
-          if (s.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...s.openingBalances };
-          if (s.logs) appState.logs = s.logs;
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-
-    window.addEventListener("online", () => {
-      if (pendingOfflineSync && currentEmpId) {
-        saveStaffStateToCloud();
-      }
-    });
-
-    // =========================================================================
-    // 4. FIRESTORE REST HELPERS (RELIABLE DIRECT CLOUD READ/WRITE)
-    // =========================================================================
-    function toFsValue(val) {
-      if (val === null || val === undefined) return { nullValue: null };
-      if (typeof val === "boolean") return { booleanValue: val };
-      if (typeof val === "number") {
-        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-      }
-      if (typeof val === "string") return { stringValue: val };
-      if (Array.isArray(val)) {
-        return { arrayValue: { values: val.map(toFsValue) } };
-      }
-      if (typeof val === "object") {
-        const fields = {};
-        for (const [k, v] of Object.entries(val)) {
-          if (v !== undefined) fields[k] = toFsValue(v);
-        }
-        return { mapValue: { fields } };
-      }
-      return { stringValue: String(val) };
-    }
-
-    function fromFsValue(fsVal) {
-      if (!fsVal || typeof fsVal !== "object") return null;
-      if ("nullValue" in fsVal) return null;
-      if ("booleanValue" in fsVal) return Boolean(fsVal.booleanValue);
-      if ("integerValue" in fsVal) return Number(fsVal.integerValue);
-      if ("doubleValue" in fsVal) return Number(fsVal.doubleValue);
-      if ("stringValue" in fsVal) return fsVal.stringValue;
-      if ("timestampValue" in fsVal) return fsVal.timestampValue;
-      if ("arrayValue" in fsVal) {
-        return (fsVal.arrayValue.values || []).map(fromFsValue);
-      }
-      if ("mapValue" in fsVal) {
-        const out = {};
-        const fields = fsVal.mapValue.fields || {};
-        for (const [k, v] of Object.entries(fields)) {
-          out[k] = fromFsValue(v);
-        }
-        return out;
-      }
-      return null;
-    }
-
-    function fromFsDoc(docJson) {
-      if (!docJson || !docJson.fields) return null;
-      const out = {};
-      for (const [k, v] of Object.entries(docJson.fields)) {
-        out[k] = fromFsValue(v);
-      }
-      return out;
-    }
-
-    async function getAuthHeaders() {
-      if (!fbAuth.currentUser) return { "Content-Type": "application/json" };
-      const token = await fbAuth.currentUser.getIdToken();
-      return {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      };
-    }
-
-    async function fsGetDoc(path, useAuth = true) {
-      const headers = useAuth ? await getAuthHeaders() : { "Content-Type": "application/json" };
-      const res = await fetch(`${FIRESTORE_BASE}/${path}`, { method: "GET", headers });
-      if (res.status === 404) return { exists: false, data: null };
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      }
-      return { exists: true, data: fromFsDoc(json) };
-    }
-
-    async function fsSetDoc(path, dataObj, fieldMask = null) {
-      const headers = await getAuthHeaders();
-      let url = `${FIRESTORE_BASE}/${path}`;
-      if (fieldMask && fieldMask.length) {
-        const params = fieldMask.map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join("&");
-        url += `?${params}`;
-      }
-      const body = JSON.stringify({
-        fields: toFsValue(dataObj).mapValue.fields
-      });
-      const res = await fetch(url, { method: "PATCH", headers, body });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      }
-      return fromFsDoc(json);
-    }
-
-    async function fsDeleteDoc(path) {
-      const headers = await getAuthHeaders();
-      const res = await fetch(`${FIRESTORE_BASE}/${path}`, { method: "DELETE", headers });
-      if (!res.ok && res.status !== 404) {
-        const json = await res.json();
-        throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      }
-    }
-
-    async function fsListCollection(colName) {
-      const headers = await getAuthHeaders();
-      const res = await fetch(`${FIRESTORE_BASE}/${colName}?pageSize=200`, { method: "GET", headers });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      }
-      const docs = json.documents || [];
-      return docs.map(d => {
-        const id = d.name.split("/").pop();
-        return { id, ...fromFsDoc(d) };
-      });
-    }
-
-    // =========================================================================
-    // 5. UI HELPERS & GENDER / CADRE RULES
-    // =========================================================================
-    function showToast(msg, isError = false) {
-      const box = document.getElementById("toast-box");
-      const inner = document.getElementById("toast-inner");
-      inner.textContent = msg;
-      inner.className = `px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold text-white border text-center ${
-        isError ? "bg-rose-600 border-rose-400" : "bg-slate-900 border-slate-700"
-      }`;
-      box.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
-    }
-
-    function setSyncStatus(state, detail = "") {
-      const pill = document.getElementById("sync-pill");
-      if (!pill) return;
-      if (state === "syncing") {
-        pill.textContent = "Syncing...";
-        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30";
-      } else if (state === "offline") {
-        pill.textContent = "Saved Offline ↻";
-        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40";
-      } else if (state === "error") {
-        pill.textContent = detail || "Cloud Error";
-        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40";
-      } else {
-        pill.textContent = "Cloud Synced ✓";
-        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-      }
-    }
-
-    window.togglePasswordVisibility = function (inputId, btn) {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const isPass = inp.type === "password";
-      inp.type = isPass ? "text" : "password";
-      btn.classList.toggle("text-indigo-600", isPass);
-    };
-
-    window.switchAuthMode = function (mode) {
-      const isSignIn = mode === "signin";
-      document.getElementById("form-signin").classList.toggle("hidden", !isSignIn);
-      document.getElementById("form-signup").classList.toggle("hidden", isSignIn);
-      document.getElementById("tab-signin").className = isSignIn
-        ? "py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition";
-      document.getElementById("tab-signup").className = !isSignIn
-        ? "py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition"
-        : "py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition";
-    };
-
-    window.handleForgotPassword = function () {
-      showToast("Please contact Admin to reset your password.");
-    };
-
-    function isAdminUser() {
-      return ADMIN_EMP_IDS.includes(String(currentEmpId || "").trim());
-    }
-
-    function getAvailableLeaveTypes(profile) {
-      const cadre = profile?.cadre || "SA";
-      const gender = String(profile?.gender || "Male").trim().toLowerCase();
-      const isFemale = gender === "female";
-      const isMale = gender === "male";
-
-      if (cadre === "GDS") {
-        // Section 4.2: Emergency (5), PL (10/6m), plus EH & CR when earned via Officiating MTS / Rest-Day / EH duty (+ Maternity for Female)
-        const base = ["EMERGENCY", "PL", "EH", "CR"];
-        if (isFemale) base.push("MATERNITY");
-        return base;
-      }
-      // SA and MTS (Section 4.1)
-      const base = ["CL", "EL", "HPL", "COMMUTED", "RH", "CR"];
-      if (isMale) {
-        base.push("PATERNITY");
-      } else if (isFemale) {
-        base.push("CCL", "MATERNITY");
-      }
-      return base;
-    }
-
-    function getDutiesForCadre(cadre, includeOfficiatingMTS = false) {
-      if (cadre === "GDS" && includeOfficiatingMTS) {
-        return DUTY_CATALOG.filter(d => d.cadre === "MTS");
-      }
-      return DUTY_CATALOG.filter(d => d.cadre === cadre);
-    }
-
-    // =========================================================================
-    // 6. DATE, 28-DAY CYCLE, GDS PL EXPIRY & BALANCE CALCULATIONS
-    // =========================================================================
-    function pad2(n) {
-      return String(n).padStart(2, "0");
-    }
-
-    function toYMD(dateObj) {
-      return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
-    }
-
-    function parseYMD(ymd) {
-      const [y, m, d] = ymd.split("-").map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function addDaysYMD(ymd, deltaDays) {
-      const dt = parseYMD(ymd);
-      dt.setDate(dt.getDate() + deltaDays);
-      return toYMD(dt);
-    }
-
-    function formatShortDate(ymd) {
-      const dt = parseYMD(ymd);
-      return dt.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
-    }
-
-    function getCycleForDate(targetYMD) {
-      const anchor = parseYMD(globalSettings.cycleStartYMD || "2026-11-09");
-      const target = parseYMD(targetYMD);
-      const msPerDay = 86400000;
-      const diffDays = Math.floor((target - anchor) / msPerDay);
-      const cycleIndex = Math.floor(diffDays / 28);
-      const startDt = new Date(anchor.getTime() + cycleIndex * 28 * msPerDay);
-      const endDt = new Date(startDt.getTime() + 27 * msPerDay);
-      return {
-        startYMD: toYMD(startDt),
-        endYMD: toYMD(endDt)
-      };
-    }
-
-    function getCycleOffDaysCount(cycleStartYMD, cycleEndYMD) {
-      let offs = 0;
-      for (const [ymd, entry] of Object.entries(appState.logs || {})) {
-        if (ymd >= cycleStartYMD && ymd <= cycleEndYMD && entry?.kind === "off") {
-          offs += 1;
-        }
-      }
-      return offs;
-    }
-
-    // Section 4.2: GDS Paid Leave (10 days per 6 months: Jan-Jun expires 15 Aug, Jul-Dec expires 15 Feb)
-    function isGdsPlExpiredOnDate(targetYMD) {
-      const [y, m, d] = targetYMD.split("-").map(Number);
-      // H1 (Jan-Jun) carries up to Aug 15; H2 (Jul-Dec) carries up to Feb 15
-      // If checking current half availability, check if past 45-day grace window of prior half
-      return false;
-    }
-
-    function computeLiveBalances() {
-      const open = appState.openingBalances || {};
-      const used = {
-        CL: 0, EL: 0, HPL: 0, RH: 0, CR: 0,
-        PATERNITY: 0, CCL: 0, MATERNITY: 0,
-        EMERGENCY: 0, PL: 0, EH: 0
-      };
-      let earnedCR = 0;
-      let earnedEH = 0;
-
-      for (const [ymd, entry] of Object.entries(appState.logs || {})) {
-        if (!entry) continue;
-        if (entry.kind === "duty") {
-          if (entry.earnedCR) earnedCR += Number(entry.earnedCR) || 0;
-          if (entry.secondDuty) earnedCR += 1;
-        } else if (entry.kind === "leave") {
-          const lt = entry.leaveType;
-          if (lt === "COMMUTED") {
-            used.HPL += 2;
-          } else if (lt && lt in used) {
-            used[lt] += 1;
-          }
-        }
-      }
-
-      const bal = {};
-      for (const k of Object.keys(used)) {
-        const baseVal = Number(open[k]) || 0;
-        if (k === "CR") {
-          bal[k] = Math.max(0, baseVal + earnedCR - used.CR);
-        } else if (k === "EH") {
-          bal[k] = Math.max(0, baseVal + earnedEH - used.EH);
-        } else {
-          bal[k] = Math.max(0, baseVal - used[k]);
-        }
-      }
-      bal.COMMUTED = Math.floor(bal.HPL / 2);
-      return { bal, used, earnedCR };
-    }
-
-    // =========================================================================
-    // 7. AUTHENTICATION & CLOUD HYDRATION
-    // =========================================================================
-    function toAuthEmails(empId) {
-      const clean = String(empId).trim();
-      return [`${clean}@trichy-hro.app`, `${clean}@trichy-hro.internal`];
-    }
-
-    window.handleSignIn = async function (e) {
-      e.preventDefault();
-      const empId = document.getElementById("signin-empid").value.trim();
-      const pass = document.getElementById("signin-pass").value;
-      const btn = document.getElementById("btn-signin");
-      if (!empId || !pass) return;
-
-      btn.disabled = true;
-      btn.textContent = "Signing In...";
-      try {
-        const emails = toAuthEmails(empId);
-        try {
-          await signInWithEmailAndPassword(fbAuth, emails[0], pass);
-        } catch (err1) {
-          if (err1.code === "auth/invalid-credential" || err1.code === "auth/user-not-found") {
-            await signInWithEmailAndPassword(fbAuth, emails[1], pass);
-          } else {
-            throw err1;
-          }
-        }
-      } catch (err) {
-        console.error(err);
-        showToast("Invalid Employee ID or Password.", true);
-        btn.disabled = false;
-        btn.textContent = "Sign In to Portal";
-      }
-    };
-
-    window.handleSignUp = async function (e) {
-      e.preventDefault();
-      const empId = document.getElementById("signup-empid").value.trim();
-      const name = document.getElementById("signup-name").value.trim();
-      const cadre = document.getElementById("signup-cadre").value;
-      const gender = document.getElementById("signup-gender").value;
-      const pass = document.getElementById("signup-pass").value;
-      const btn = document.getElementById("btn-signup");
-
-      if (!empId || !name || !pass) return;
-
-      btn.disabled = true;
-      btn.textContent = "Verifying Approval...";
-
-      try {
-        let allowed = [...ADMIN_EMP_IDS];
-        let whitelistFetchError = null;
-        try {
-          const wlRes = await fsGetDoc("app_settings/whitelist", false);
-          if (wlRes.exists && Array.isArray(wlRes.data?.allowedEmployees)) {
-            allowed.push(...wlRes.data.allowedEmployees);
-          }
-          const glRes = await fsGetDoc("app_settings/global", false);
-          if (glRes.exists && Array.isArray(glRes.data?.allowedEmployees)) {
-            allowed.push(...glRes.data.allowedEmployees);
-          }
-        } catch (fetchErr) {
-          whitelistFetchError = fetchErr;
-          try {
-            const rawGlobal = localStorage.getItem("trichy_hro_global");
-            if (rawGlobal) {
-              const g = JSON.parse(rawGlobal);
-              if (Array.isArray(g.allowedEmployees)) allowed.push(...g.allowedEmployees);
-            }
-          } catch (_) {}
-        }
-
-        if (!allowed.map(String).includes(empId)) {
-          if (whitelistFetchError) {
-            showToast(`Unable to verify Employee ID (${whitelistFetchError.message}). Check internet or Firestore Rules.`, true);
-          } else {
-            showToast("Registration Blocked: Employee ID is not approved by Admin yet.", true);
-          }
-          btn.disabled = false;
-          btn.textContent = "Verify ID & Create Account";
-          return;
-        }
-
-        btn.textContent = "Creating Account...";
-        const email = `${empId}@trichy-hro.app`;
-        await createUserWithEmailAndPassword(fbAuth, email, pass);
-
-        const defaultDuty = getDutiesForCadre(cadre)[0] || DUTY_CATALOG[0];
-        const initialProfile = {
-          empId,
-          name,
-          cadre,
-          gender,
-          photo: "",
-          defaultUnit: defaultDuty.unit,
-          defaultDutyId: defaultDuty.id,
-          defaultNightGroup: "Set A"
-        };
-
-        const initialBalances = {
-          CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0,
-          PATERNITY: 15, CCL: 730, MATERNITY: 180,
-          EMERGENCY: 5, PL: 10, EH: 0
-        };
-
-        appState.profile = initialProfile;
-        appState.openingBalances = initialBalances;
-        appState.logs = {};
-        saveLocalBackup();
-
-        await fsSetDoc(`staff_records/${empId}`, {
-          profile: appState.profile,
-          openingBalances: appState.openingBalances,
-          logs: {},
-          updatedAt: new Date().toISOString()
-        });
-        showToast("Account created & synced to cloud!");
-      } catch (err) {
-        console.error(err);
-        if (err.code === "auth/email-already-in-use") {
-          showToast("This Employee ID is already registered! Please switch to Sign In.", true);
-          switchAuthMode("signin");
-          document.getElementById("signin-empid").value = empId;
-        } else if (err.code === "auth/weak-password") {
-          showToast("Password must be at least 6 characters.", true);
-        } else {
-          showToast(err.message || "Sign Up failed.", true);
-        }
-        btn.disabled = false;
-        btn.textContent = "Verify ID & Create Account";
-      }
-    };
-
-    window.handleSignOut = async function () {
-      await signOut(fbAuth);
-      location.reload();
-    };
-
-    onAuthStateChanged(fbAuth, async (user) => {
-      if (!user) {
-        document.getElementById("auth-screen").classList.remove("hidden");
-        document.getElementById("app-shell").classList.add("hidden");
-        return;
-      }
-
-      currentUser = user;
-      currentEmpId = (user.email || "").split("@")[0];
-
-      document.getElementById("auth-screen").classList.add("hidden");
-      document.getElementById("app-shell").classList.remove("hidden");
-      document.getElementById("nav-admin-btn").classList.toggle("hidden", !isAdminUser());
-      if (!isAdminUser()) {
-        document.getElementById("bottom-nav").className = "max-w-2xl mx-auto grid grid-cols-5 gap-0.5";
-      }
-
-      // Hydrate offline cache immediately if present, then sync from cloud
-      if (loadLocalBackup()) {
-        updateHeaderUI();
-        renderActiveTab();
-      }
-      await hydrateFromCloud();
-    });
-
-    async function hydrateFromCloud() {
-      setSyncStatus("syncing");
-      try {
-        // 1. Fetch Global Settings & Whitelist
-        const [glRes, wlRes] = await Promise.all([
-          fsGetDoc("app_settings/global", true).catch(() => ({ exists: false })),
-          fsGetDoc("app_settings/whitelist", true).catch(() => ({ exists: false }))
-        ]);
-
-        if (glRes.exists && glRes.data) {
-          globalSettings.cycleStartYMD = glRes.data.cycleStartYMD || globalSettings.cycleStartYMD;
-          globalSettings.holidays = Array.isArray(glRes.data.holidays) ? glRes.data.holidays : [];
-          if (Array.isArray(glRes.data.allowedEmployees)) {
-            globalSettings.allowedEmployees = Array.from(new Set([...ADMIN_EMP_IDS, ...glRes.data.allowedEmployees]));
-          }
-        }
-        if (wlRes.exists && Array.isArray(wlRes.data?.allowedEmployees)) {
-          globalSettings.allowedEmployees = Array.from(
-            new Set([...globalSettings.allowedEmployees, ...wlRes.data.allowedEmployees])
-          );
-        }
-
-        // 2. Fetch Staff Record
-        const staffRes = await fsGetDoc(`staff_records/${currentEmpId}`, true);
-        if (staffRes.exists && staffRes.data) {
-          const d = staffRes.data;
-          if (d.profile) appState.profile = { ...appState.profile, ...d.profile, empId: currentEmpId };
-          if (d.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...d.openingBalances };
-          if (d.logs && typeof d.logs === "object") appState.logs = d.logs;
-        } else {
-          appState.profile.empId = currentEmpId;
-          if (!appState.profile.name) appState.profile.name = currentEmpId;
-        }
-
-        // 3. Fetch Notices
-        const rawNotices = await fsListCollection("notices").catch(() => []);
-        noticesList = rawNotices.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
-
-        saveLocalBackup();
-        setSyncStatus("synced");
-        updateHeaderUI();
-        renderActiveTab();
-      } catch (err) {
-        console.error("Cloud Read Error:", err);
-        if (!navigator.onLine) {
-          setSyncStatus("offline");
-        } else {
-          setSyncStatus("error", "Cloud Read Error");
-          showToast(`Cloud Read Error: ${err.message}`, true);
-        }
-        updateHeaderUI();
-        renderActiveTab();
-      }
-    }
-
-    async function saveStaffStateToCloud() {
-      saveLocalBackup();
-      if (!navigator.onLine) {
-        pendingOfflineSync = true;
-        setSyncStatus("offline");
-        return;
-      }
-      setSyncStatus("syncing");
-      try {
-        await fsSetDoc(
-          `staff_records/${currentEmpId}`,
-          {
-            profile: appState.profile,
-            openingBalances: appState.openingBalances,
-            logs: appState.logs,
-            updatedAt: new Date().toISOString()
-          },
-          ["profile", "openingBalances", "logs", "updatedAt"]
-        );
-        pendingOfflineSync = false;
-        setSyncStatus("synced");
-      } catch (err) {
-        console.error("Cloud Save Error:", err);
-        pendingOfflineSync = true;
-        setSyncStatus("error", "Cloud Save Failed");
-        showToast(`Cloud Save Blocked: ${err.message}`, true);
-      }
-    }
-
-    async function saveGlobalSettingsToCloud() {
-      saveLocalBackup();
-      setSyncStatus("syncing");
-      try {
-        await fsSetDoc("app_settings/global", {
-          cycleStartYMD: globalSettings.cycleStartYMD,
-          allowedEmployees: globalSettings.allowedEmployees,
-          holidays: globalSettings.holidays,
-          updatedAt: new Date().toISOString()
-        });
-        await fsSetDoc("app_settings/whitelist", {
-          allowedEmployees: globalSettings.allowedEmployees,
-          updatedAt: new Date().toISOString()
-        });
-        setSyncStatus("synced");
-      } catch (err) {
-        console.error("Settings Save Error:", err);
-        setSyncStatus("error", "Cloud Save Failed");
-        showToast(`Admin Cloud Save Error: ${err.message}`, true);
-      }
-    }
-
-    function updateHeaderUI() {
-      const p = appState.profile;
-      document.getElementById("header-name").textContent = p.name || currentEmpId;
-      document.getElementById("header-sub").textContent = `ID: ${currentEmpId} • ${p.cadre} (${p.gender})`;
-      const av = document.getElementById("header-avatar");
-      if (p.photo) {
-        av.innerHTML = `<img src="${p.photo}" alt="Avatar" class="w-full h-full object-cover" />`;
-      } else {
-        av.textContent = (p.name || currentEmpId || "U").charAt(0).toUpperCase();
-      }
-    }
-
-    // =========================================================================
-    // 8. TAB NAVIGATION
-    // =========================================================================
-    window.switchTab = function (tab) {
-      activeTab = tab;
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        const isAct = btn.dataset.tab === tab;
-        btn.classList.toggle("text-indigo-600", isAct);
-        btn.classList.toggle("text-slate-400", !isAct);
-      });
-      renderActiveTab();
-    };
-
-    function renderActiveTab() {
-      const main = document.getElementById("main-content");
-      if (activeTab === "calendar") renderCalendarView(main);
-      else if (activeTab === "balances") renderBalancesView(main);
-      else if (activeTab === "holidays") renderHolidaysView(main);
-      else if (activeTab === "notices") renderNoticesView(main);
-      else if (activeTab === "profile") renderProfileView(main);
-      else if (activeTab === "admin" && isAdminUser()) renderAdminView(main);
-    }
-
-    // =========================================================================
-    // 9. CALENDAR VIEW & CURRENT CYCLE SUMMARY
-    // =========================================================================
-    function renderCalendarView(container) {
-      const todayYMD = toYMD(new Date());
-      const cyc = getCycleForDate(todayYMD);
-      const offsUsed = getCycleOffDaysCount(cyc.startYMD, cyc.endYMD);
-
-      // Current Cycle Summary (Day Duties, Night Duties, WO/FNO, Leaves)
-      let cycDayDuties = 0;
-      let cycNightDuties = 0;
-      let cycOffs = 0;
-      let cycLeaves = 0;
-
-      for (const [ymd, entry] of Object.entries(appState.logs || {})) {
-        if (ymd >= cyc.startYMD && ymd <= cyc.endYMD && entry) {
-          if (entry.kind === "duty") {
-            if (entry.dutyType === "Night") cycNightDuties += 1;
-            else cycDayDuties += 1;
-            if (entry.secondDuty) {
-              if (entry.secondDuty.dutyType === "Night") cycNightDuties += 1;
-              else cycDayDuties += 1;
-            }
-          } else if (entry.kind === "off") {
-            cycOffs += 1;
-          } else if (entry.kind === "leave") {
-            cycLeaves += 1;
-          }
-        }
-      }
-
-      const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-      const firstDayIdx = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-      const holidayMap = {};
-      for (const h of globalSettings.holidays || []) {
-        holidayMap[h.date] = h;
-      }
-
-      let cellsHtml = "";
-      for (let i = 0; i < firstDayIdx; i++) {
-        cellsHtml += `<div class="h-14 rounded-2xl bg-slate-50/60"></div>`;
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = `${viewYear}-${pad2(viewMonth + 1)}-${pad2(d)}`;
-        const entry = appState.logs[ymd];
-        const hol = holidayMap[ymd];
-        const isToday = ymd === todayYMD;
-
-        let badgeHtml = "";
-        let cardBg = "bg-white border-slate-200";
-
-        if (entry) {
-          if (entry.kind === "duty") {
-            const isNight = entry.dutyType === "Night";
-            cardBg = isNight ? "bg-indigo-50 border-indigo-200" : "bg-emerald-50 border-emerald-200";
-            badgeHtml = `<span class="mt-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold truncate max-w-full ${
-              isNight ? "bg-indigo-600 text-white" : "bg-emerald-600 text-white"
-            }">${entry.set || entry.unit}${entry.secondDuty ? "+OT" : ""}</span>`;
-          } else if (entry.kind === "off") {
-            cardBg = "bg-amber-50 border-amber-200";
-            badgeHtml = `<span class="mt-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-amber-500 text-white">${entry.offType || "WO"}</span>`;
-          } else if (entry.kind === "rest") {
-            cardBg = "bg-sky-50 border-sky-200";
-            badgeHtml = `<span class="mt-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-sky-600 text-white">REST</span>`;
-          } else if (entry.kind === "leave") {
-            cardBg = "bg-rose-50 border-rose-200";
-            badgeHtml = `<span class="mt-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-rose-600 text-white">${entry.leaveType}</span>`;
-          }
-        } else if (hol) {
-          badgeHtml = `<span class="mt-0.5 px-1 py-0.2 rounded text-[8px] font-bold ${
-            hol.type === "EH" ? "bg-purple-100 text-purple-700" : "bg-orange-100 text-orange-700"
-          }">${hol.type}</span>`;
-        }
-
-        cellsHtml += `
-          <button type="button" onclick="openDateSheet('${ymd}')"
-            class="h-14 p-1 rounded-2xl border ${cardBg} ${isToday ? "ring-2 ring-indigo-600" : ""} flex flex-col items-center justify-start transition active:scale-95">
-            <span class="text-xs font-extrabold ${isToday ? "text-indigo-700" : "text-slate-800"}">${d}</span>
-            ${badgeHtml}
+      <!-- Login / Sign Up Card -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-md space-y-4">
+        <!-- Sign In / Sign Up Tabs -->
+        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
+          <button type="button" id="auth-tab-signin" onclick="switchAuthMode('signin')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-red-800 shadow-sm transition">
+            Sign In
           </button>
-        `;
-      }
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <!-- 28-DAY CYCLE BANNER -->
-          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">28-Day Cycle</p>
-              <p class="text-xs font-bold text-slate-800 mt-0.5">${formatShortDate(cyc.startYMD)} – ${formatShortDate(cyc.endYMD)}</p>
-            </div>
-            <div class="text-right shrink-0">
-              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${
-                offsUsed > 4 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"
-              }">Offs: ${offsUsed} / 4 Days</span>
-            </div>
-          </div>
-
-          <!-- CALENDAR GRID CARD -->
-          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-              <button type="button" onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← Prev</button>
-              <h2 class="text-base font-extrabold text-slate-900">${monthName}</h2>
-              <button type="button" onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Next →</button>
-            </div>
-            <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
-              <span class="text-[10px] font-extrabold text-rose-500">SUN</span>
-              <span class="text-[10px] font-extrabold text-slate-400">MON</span>
-              <span class="text-[10px] font-extrabold text-slate-400">TUE</span>
-              <span class="text-[10px] font-extrabold text-slate-400">WED</span>
-              <span class="text-[10px] font-extrabold text-slate-400">THU</span>
-              <span class="text-[10px] font-extrabold text-slate-400">FRI</span>
-              <span class="text-[10px] font-extrabold text-slate-400">SAT</span>
-            </div>
-            <div class="grid grid-cols-7 gap-1.5">
-              ${cellsHtml}
-            </div>
-          </div>
-
-          <!-- CURRENT CYCLE SUMMARY BOXES -->
-          <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2 px-1">
-              Current Cycle Summary (${cyc.startYMD} to ${cyc.endYMD})
-            </p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                <p class="text-[11px] font-bold text-emerald-700">Day Duties</p>
-                <p class="text-xl font-extrabold text-emerald-900 mt-0.5">${cycDayDuties}</p>
-              </div>
-              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
-                <p class="text-[11px] font-bold text-indigo-700">Night Duties</p>
-                <p class="text-xl font-extrabold text-indigo-900 mt-0.5">${cycNightDuties}</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-                <p class="text-[11px] font-bold text-amber-700">WO / FNO</p>
-                <p class="text-xl font-extrabold text-amber-900 mt-0.5">${cycOffs} <span class="text-xs font-semibold">/ 4</span></p>
-              </div>
-              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
-                <p class="text-[11px] font-bold text-rose-700">Leaves</p>
-                <p class="text-xl font-extrabold text-rose-900 mt-0.5">${cycLeaves}</p>
-              </div>
-            </div>
-          </div>
+          <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition">
+            Sign Up
+          </button>
         </div>
-      `;
-    }
 
-    window.changeMonth = function (delta) {
-      viewMonth += delta;
-      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-      renderCalendarView(document.getElementById("main-content"));
-    };
-
-    // =========================================================================
-    // 10. DATE ACTION SHEET (MARK DUTY, 2ND OT, WO/FNO, SMART LEAVE)
-    // =========================================================================
-    window.modalState = {
-      ymd: "",
-      mode: "duty",
-      unit: "TMO",
-      officiatingMTS: false,
-      dutyId: "",
-      nightGroup: "Set A",
-      addSecondDuty: false,
-      secondUnit: "TMO",
-      secondDutyId: "",
-      offType: "WO",
-      leaveType: "CL"
-    };
-
-    window.openDateSheet = function (ymd) {
-      const p = appState.profile;
-      const existing = appState.logs[ymd];
-      const defaultDuties = getDutiesForCadre(p.cadre, false);
-      const defDuty = defaultDuties.find(d => d.id === p.defaultDutyId) || defaultDuties[0] || DUTY_CATALOG[0];
-
-      window.modalState = {
-        ymd,
-        mode: existing?.kind === "off" ? "off" : existing?.kind === "leave" ? "leave" : "duty",
-        unit: existing?.unit || p.defaultUnit || defDuty.unit,
-        officiatingMTS: Boolean(existing?.officiatingMTS),
-        dutyId: existing?.dutyId || defDuty.id,
-        nightGroup: existing?.nightGroup || p.defaultNightGroup || "Set A",
-        addSecondDuty: Boolean(existing?.secondDuty),
-        secondUnit: existing?.secondDuty?.unit || defDuty.unit,
-        secondDutyId: existing?.secondDuty?.dutyId || defDuty.id,
-        offType: existing?.offType || "WO",
-        leaveType: existing?.leaveType || getAvailableLeaveTypes(p)[0]
-      };
-
-      window.renderDateSheetContent();
-      document.getElementById("date-modal").classList.remove("hidden");
-    };
-
-    window.closeDateSheet = function () {
-      document.getElementById("date-modal").classList.add("hidden");
-    };
-
-    window.renderDateSheetContent = function () {
-      const modalState = window.modalState;
-      const card = document.getElementById("date-modal-card");
-      const p = appState.profile;
-      const ymd = modalState.ymd;
-      const existing = appState.logs[ymd];
-      const hol = (globalSettings.holidays || []).find(h => h.date === ymd);
-      const isRestDay = existing?.kind === "rest";
-
-      let bodyHtml = "";
-
-      if (modalState.mode === "duty") {
-        const cadreDuties = getDutiesForCadre(p.cadre, modalState.officiatingMTS);
-        const unitDuties = cadreDuties.filter(d => d.unit === modalState.unit);
-        const selectedDuty = unitDuties.find(d => d.id === modalState.dutyId) || unitDuties[0];
-        if (selectedDuty) modalState.dutyId = selectedDuty.id;
-
-        const isNight = selectedDuty?.type === "Night";
-        const otDuties = cadreDuties.filter(d => d.unit === modalState.secondUnit);
-        const selectedOtDuty = otDuties.find(d => d.id === modalState.secondDutyId) || otDuties[0];
-        if (selectedOtDuty) modalState.secondDutyId = selectedOtDuty.id;
-
-        bodyHtml = `
-          <div class="space-y-3.5">
-            ${(isRestDay || hol?.type === "EH") ? `
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-                ★ Working on ${isRestDay ? "Rest Day (REST)" : "Effective Holiday (EH)"} automatically credits <strong>+1 CR (Comp-Off)</strong>!
-              </div>
-            ` : ""}
-
-            ${p.cadre === "GDS" ? `
-              <label class="flex items-center justify-between p-3 rounded-2xl bg-indigo-50 border border-indigo-200 cursor-pointer">
-                <div>
-                  <span class="text-xs font-extrabold text-indigo-900 block">Officiating MTS Duty</span>
-                  <span class="text-[11px] text-indigo-700">Unlock MTS shifts, timings & auto-rest rules</span>
-                </div>
-                <input type="checkbox" ${modalState.officiatingMTS ? "checked" : ""}
-                  onchange="modalState.officiatingMTS = this.checked; renderDateSheetContent();"
-                  class="w-5 h-5 accent-indigo-600" />
-              </label>
-            ` : ""}
-
-            <!-- STEP 1: UNIT SELECTION -->
-            <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Step 1: Select Unit (5 Units)</label>
-              <div class="grid grid-cols-5 gap-1.5">
-                ${UNITS.map(u => `
-                  <button type="button" onclick="modalState.unit='${u}'; renderDateSheetContent();"
-                    class="py-2 rounded-xl text-xs font-extrabold border transition ${
-                      modalState.unit === u
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
-                        : "bg-slate-50 text-slate-700 border-slate-200"
-                    }">${u}</button>
-                `).join("")}
-              </div>
-            </div>
-
-            <!-- STEP 2: SET & SHIFT -->
-            <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1">Step 2: Select Set & Duty (${modalState.officiatingMTS ? "Officiating MTS" : p.cadre})</label>
-              ${unitDuties.length === 0 ? `
-                <p class="p-3 rounded-xl bg-amber-50 text-xs font-semibold text-amber-800">
-                  No ${p.cadre} shifts in ${modalState.unit}. (HRO is Counter SA only).
-                </p>
-              ` : `
-                <select onchange="modalState.dutyId=this.value; renderDateSheetContent();"
-                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                  ${unitDuties.map(d => `
-                    <option value="${d.id}" ${d.id === modalState.dutyId ? "selected" : ""}>
-                      ${d.set} • ${d.role} (${d.timing})
-                    </option>
-                  `).join("")}
-                </select>
-              `}
-            </div>
-
-            <!-- NIGHT SET GROUP (SET A / SET B) -->
-            ${isNight ? `
-              <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Night Set Group</label>
-                <div class="grid grid-cols-2 gap-2">
-                  ${["Set A", "Set B"].map(g => `
-                    <button type="button" onclick="modalState.nightGroup='${g}'; renderDateSheetContent();"
-                      class="py-2 rounded-xl text-xs font-extrabold border ${
-                        modalState.nightGroup === g ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200"
-                      }">${g}</button>
-                  `).join("")}
-                </div>
-                ${selectedDuty.autoRest ? `
-                  <p class="text-[11px] text-sky-700 font-semibold mt-1.5">
-                    ℹ Next day (${addDaysYMD(ymd, 1)}) will automatically be marked as <strong>REST</strong>.
-                  </p>
-                ` : `
-                  <p class="text-[11px] text-slate-500 font-medium mt-1.5">
-                    Daily night shift — no automatic rest day on D+1.
-                  </p>
-                `}
-              </div>
-            ` : ""}
-
-            <!-- 2ND OVERTIME DUTY (+1 CR) -->
-            <div class="pt-2 border-t border-slate-100">
-              <label class="flex items-center justify-between cursor-pointer">
-                <span class="text-xs font-extrabold text-slate-800">+ Add 2nd Overtime Duty (+1 CR)</span>
-                <input type="checkbox" ${modalState.addSecondDuty ? "checked" : ""}
-                  onchange="modalState.addSecondDuty = this.checked; renderDateSheetContent();"
-                  class="w-4 h-4 accent-indigo-600" />
-              </label>
-              ${modalState.addSecondDuty ? `
-                <div class="mt-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <select onchange="modalState.secondUnit=this.value; renderDateSheetContent();"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                    ${UNITS.map(u => `<option value="${u}" ${u === modalState.secondUnit ? "selected" : ""}>Unit: ${u}</option>`).join("")}
-                  </select>
-                  <select onchange="modalState.secondDutyId=this.value;"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                    ${otDuties.map(d => `<option value="${d.id}" ${d.id === modalState.secondDutyId ? "selected" : ""}>${d.set} • ${d.role} (${d.timing})</option>`).join("")}
-                  </select>
-                </div>
-              ` : ""}
-            </div>
-
-            <button type="button" onclick="saveDateEntry()"
-              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">
-              Save Duty Entry
-            </button>
+        <!-- Sign In Form -->
+        <form id="signin-form" onsubmit="handleSignInSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Employee ID</label>
+            <input type="text" id="signin-empid" required placeholder="e.g. 10295777" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-red-700" />
           </div>
-        `;
-      } else if (modalState.mode === "off") {
-        bodyHtml = `
-          <div class="space-y-3.5">
-            <p class="text-xs text-slate-600 font-medium">
-              Every 28-day cycle includes <strong>4 flexible off-days</strong>:
-            </p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="modalState.offType='WO'; renderDateSheetContent();"
-                class="p-3 rounded-2xl border text-left ${
-                  modalState.offType === "WO" ? "bg-amber-50 border-amber-500 ring-1 ring-amber-500" : "bg-white border-slate-200"
-                }">
-                <span class="block text-sm font-extrabold text-slate-900">WO (1 Day)</span>
-                <span class="text-[11px] text-slate-500">Weekly Off on ${ymd}</span>
-              </button>
-              <button type="button" onclick="modalState.offType='FNO'; renderDateSheetContent();"
-                class="p-3 rounded-2xl border text-left ${
-                  modalState.offType === "FNO" ? "bg-amber-50 border-amber-500 ring-1 ring-amber-500" : "bg-white border-slate-200"
-                }">
-                <span class="block text-sm font-extrabold text-slate-900">FNO (2 Days)</span>
-                <span class="text-[11px] text-slate-500">${ymd} & ${addDaysYMD(ymd, 1)}</span>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[11px] font-bold text-slate-600">Password</label>
+              <button type="button" onclick="showForgotPasswordNotice()" class="text-[11px] font-bold text-red-700 hover:underline">
+                Forgot Password?
               </button>
             </div>
-            <button type="button" onclick="saveDateEntry()"
-              class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md">
-              Confirm ${modalState.offType} Off-Day
-            </button>
-          </div>
-        `;
-      } else if (modalState.mode === "leave") {
-        const { bal } = computeLiveBalances();
-        let availLeaves = getAvailableLeaveTypes(p);
-
-        // Rule 4.3: On an Effective Holiday (EH), ONLY the EH leave option is shown
-        if (hol?.type === "EH") {
-          availLeaves = ["EH"];
-          modalState.leaveType = "EH";
-        }
-
-        const optionsHtml = availLeaves.map(lt => {
-          const meta = LEAVE_META[lt];
-          const count = bal[lt] ?? 0;
-          const isRHBlocked = lt === "RH" && hol?.type !== "RH";
-          const isZero = count <= 0 && hol?.type !== "EH";
-          const disabled = isRHBlocked || isZero;
-          const reason = isRHBlocked ? "Not an RH Date" : isZero ? "0 Balance" : `${count} avail`;
-
-          return `
-            <button type="button" ${disabled ? "disabled" : ""}
-              onclick="modalState.leaveType='${lt}'; renderDateSheetContent();"
-              class="p-2.5 rounded-2xl border text-left flex items-center justify-between transition ${
-                disabled
-                  ? "bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed"
-                  : modalState.leaveType === lt
-                  ? "bg-rose-50 border-rose-500 ring-1 ring-rose-500"
-                  : "bg-white border-slate-200 hover:border-slate-300"
-              }">
-              <span class="text-xs font-extrabold text-slate-800">${meta.short}</span>
-              <span class="text-[10px] font-bold ${disabled ? "text-slate-400" : "text-rose-700"}">${reason}</span>
-            </button>
-          `;
-        }).join("");
-
-        bodyHtml = `
-          <div class="space-y-3.5">
-            ${hol ? `
-              <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800">
-                Holiday Date: ${hol.name} (${hol.type})
-              </div>
-            ` : ""}
-            <div class="grid grid-cols-2 gap-2">
-              ${optionsHtml}
+            <div class="relative">
+              <input type="password" id="signin-pass" required placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-red-700" />
+              <button type="button" onclick="togglePasswordVisibility('signin-pass', 'signin-eye-icon')" title="Show/Hide Password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800">
+                <i id="signin-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
             </div>
-            <button type="button" onclick="saveDateEntry()"
-              class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md">
-              Apply ${LEAVE_META[modalState.leaveType]?.short || modalState.leaveType} Leave
-            </button>
           </div>
-        `;
-      }
 
-      card.innerHTML = `
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <p class="text-[11px] font-bold uppercase text-indigo-600">Manage Date</p>
-            <h3 class="text-base font-extrabold text-slate-900">${formatShortDate(ymd)}</h3>
+          <!-- Forgot Password Message Box -->
+          <div id="forgot-pass-banner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-extrabold">Password Reset</div>
+              <p class="text-[11px] mt-0.5">Please <strong>contact Admin</strong> to reset or verify your Employee ID credentials.</p>
+            </div>
           </div>
-          <button type="button" onclick="closeDateSheet()" class="p-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
-        </div>
 
-        <!-- ACTION MODE SWITCHER -->
-        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-2xl my-3.5">
-          <button type="button" onclick="modalState.mode='duty'; renderDateSheetContent();"
-            class="py-1.5 text-xs font-extrabold rounded-xl ${modalState.mode === "duty" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}">Mark Duty</button>
-          <button type="button" onclick="modalState.mode='off'; renderDateSheetContent();"
-            class="py-1.5 text-xs font-extrabold rounded-xl ${modalState.mode === "off" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}">WO / FNO</button>
-          <button type="button" onclick="modalState.mode='leave'; renderDateSheetContent();"
-            class="py-1.5 text-xs font-extrabold rounded-xl ${modalState.mode === "leave" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"}">Apply Leave</button>
-        </div>
-
-        ${bodyHtml}
-
-        ${existing ? `
-          <button type="button" onclick="clearDateEntry('${ymd}')"
-            class="w-full mt-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-rose-600 font-bold text-xs">
-            Clear Entry for This Date
+          <button type="submit" id="signin-btn" class="w-full py-3 rounded-2xl post-gradient text-white font-extrabold text-xs shadow-md tap-scale transition">
+            Sign In
           </button>
-        ` : ""}
-      `;
-    }
+        </form>
 
-    window.saveDateEntry = async function () {
-      const modalState = window.modalState;
-      const ymd = modalState.ymd;
-      const p = appState.profile;
-      const existing = appState.logs[ymd];
-      const hol = (globalSettings.holidays || []).find(h => h.date === ymd);
-
-      if (modalState.mode === "duty") {
-        const cadreDuties = getDutiesForCadre(p.cadre, modalState.officiatingMTS);
-        const duty = cadreDuties.find(d => d.id === modalState.dutyId);
-        if (!duty) {
-          showToast("Please select a valid duty.", true);
-          return;
-        }
-        const earnedCR = (existing?.kind === "rest" || hol?.type === "EH") ? 1 : 0;
-        let secondDutyObj = null;
-        if (modalState.addSecondDuty) {
-          const otDuty = cadreDuties.find(d => d.id === modalState.secondDutyId);
-          if (otDuty) {
-            secondDutyObj = {
-              dutyId: otDuty.id,
-              unit: otDuty.unit,
-              set: otDuty.set,
-              role: otDuty.role,
-              timing: otDuty.timing,
-              dutyType: otDuty.type
-            };
-          }
-        }
-
-        appState.logs[ymd] = {
-          kind: "duty",
-          dutyId: duty.id,
-          unit: duty.unit,
-          set: duty.set,
-          role: duty.role,
-          timing: duty.timing,
-          dutyType: duty.type,
-          nightGroup: duty.type === "Night" ? modalState.nightGroup : null,
-          officiatingMTS: modalState.officiatingMTS,
-          earnedCR,
-          secondDuty: secondDutyObj
-        };
-
-        // Night Set Auto-Rest Rule (D + 1 = REST) — applies to SA, MTS, and GDS Officiating MTS
-        if (duty.autoRest) {
-          const nextDay = addDaysYMD(ymd, 1);
-          if (!appState.logs[nextDay] || appState.logs[nextDay].kind === "rest") {
-            appState.logs[nextDay] = { kind: "rest", fromNight: ymd };
-          }
-        }
-      } else if (modalState.mode === "off") {
-        const cyc = getCycleForDate(ymd);
-        const currentOffs = getCycleOffDaysCount(cyc.startYMD, cyc.endYMD);
-        const needed = modalState.offType === "FNO" ? 2 : 1;
-        if (currentOffs + needed > 4) {
-          showToast("Warning: Exceeds 4 off-days in this 28-day cycle.", true);
-        }
-        appState.logs[ymd] = { kind: "off", offType: modalState.offType };
-        if (modalState.offType === "FNO") {
-          const nextDay = addDaysYMD(ymd, 1);
-          appState.logs[nextDay] = { kind: "off", offType: "FNO" };
-        }
-      } else if (modalState.mode === "leave") {
-        const lt = modalState.leaveType;
-        if (lt === "RH" && hol?.type !== "RH") {
-          showToast("RH can only be applied on Admin-added RH dates.", true);
-          return;
-        }
-        appState.logs[ymd] = { kind: "leave", leaveType: lt };
-      }
-
-      closeDateSheet();
-      renderCalendarView(document.getElementById("main-content"));
-      await saveStaffStateToCloud();
-      showToast("Saved & synced to cloud!");
-    };
-
-    window.clearDateEntry = async function (ymd) {
-      delete appState.logs[ymd];
-      closeDateSheet();
-      renderCalendarView(document.getElementById("main-content"));
-      await saveStaffStateToCloud();
-      showToast("Entry cleared.");
-    };
-
-    // =========================================================================
-    // 11. BALANCES VIEW (READ-ONLY LIVE WALLET)
-    // =========================================================================
-    function renderBalancesView(container) {
-      const p = appState.profile;
-      const { bal, used, earnedCR } = computeLiveBalances();
-      const types = getAvailableLeaveTypes(p);
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base font-extrabold text-slate-900">Leave & Comp-Off Wallet</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Live balance for ${p.cadre} (${p.gender})</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold">+${earnedCR} CR Earned</span>
-            </div>
-            <p class="text-[11px] text-indigo-600 font-semibold mt-2">
-              ℹ To edit initial opening balances, open the <strong>Profile</strong> tab.
-            </p>
-            ${p.cadre === "GDS" ? `
-              <p class="text-[11px] text-amber-700 font-semibold mt-1">
-                • GDS Paid Leave (10 days / 6 months): H1 (Jan–Jun) expires 15 Aug; H2 (Jul–Dec) expires 15 Feb.
-              </p>
-            ` : ""}
+        <!-- Sign Up Form (Only Admin-Approved Employee IDs) -->
+        <form id="signup-form" onsubmit="handleSignUpSubmit(event)" class="hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            Only Employee IDs <strong>pre-approved by Admin</strong> can complete registration.
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            ${types.map(lt => {
-              const meta = LEAVE_META[lt];
-              const avail = bal[lt] ?? 0;
-              const u = lt === "COMMUTED" ? Math.floor((used.HPL || 0) / 2) : (used[lt] || 0);
-              return `
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-                  <p class="text-xs font-bold text-slate-500">${meta.label}</p>
-                  <p class="text-2xl font-extrabold text-slate-900 mt-1">${avail}</p>
-                  <p class="text-[11px] text-slate-400 font-semibold mt-1">Used: ${u} days</p>
-                </div>
-              `;
-            }).join("")}
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Employee ID (Admin Approved)</label>
+            <input type="text" id="signup-empid" required placeholder="Enter Approved Employee ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
           </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 12. HOLIDAYS VIEW
-    // =========================================================================
-    function renderHolidaysView(container) {
-      const holidays = [...(globalSettings.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs">
-            <h2 class="text-base font-extrabold text-slate-900">Trichy HRO Holidays (RH & EH)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Official Restricted & Effective Holidays published by Admin</p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Official Full Name</label>
+            <input type="text" id="signup-name" required placeholder="e.g. R. Senthilnathan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
           </div>
-
-          ${holidays.length === 0 ? `
-            <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center">
-              <p class="text-sm font-bold text-slate-500">No holidays added yet.</p>
-            </div>
-          ` : `
-            <div class="space-y-2.5">
-              ${holidays.map(h => `
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-                  <div>
-                    <p class="text-sm font-extrabold text-slate-900">${h.name}</p>
-                    <p class="text-xs text-slate-500 font-semibold mt-0.5">${formatShortDate(h.date)}</p>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${
-                    h.type === "EH" ? "bg-purple-100 text-purple-800" : "bg-orange-100 text-orange-800"
-                  }">${h.type}</span>
-                </div>
-              `).join("")}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 13. NOTICES VIEW
-    // =========================================================================
-    function renderNoticesView(container) {
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs">
-            <h2 class="text-base font-extrabold text-slate-900">Official HRO Notices</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Circulars, roster updates & announcements</p>
-          </div>
-
-          ${noticesList.length === 0 ? `
-            <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center">
-              <p class="text-sm font-bold text-slate-500">No notices posted yet.</p>
-            </div>
-          ` : `
-            <div class="space-y-3">
-              ${noticesList.map(n => `
-                <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs">
-                  <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${
-                      n.priority === "Important" ? "bg-rose-100 text-rose-700" : "bg-indigo-100 text-indigo-700"
-                    }">${n.priority || "General"}</span>
-                    <span class="text-[11px] text-slate-400 font-semibold">${(n.createdAt || "").slice(0, 10)}</span>
-                  </div>
-                  <h3 class="text-sm font-extrabold text-slate-900">${n.title}</h3>
-                  <p class="text-xs text-slate-600 whitespace-pre-line mt-1.5 leading-relaxed">${n.message}</p>
-                </div>
-              `).join("")}
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 14. PROFILE VIEW (PHOTO, CADRE, GENDER, DEFAULT DUTY, OPENING BALANCES)
-    // =========================================================================
-    function renderProfileView(container) {
-      const p = appState.profile;
-      const cadreDuties = getDutiesForCadre(p.cadre, false);
-      const unitDuties = cadreDuties.filter(d => d.unit === p.defaultUnit);
-      const selectedDef = unitDuties.find(d => d.id === p.defaultDutyId) || unitDuties[0] || cadreDuties[0];
-      const leaveKeys = getAvailableLeaveTypes(p).filter(k => k !== "COMMUTED");
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <!-- PROFILE CARD -->
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xl overflow-hidden shrink-0 border border-indigo-200">
-                ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : (p.name || currentEmpId).charAt(0).toUpperCase()}
-              </div>
-              <div class="space-y-1.5">
-                <p class="text-sm font-extrabold text-slate-900">ID: ${currentEmpId}</p>
-                <div class="flex items-center gap-2">
-                  <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
-                    Upload Photo
-                    <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
-                  </label>
-                  ${p.photo ? `<button type="button" onclick="removeProfilePhoto()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Remove</button>` : ""}
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-                <input id="prof-name" type="text" value="${p.name || ""}"
-                  oninput="appState.profile.name = this.value"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Cadre</label>
-                <select id="prof-cadre" onchange="handleCadreOrGenderChange('cadre', this.value)"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
-                  <option value="SA" ${p.cadre === "SA" ? "selected" : ""}>SA</option>
-                  <option value="MTS" ${p.cadre === "MTS" ? "selected" : ""}>MTS</option>
-                  <option value="GDS" ${p.cadre === "GDS" ? "selected" : ""}>GDS</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Gender</label>
-                <select id="prof-gender" onchange="handleCadreOrGenderChange('gender', this.value)"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
-                  <option value="Male" ${String(p.gender).toLowerCase() === "male" ? "selected" : ""}>Male</option>
-                  <option value="Female" ${String(p.gender).toLowerCase() === "female" ? "selected" : ""}>Female</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- DEFAULT DUTY SET -->
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">Default Duty Set</h3>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Default Unit</label>
-                <select onchange="handleDefaultUnitChange(this.value)"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                  ${UNITS.map(u => `<option value="${u}" ${u === p.defaultUnit ? "selected" : ""}>${u}</option>`).join("")}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Night Set Group</label>
-                <select onchange="appState.profile.defaultNightGroup = this.value"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                  <option value="Set A" ${p.defaultNightGroup === "Set A" ? "selected" : ""}>Set A</option>
-                  <option value="Set B" ${p.defaultNightGroup === "Set B" ? "selected" : ""}>Set B</option>
-                </select>
-              </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cadre</label>
+              <select id="signup-cadre" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="SA">SA</option>
+                <option value="MTS">MTS</option>
+                <option value="GDS">GDS</option>
+              </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Default Shift & Timing</label>
-              <select onchange="appState.profile.defaultDutyId = this.value"
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                ${(unitDuties.length ? unitDuties : cadreDuties).map(d => `
-                  <option value="${d.id}" ${d.id === selectedDef?.id ? "selected" : ""}>${d.set} • ${d.role} (${d.timing})</option>
-                `).join("")}
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Gender</label>
+              <select id="signup-gender" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
               </select>
             </div>
           </div>
-
-          <!-- INITIAL OPENING LEAVE BALANCES -->
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">Initial Opening Leave Balances</h3>
-            <div class="grid grid-cols-2 gap-3">
-              ${leaveKeys.map(k => `
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">${LEAVE_META[k].label}</label>
-                  <input type="number" min="0" step="0.5"
-                    value="${appState.openingBalances[k] ?? LEAVE_META[k].defaultOpen}"
-                    onchange="appState.openingBalances['${k}'] = Number(this.value) || 0"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <button type="button" onclick="saveProfileChanges()"
-            class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25">
-            Save Profile & Sync to Cloud
-          </button>
-        </div>
-      `;
-    }
-
-    window.handleCadreOrGenderChange = function (field, val) {
-      appState.profile[field] = val;
-      if (field === "cadre") {
-        const duties = getDutiesForCadre(val, false);
-        if (duties.length) {
-          appState.profile.defaultUnit = duties[0].unit;
-          appState.profile.defaultDutyId = duties[0].id;
-        }
-      }
-      updateHeaderUI();
-      renderProfileView(document.getElementById("main-content"));
-    };
-
-    window.handleDefaultUnitChange = function (unit) {
-      appState.profile.defaultUnit = unit;
-      const duties = getDutiesForCadre(appState.profile.cadre, false).filter(d => d.unit === unit);
-      if (duties.length) appState.profile.defaultDutyId = duties[0].id;
-      renderProfileView(document.getElementById("main-content"));
-    };
-
-    window.handlePhotoUpload = function (e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const size = 180;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          appState.profile.photo = canvas.toDataURL("image/jpeg", 0.78);
-          updateHeaderUI();
-          renderProfileView(document.getElementById("main-content"));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.removeProfilePhoto = function () {
-      appState.profile.photo = "";
-      updateHeaderUI();
-      renderProfileView(document.getElementById("main-content"));
-    };
-
-    window.saveProfileChanges = async function () {
-      const nameInp = document.getElementById("prof-name");
-      if (nameInp) appState.profile.name = nameInp.value.trim() || currentEmpId;
-      updateHeaderUI();
-      await saveStaffStateToCloud();
-      showToast("Profile & balances saved to cloud!");
-    };
-
-    // =========================================================================
-    // 15. ADMIN CONSOLE (HOLIDAYS, WHITELIST, CYCLE START, NOTICES, STAFF INSPECTOR)
-    // =========================================================================
-    async function renderAdminView(container) {
-      const editNotice = editingNoticeId ? noticesList.find(n => n.id === editingNoticeId) : null;
-
-      container.innerHTML = `
-        <div class="space-y-4 animate-in">
-          <!-- 1. 28-DAY CYCLE START DATE -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-2.5">
-            <h3 class="text-sm font-extrabold text-slate-900">1. 28-Day Cycle Start Date</h3>
-            <div class="flex gap-2">
-              <input id="admin-cycle-date" type="date" value="${globalSettings.cycleStartYMD}"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-              <button type="button" onclick="adminUpdateCycleDate()"
-                class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Update</button>
-            </div>
-          </div>
-
-          <!-- 2. APPROVE NEW EMPLOYEE IDS -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">2. Approve New Staff Employee IDs</h3>
-            <div class="flex gap-2">
-              <input id="admin-new-empid" type="text" placeholder="Enter Employee ID"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-              <button type="button" onclick="adminApproveEmpId()"
-                class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Approve</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${globalSettings.allowedEmployees.map(id => `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-800">
-                  ${id}
-                  ${ADMIN_EMP_IDS.includes(id) ? "" : `<button type="button" onclick="adminRemoveEmpId('${id}')" class="text-rose-600 font-extrabold">×</button>`}
-                </span>
-              `).join("")}
-            </div>
-          </div>
-
-          <!-- 3. MANAGE HOLIDAYS (RH & EH) -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">3. Add / Manage Holidays (RH & EH)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="admin-hol-date" type="date" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-              <input id="admin-hol-name" type="text" placeholder="Holiday Name" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-              <select id="admin-hol-type" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                <option value="RH">RH (Restricted Holiday)</option>
-                <option value="EH">EH (Effective Holiday)</option>
-              </select>
-            </div>
-            <button type="button" onclick="adminAddHoliday()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add Holiday</button>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto">
-              ${(globalSettings.holidays || []).map((h, idx) => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                  <span><strong>${h.date}</strong> • ${h.name} (${h.type})</span>
-                  <button type="button" onclick="adminDeleteHoliday(${idx})" class="text-rose-600 font-bold">Delete</button>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <!-- 4. POST / EDIT / DELETE NOTICES -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">${editNotice ? "4. Edit Notice" : "4. Post Official Notice"}</h3>
-            <input id="admin-notice-title" type="text" placeholder="Notice Title" value="${editNotice ? editNotice.title.replace(/"/g, "&quot;") : ""}"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-            <select id="admin-notice-prio" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-              <option value="Important" ${editNotice?.priority === "Important" ? "selected" : ""}>Important</option>
-              <option value="General" ${editNotice?.priority === "General" ? "selected" : ""}>General</option>
-            </select>
-            <textarea id="admin-notice-msg" rows="3" placeholder="Notice message..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium">${editNotice ? editNotice.message : ""}</textarea>
-            <div class="flex gap-2">
-              <button type="button" onclick="adminSaveNotice()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                ${editNotice ? "Update Notice" : "Publish Notice"}
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Create Password (min 6 chars)</label>
+            <div class="relative">
+              <input type="password" id="signup-pass" required minlength="6" placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <button type="button" onclick="togglePasswordVisibility('signup-pass', 'signup-eye-icon')" title="Show/Hide Password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800">
+                <i id="signup-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
               </button>
-              ${editNotice ? `<button type="button" onclick="editingNoticeId=null; renderAdminView(document.getElementById('main-content'));" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>` : ""}
-            </div>
-
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              ${noticesList.map((n, idx) => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-slate-900 truncate">${n.title}</p>
-                    <p class="text-[10px] text-slate-500">${n.priority || "General"}</p>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="adminStartEditNotice(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-bold">Edit</button>
-                    <button type="button" onclick="adminDeleteNotice(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">Del</button>
-                  </div>
-                </div>
-              `).join("")}
             </div>
           </div>
+          <button type="submit" id="signup-btn" class="w-full py-3 rounded-2xl post-gradient text-white font-extrabold text-xs shadow-md tap-scale transition">
+            Verify Approval & Sign Up
+          </button>
+        </form>
+      </div>
+    </main>
 
-          <!-- 5. REGISTERED STAFF DIRECTORY & INSPECTOR -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-slate-900">5. Registered Staff Details</h3>
-              <button type="button" onclick="loadAllStaffDirectory()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Load Staff</button>
+    <!-- =====================================================================
+         SECTION 2: MAIN APPLICATION VIEWS (5 TABS + ADMIN 6TH TAB)
+    ====================================================================== -->
+    <main id="main-app" class="hidden flex-1 pb-24 overflow-y-auto no-scrollbar">
+
+      <!-- TAB 1: CALENDAR -->
+      <section id="view-calendar" class="p-3.5 space-y-3">
+        <!-- Staff Quick Card -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="cal-avatar-box" class="w-10 h-10 rounded-full bg-red-800 text-white font-extrabold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+              SA
             </div>
-            <div id="admin-staff-list" class="space-y-2">
-              ${allStaffCache.length === 0 ? `<p class="text-xs text-slate-400">Tap "Load Staff" to view all registered employees.</p>` : renderStaffDirectoryCards()}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="cal-staff-name" class="font-extrabold text-sm text-slate-900 truncate">Staff Member</h2>
+                <span id="cal-cadre-badge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-50 text-red-800 shrink-0">SA</span>
+              </div>
+              <p id="cal-staff-meta" class="text-[11px] font-medium text-slate-500 truncate">TMO • TMO/1 • Set A</p>
             </div>
+          </div>
+          <button type="button" onclick="switchNavTab('profile')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-1.5 rounded-xl shrink-0">
+            Profile
+          </button>
+        </div>
+
+        <!-- 28-Day Cycle Quota Card -->
+        <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycle (4 Flexible Off-Days)</span>
+              <div id="cycle-date-range" class="text-xs font-extrabold text-slate-800 mt-0.5">--</div>
+            </div>
+            <span id="cycle-quota-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-red-900">
+              0/4 Off-Days
+            </span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1">
+            Not fixed • Take <strong>WO (1d)</strong> or <strong>FNO (2d)</strong> in any combination totaling 4 days (`2 FNOs`, `1 FNO + 2 WOs`, or `4 WOs`).
+          </p>
+        </div>
+
+        <!-- Monthly Calendar Grid -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <button type="button" onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 tap-scale">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center">
+              <h3 id="cal-month-title" class="font-extrabold text-sm text-slate-900">December 2026</h3>
+              <p class="text-[10px] text-slate-500">Tap any date to Mark Duty, Off or Apply Leave</p>
+            </div>
+            <button type="button" onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 tap-scale">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+            <div class="text-[10px] font-extrabold text-red-700">SUN</div>
+            <div class="text-[10px] font-extrabold text-slate-400">MON</div>
+            <div class="text-[10px] font-extrabold text-slate-400">TUE</div>
+            <div class="text-[10px] font-extrabold text-slate-400">WED</div>
+            <div class="text-[10px] font-extrabold text-slate-400">THU</div>
+            <div class="text-[10px] font-extrabold text-slate-400">FRI</div>
+            <div class="text-[10px] font-extrabold text-slate-400">SAT</div>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+
+          <!-- Color Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 mt-3 pt-2.5 border-t border-slate-100 text-[10px] font-semibold text-slate-600">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600"></span>Day</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-700"></span>Night</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-300"></span>REST</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span>FNO</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-teal-600"></span>WO</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-purple-600"></span>EH</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-cyan-600"></span>RH</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-600"></span>Leave</span>
           </div>
         </div>
-      `;
-    }
 
-    window.adminUpdateCycleDate = async function () {
-      const val = document.getElementById("admin-cycle-date").value;
-      if (!val) return;
-      globalSettings.cycleStartYMD = val;
-      await saveGlobalSettingsToCloud();
-      showToast("28-Day Cycle Start Date updated!");
-    };
+        <!-- Monthly Summary Counters -->
+        <div id="monthly-summary-grid" class="grid grid-cols-4 gap-1.5"></div>
+      </section>
 
-    window.adminApproveEmpId = async function () {
-      const inp = document.getElementById("admin-new-empid");
-      const id = inp.value.trim();
-      if (!id) return;
-      if (!globalSettings.allowedEmployees.includes(id)) {
-        globalSettings.allowedEmployees.push(id);
-        await saveGlobalSettingsToCloud();
-        showToast(`Employee ID ${id} approved!`);
-      }
-      renderAdminView(document.getElementById("main-content"));
-    };
-
-    window.adminRemoveEmpId = async function (id) {
-      globalSettings.allowedEmployees = globalSettings.allowedEmployees.filter(x => x !== id);
-      await saveGlobalSettingsToCloud();
-      renderAdminView(document.getElementById("main-content"));
-    };
-
-    window.adminAddHoliday = async function () {
-      const date = document.getElementById("admin-hol-date").value;
-      const name = document.getElementById("admin-hol-name").value.trim();
-      const type = document.getElementById("admin-hol-type").value;
-      if (!date || !name) {
-        showToast("Enter holiday date and name.", true);
-        return;
-      }
-      globalSettings.holidays.push({ id: `hol_${Date.now()}`, date, name, type });
-      await saveGlobalSettingsToCloud();
-      showToast("Holiday added!");
-      renderAdminView(document.getElementById("main-content"));
-    };
-
-    window.adminDeleteHoliday = async function (idx) {
-      globalSettings.holidays.splice(idx, 1);
-      await saveGlobalSettingsToCloud();
-      renderAdminView(document.getElementById("main-content"));
-    };
-
-    window.adminStartEditNotice = function (idx) {
-      const n = noticesList[idx];
-      if (!n) return;
-      editingNoticeId = n.id;
-      renderAdminView(document.getElementById("main-content"));
-      document.getElementById("admin-notice-title")?.focus();
-      showToast("Editing notice — update and click Update Notice.");
-    };
-
-    window.adminSaveNotice = async function () {
-      const title = document.getElementById("admin-notice-title").value.trim();
-      const priority = document.getElementById("admin-notice-prio").value;
-      const message = document.getElementById("admin-notice-msg").value.trim();
-      if (!title || !message) {
-        showToast("Title and message are required.", true);
-        return;
-      }
-
-      const id = editingNoticeId || `notice_${Date.now()}`;
-      const payload = {
-        title,
-        priority,
-        message,
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        await fsSetDoc(`notices/${id}`, payload);
-        if (editingNoticeId) {
-          const i = noticesList.findIndex(x => x.id === editingNoticeId);
-          if (i >= 0) noticesList[i] = { id, ...payload };
-        } else {
-          noticesList.unshift({ id, ...payload });
-        }
-        editingNoticeId = null;
-        saveLocalBackup();
-        document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
-        showToast("Notice saved to cloud!");
-        renderAdminView(document.getElementById("main-content"));
-      } catch (err) {
-        showToast(`Notice Save Error: ${err.message}`, true);
-      }
-    };
-
-    window.adminDeleteNotice = async function (idx) {
-      const n = noticesList[idx];
-      if (!n) return;
-      try {
-        await fsDeleteDoc(`notices/${n.id}`);
-        noticesList.splice(idx, 1);
-        if (editingNoticeId === n.id) editingNoticeId = null;
-        saveLocalBackup();
-        document.getElementById("notice-badge").classList.toggle("hidden", noticesList.length === 0);
-        showToast("Notice deleted.");
-        renderAdminView(document.getElementById("main-content"));
-      } catch (err) {
-        showToast(`Delete Error: ${err.message}`, true);
-      }
-    };
-
-    window.loadAllStaffDirectory = async function () {
-      const listEl = document.getElementById("admin-staff-list");
-      listEl.innerHTML = `<p class="text-xs text-slate-500">Loading staff records from cloud...</p>`;
-      try {
-        allStaffCache = await fsListCollection("staff_records");
-        listEl.innerHTML = renderStaffDirectoryCards();
-      } catch (err) {
-        listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">Error: ${err.message}</p>`;
-      }
-    };
-
-    function renderStaffDirectoryCards() {
-      return allStaffCache.map((st, idx) => {
-        const p = st.profile || {};
-        return `
-          <button type="button" onclick="inspectStaffRecord(${idx})"
-            class="w-full p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 flex items-center justify-between text-left">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center overflow-hidden">
-                ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : (p.name || st.id).charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">${p.name || st.id}</p>
-                <p class="text-[11px] text-slate-500">ID: ${st.id} • ${p.cadre || "SA"} • ${p.gender || "Male"}</p>
-              </div>
-            </div>
-            <span class="text-xs font-bold text-indigo-600">View →</span>
+      <!-- TAB 2: BALANCES (READ-ONLY LIVE WALLET) -->
+      <section id="view-balances" class="hidden p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">Leave Balances</h2>
+            <p class="text-[11px] text-slate-500">Live wallet • Initial balances can only be edited in Profile</p>
+          </div>
+          <button type="button" onclick="switchNavTab('profile')" class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-1.5 rounded-xl">
+            Profile →
           </button>
-        `;
-      }).join("");
-    }
+        </div>
 
-    window.inspectStaffRecord = function (idx) {
-      const st = allStaffCache[idx];
-      if (!st) return;
-      const p = st.profile || {};
-      const open = st.openingBalances || {};
-      const logEntries = Object.entries(st.logs || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 15);
+        <div id="balances-cards-grid" class="grid grid-cols-2 gap-2.5"></div>
 
-      const card = document.getElementById("staff-modal-card");
-      card.innerHTML = `
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <!-- GDS 6-Month Paid Leave (10 days) & 45-Day Expiry Info -->
+        <div id="gds-pl-info-card" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-1 text-xs text-amber-950">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <i data-lucide="clock-alert" class="w-4 h-4 text-amber-700"></i>
+            GDS 6-Month Paid Leave (10 Days) & 45-Day Expiry
+          </div>
+          <p class="text-[11px] leading-relaxed">
+            GDS receives <strong>10 days Paid Leave (PL) per 6 months</strong> (Jan–Jun & Jul–Dec), which <strong>expires 45 days after the 6-month period ends</strong> (<strong>15 Aug</strong> for H1 and <strong>15 Feb</strong> for H2), plus <strong>5 days Emergency Leave</strong>.
+          </p>
+        </div>
+
+        <!-- Comp-Off (CR) Earned Log -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-extrabold text-slate-800">Comp-Off (CR) Log (+1 on Rest / EH / 2nd OT Duty)</h3>
+            <span id="cr-total-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">0 CR</span>
+          </div>
+          <div id="compoff-log-list" class="space-y-1.5 text-[11px] text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HOLIDAYS (EH & RH — ADMIN MANAGED) -->
+      <section id="view-holidays" class="hidden p-3.5 space-y-3.5">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900">Holidays (EH & RH)</h2>
+          <p class="text-[11px] text-slate-500">Added by Admin</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold text-purple-800 uppercase tracking-wide">Effective Holidays (EH)</h3>
+          <div id="eh-holiday-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold text-cyan-800 uppercase tracking-wide">Restricted Holidays (RH)</h3>
+          <div id="rh-holiday-list" class="space-y-1.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: NOTICES (READ-ONLY FOR STAFF, MANAGED BY ADMIN) -->
+      <section id="view-notices" class="hidden p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">Notices & Circulars</h2>
+            <p class="text-[11px] text-slate-500">Posted & managed by Admin</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-1 rounded-full bg-red-50 text-red-800">Official Board</span>
+        </div>
+
+        <div id="notices-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 5: PROFILE (PHOTO, DEFAULT DUTY SET, INITIAL LEAVE BALANCES) -->
+      <section id="view-profile" class="hidden p-3.5 space-y-3.5">
+        <!-- Profile Picture & Particulars -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center overflow-hidden">
-              ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : (p.name || st.id).charAt(0).toUpperCase()}
+            <div class="relative shrink-0">
+              <div id="prof-avatar-preview" class="w-16 h-16 rounded-2xl bg-red-800 text-white font-extrabold text-lg flex items-center justify-center overflow-hidden shadow">
+                SA
+              </div>
+              <label for="prof-photo-input" title="Add Profile Picture" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full gold-badge border-2 border-white flex items-center justify-center cursor-pointer shadow">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              </label>
+              <input type="file" id="prof-photo-input" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 id="prof-display-name" class="font-extrabold text-base text-slate-900 truncate">Staff Member</h2>
+              <p id="prof-display-empid" class="text-xs font-bold text-slate-500">Employee ID: --</p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <label for="prof-photo-input" class="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg cursor-pointer">
+                  Add / Change Photo
+                </label>
+                <button type="button" id="prof-remove-photo-btn" onclick="removeProfilePhoto()" class="hidden text-[11px] font-bold text-slate-500 hover:text-rose-600 px-2 py-1">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Official Name</label>
+              <input type="text" id="prof-name-input" onchange="saveProfileFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cadre</label>
+              <select id="prof-cadre-select" onchange="onProfileCadreChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="SA">SA</option>
+                <option value="MTS">MTS</option>
+                <option value="GDS">GDS</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Gender</label>
+              <select id="prof-gender-select" onchange="onProfileGenderChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Default Duty Set Configuration -->
+          <div class="pt-2.5 border-t border-slate-100 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Unit</label>
+                <select id="prof-unit-select" onchange="onProfileUnitChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Set</label>
+                <select id="prof-set-select" onchange="onProfileSetChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+              </div>
             </div>
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">${p.name || st.id}</h3>
-              <p class="text-xs text-slate-500">ID: ${st.id} • ${p.cadre || "SA"} • ${p.gender || "Male"}</p>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Duty Role & Timing</label>
+              <select id="prof-duty-select" onchange="onProfileDutyChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
             </div>
-          </div>
-          <button type="button" onclick="document.getElementById('staff-modal').classList.add('hidden')" class="p-2 rounded-xl bg-slate-100 text-xs font-bold">✕</button>
-        </div>
-
-        <div class="mt-3 space-y-3">
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-            <p><strong>Default Unit:</strong> ${p.defaultUnit || "—"}</p>
-            <p><strong>Default Shift ID:</strong> ${p.defaultDutyId || "—"} (${p.defaultNightGroup || "Set A"})</p>
-          </div>
-
-          <div>
-            <p class="text-xs font-extrabold text-slate-800 mb-1.5">Opening Leave Balances</p>
-            <div class="grid grid-cols-3 gap-1.5 text-xs">
-              ${Object.entries(open).map(([k, v]) => `
-                <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-slate-500 font-bold">${k}:</span> <strong>${v}</strong>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div>
-            <p class="text-xs font-extrabold text-slate-800 mb-1.5">Recent Attendance Logs (${Object.keys(st.logs || {}).length} total)</p>
-            <div class="space-y-1 max-h-48 overflow-y-auto text-xs">
-              ${logEntries.length === 0 ? `<p class="text-slate-400">No logs recorded yet.</p>` : logEntries.map(([d, e]) => `
-                <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex justify-between">
-                  <strong>${d}</strong>
-                  <span>${e.kind === "duty" ? `${e.set} (${e.role})` : e.kind === "off" ? e.offType : e.kind === "leave" ? `Leave: ${e.leaveType}` : "REST"}</span>
-                </div>
-              `).join("")}
+            <div id="prof-night-batch-box" class="hidden">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Night Set Group</label>
+              <select id="prof-batch-select" onchange="saveProfileFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="Set A">Set A</option>
+                <option value="Set B">Set B</option>
+              </select>
             </div>
           </div>
         </div>
-      `;
-      document.getElementById("staff-modal").classList.remove("hidden");
-    };
-  </script>
-</body>
-</html>
+
+        <!-- Initial Leave Balances Editor (ONLY Editable in Profile) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">Initial Leave Balances</h3>
+            <p class="text-[11px] text-slate-500">Initial leave balances can only be edited here • Auto-saves to cloud</p>
+          </div>
+          <div id="opening-balances-editor" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Cloud Status & Sign Out -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">Cloud Sync</span>
+            <span id="prof-sync-detail" class="font-extrabold text-emerald-700">Auto-Updating Cloud</span>
+          </div>
+          <button type="button" onclick="handleSignOut()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200 transition">
+            Sign Out
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN CONSOLE (ADMIN ONLY — APP_RULES.md §5.2) -->
+      <section id="view-admin" class="hidden p-3.5 space-y-3.5">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Admin Console</span>
+              <h2 class="font-extrabold text-base mt-0.5">Trichy HRO Administration</h2>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400 text-slate-950">Admin</span>
+          </div>
+        </div>
+
+        <!-- 1. Cycle Start Date (Admin Only) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-sm text-slate-900">28-Day Cycle Start Date</h3>
+          <p class="text-[11px] text-slate-500">Sets the 28-day cycle start date (4 flexible off-days per cycle) for all staff.</p>
+          <div class="flex gap-2">
+            <input type="date" id="admin-cycle-start" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+            <button type="button" onclick="adminSaveCycleStart()" class="px-4 py-2 rounded-xl post-gradient text-white font-extrabold text-xs tap-scale">
+              Update
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Holidays Manager: Add RH & EH (Admin Only) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-sm text-slate-900">Manage Holidays (EH & RH)</h3>
+          <p class="text-[11px] text-slate-500">Only Admin can add or remove Effective Holidays (EH) and Restricted Holidays (RH).</p>
+          <div class="grid grid-cols-5 gap-2">
+            <input type="date" id="admin-hol-date" class="col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+            <select id="admin-hol-type" class="col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
+              <option value="EH">EH</option>
+              <option value="RH">RH</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="admin-hol-name" placeholder="Holiday Name (e.g. Pongal)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <button type="button" onclick="adminAddHoliday()" class="px-4 py-2 rounded-xl bg-purple-700 text-white font-extrabold text-xs tap-scale">
+              + Add
+            </button>
+          </div>
+          <div id="admin-holidays-list" class="space-y-1.5 max-h-44 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- 3. Post, Edit & Delete Notices (Admin Only) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 id="admin-notice-form-heading" class="font-extrabold text-sm text-slate-900">Post Official Notice</h3>
+            <button type="button" id="admin-notice-cancel-edit" onclick="adminCancelNoticeEdit()" class="hidden text-[11px] font-bold text-slate-500 hover:underline">
+              Cancel Edit
+            </button>
+          </div>
+          <input type="hidden" id="admin-notice-edit-id" value="" />
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="admin-notice-title" placeholder="Notice Title" class="col-span-2 px-3 py-2 rounded-xl border border-slate-3
