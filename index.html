@@ -1661,6 +1661,23 @@
     async function autoSaveStaffState(toastMsg = null) {
       const empId = appState.profile.empId;
       if (!empId) return;
+
+      if (firebaseReady && !navigator.onLine) {
+        // Offline: changes cannot reach the cloud and would be overwritten later, so undo them.
+        const snap = loadLocalSnapshot(empId);
+        if (snap) {
+          appState.profile = { ...appState.profile, ...(snap.profile || {}) };
+          appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(snap.profile && snap.profile.isAdmin);
+          appState.openingBalances = { ...(snap.openingBalances || {}) };
+          appState.logs = snap.logs || {};
+          ensureValidDefaultDuty(appState.profile);
+          renderAllViews();
+        }
+        setSyncStatus('error', 'Offline');
+        showToast('You are offline. Changes can only be made with internet.', '📴');
+        return;
+      }
+
       ensureValidDefaultDuty(appState.profile);
       persistLocalSnapshot();
       renderAllViews();
@@ -1954,6 +1971,7 @@
     window.handleSignOut = async function () {
       detachCloudListeners();
       currentUser = null;
+      forgetLastUser();
       if (firebaseReady && fbAuth) {
         try { await signOut(fbAuth); } catch {}
       }
@@ -1964,8 +1982,25 @@
       showToast('Signed out', '👋');
     };
 
+    const LAST_USER_KEY = 'my_attendance_last_user';
+    function rememberLastUser(empId) {
+      try { localStorage.setItem(LAST_USER_KEY, String(empId)); } catch {}
+    }
+    function forgetLastUser() {
+      try { localStorage.removeItem(LAST_USER_KEY); } catch {}
+    }
+    // Opens the app from the copy saved on this phone (used when there is no internet)
+    function resumeFromSavedCopy() {
+      let id = null;
+      try { id = localStorage.getItem(LAST_USER_KEY); } catch {}
+      if (!id || !loadLocalSnapshot(id)) return false;
+      bootAuthenticatedSession(id);
+      return true;
+    }
+
     async function bootAuthenticatedSession(empId, fallbackProfile = null) {
       currentUser = { empId };
+      rememberLastUser(empId);
       appState.whitelist = getLocalWhitelist();
 
       const localSnap = loadLocalSnapshot(empId);
@@ -2000,7 +2035,10 @@
       switchNavTab('calendar');
       renderAllViews();
 
-      if (firebaseReady && fbAuth?.currentUser) {
+      if (!navigator.onLine) {
+        setSyncStatus('error', 'Offline');
+        showToast('You are offline. Showing your last saved data.', '📴');
+      } else if (firebaseReady && fbAuth?.currentUser) {
         setSyncStatus('syncing', 'Syncing Cloud...');
         try {
           const remoteStaff = await readFirestoreDocViaRest(`staff_records/${encodeURIComponent(empId)}`);
@@ -2065,17 +2103,29 @@
       hideStartupSplash();
     }
 
+    let authAnswered = false;
+
+    // No internet at start: open straight from the copy saved on this phone.
+    if (!navigator.onLine) {
+      resumeFromSavedCopy();
+    }
+
     if (firebaseReady && fbAuth) {
       onAuthStateChanged(fbAuth, (user) => {
+        authAnswered = true;
         if (user && user.email) {
           const empId = empIdFromEmail(user.email);
+          if (!navigator.onLine && currentUser && currentUser.empId === empId) return; // already opened offline
           bootAuthenticatedSession(empId);
         } else {
           showLoginScreenNow();
         }
       });
-      // Safety net: if the sign-in check takes too long (very slow network), show the login page.
-      setTimeout(showLoginScreenNow, 6000);
+      // Safety net: if the sign-in check takes too long, use the saved copy, or else show the login page.
+      setTimeout(() => {
+        if (authAnswered) return;
+        if (!resumeFromSavedCopy()) showLoginScreenNow();
+      }, 6000);
     } else {
       showLoginScreenNow();
     }
