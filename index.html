@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0B1220;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,7 +26,7 @@
     .sheet-enter { animation: slideUp 0.22s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-slate-200/80">
+<body class="min-h-screen flex justify-center bg-slate-200/80" style="background:#0B1220;">
   <!-- Startup loading screen: stays until we know if a user is already signed in -->
   <div id="startup-splash" style="position:fixed;inset:0;z-index:9999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F8FAFC;font-family:inherit;overflow:hidden;">
     <div style="position:relative;margin-bottom:18px;display:flex;justify-content:center;align-items:center;">
@@ -2121,10 +2121,17 @@
       }
     }
 
-    function hideStartupSplash() {
-      const el = document.getElementById('startup-splash');
-      if (el) el.remove();
-    }
+    const _splashShownAt = Date.now();
+function hideStartupSplash() {
+  const el = document.getElementById('startup-splash');
+  if (!el) return;
+  const wait = Math.max(0, 1200 - (Date.now() - _splashShownAt));
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.28s ease';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 290);
+  }, wait);
+}
 
     function showLoginScreenNow() {
       const main = document.getElementById('main-app');
