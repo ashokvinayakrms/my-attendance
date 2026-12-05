@@ -214,10 +214,8 @@
         <!-- 28-Day Cycle Interactive Cards -->
         <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycles (4 Flexible Off-Days)</span>
-            <button type="button" id="cycle-clear-focus-btn" onclick="clearCycleFocus()" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
-              Show All
-            </button>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycles</span>
+
           </div>
           <div id="cycle-cards-container" class="grid grid-cols-2 gap-2"></div>
         </div>
@@ -320,7 +318,7 @@
         <!-- Comp-Off (CR) Earned Log -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-1.5">
-            <h3 class="text-xs font-extrabold text-slate-800">Comp-Off (CR) Log (+1 on Rest / EH / 2nd OT Duty)</h3>
+            <h3 class="text-xs font-extrabold text-slate-800">Comp-Off (CR) Log</h3>
             <span id="cr-total-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">0 CR</span>
           </div>
           <div id="compoff-log-list" class="space-y-1.5 text-[11px] text-slate-600"></div>
@@ -464,6 +462,18 @@
             Sign Out
           </button>
         </div>
+
+        <!-- About App & APK Updates -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-sm text-slate-900">About App</h3>
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">App Version</span>
+            <span id="prof-apk-version" class="font-extrabold text-slate-900">v1</span>
+          </div>
+          <button type="button" id="prof-check-update-btn" onclick="checkForApkUpdates()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs border border-slate-300 transition tap-scale">
+            Check for Updates
+          </button>
+        </div>
       </section>
 
       <!-- TAB 6: ADMIN CONSOLE (ADMIN ONLY — APP_RULES.md §5.2) -->
@@ -559,7 +569,7 @@
               Refresh
             </button>
           </div>
-          <div id="admin-staff-directory" class="space-y-2"></div>
+          <div id="admin-staff-directory" class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar"></div>
           <div id="admin-staff-detail-panel" class="hidden pt-3 border-t border-slate-200 space-y-2.5"></div>
         </div>
       </section>
@@ -2291,10 +2301,7 @@ function hideStartupSplash() {
         ? (overlappingCycles.find(c => c.startYMD === focusedCycleStartYMD) || overlappingCycles[0])
         : (overlappingCycles.find(c => TODAY_YMD >= c.startYMD && TODAY_YMD <= c.endYMD) || overlappingCycles[0]);
 
-      const clearBtn = document.getElementById('cycle-clear-focus-btn');
-      if (clearBtn) {
-        clearBtn.classList.toggle('hidden', !focusedCycleStartYMD);
-      }
+
 
       const cardsContainer = document.getElementById('cycle-cards-container');
       if (cardsContainer) {
@@ -2309,9 +2316,7 @@ function hideStartupSplash() {
             ? 'bg-red-50 border-2 border-red-700 shadow-sm'
             : (focusedCycleStartYMD ? 'bg-slate-50/70 border border-slate-200 opacity-65' : 'bg-slate-50 border border-slate-200 hover:border-red-300');
 
-          const statusTag = isFocused
-            ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-700 text-white">Focused</span>`
-            : isCurrentTodayCycle
+          const statusTag = isCurrentTodayCycle
             ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Active</span>`
             : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Cycle ${idx + 1}</span>`;
 
@@ -2987,7 +2992,6 @@ function hideStartupSplash() {
           <div class="text-2xl font-extrabold text-slate-900 mt-1">${c.remaining}</div>
           <div class="flex items-center justify-between mt-1 text-[10px] text-slate-500">
             <span>Used: ${c.used}</span>
-            <span class="font-bold text-slate-600">${escapeHtml(c.badge)}</span>
           </div>
         </div>
       `).join('');
@@ -3075,6 +3079,8 @@ function hideStartupSplash() {
       document.getElementById('prof-display-name').textContent = p.name || p.empId;
       document.getElementById('prof-display-empid').textContent = `Employee ID: ${p.empId}${p.isAdmin ? ' • Admin' : ''}`;
       document.getElementById('prof-remove-photo-btn').classList.toggle('hidden', !p.photoUrl);
+      const apkVerEl = document.getElementById('prof-apk-version');
+      if (apkVerEl) apkVerEl.textContent = 'v' + (localStorage.getItem('apk_version_seen') || '1');
 
       document.getElementById('prof-name-input').value = p.name || '';
       document.getElementById('prof-cadre-select').value = p.cadre;
@@ -3560,22 +3566,64 @@ function hideStartupSplash() {
   if (urlMatch) {
     localStorage.setItem('apk_version_seen', urlMatch[1]);
   }
-  const installedVer = parseInt(localStorage.getItem('apk_version_seen') || '1', 10);
 
-  fetch('https://ashokvinayakrms.github.io/my-attendance/version.json?t=' + Date.now())
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      if (data && data.version > installedVer && data.apkUrl) {
-        const btn = document.getElementById('apk-update-btn');
-        btn.href = data.apkUrl;
-        btn.onclick = function() {
-          localStorage.setItem('apk_version_seen', data.version);
-          document.getElementById('apk-update-banner').style.display = 'none';
-        };
-        document.getElementById('apk-update-banner').style.display = 'flex';
-      }
-    })
-    .catch(() => {});
+  function refreshDisplayedApkVersion() {
+    const verEl = document.getElementById('prof-apk-version');
+    if (verEl) {
+      verEl.textContent = 'v' + (localStorage.getItem('apk_version_seen') || '1');
+    }
+  }
+  refreshDisplayedApkVersion();
+
+  function showInlineToast(msg, icon) {
+    const box = document.getElementById('toast-box');
+    const txt = document.getElementById('toast-text');
+    const ic = document.getElementById('toast-icon');
+    if (!box || !txt || !ic) return;
+    txt.textContent = msg;
+    ic.textContent = icon || 'ℹ️';
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+  }
+
+  window.checkForApkUpdates = function(manual = true) {
+    const btn = document.getElementById('prof-check-update-btn');
+    if (manual && btn) {
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+    }
+    const installedVer = parseInt(localStorage.getItem('apk_version_seen') || '1', 10);
+
+    fetch('https://ashokvinayakrms.github.io/my-attendance/version.json?t=' + Date.now())
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.version > installedVer && data.apkUrl) {
+          const updateBtn = document.getElementById('apk-update-btn');
+          updateBtn.href = data.apkUrl;
+          updateBtn.onclick = function() {
+            localStorage.setItem('apk_version_seen', data.version);
+            refreshDisplayedApkVersion();
+            document.getElementById('apk-update-banner').style.display = 'none';
+          };
+          document.getElementById('apk-update-banner').style.display = 'flex';
+          if (manual) showInlineToast('New update v' + data.version + ' available!', '⬆️');
+        } else if (manual) {
+          showInlineToast('You are on the latest version (v' + installedVer + ').', '✅');
+        }
+      })
+      .catch(() => {
+        if (manual) showInlineToast('Unable to check updates right now.', '📴');
+      })
+      .finally(() => {
+        if (manual && btn) {
+          btn.disabled = false;
+          btn.textContent = 'Check for Updates';
+        }
+      });
+  };
+
+  window.checkForApkUpdates(false);
 })();
 </script>
 </body>
