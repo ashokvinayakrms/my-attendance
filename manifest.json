@@ -2,7 +2,7 @@
   "name": "My Attendance - Trichy HRO",
   "short_name": "My Attendance",
   "description": "Offline-first Attendance & Leave Tracker for Trichy HRO (SA, MTS, GDS)",
-  "start_url": "./index.html",
+  "start_url": "./index.html?v=2",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
