@@ -112,6 +112,8 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !CACHEABLE_HOSTS.includes(url.hostname)) return;
   if (url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.endsWith('/version.json')) return; // always ask the network for the update check
+  if (url.pathname.endsWith('.apk')) return; // app downloads go straight to the network, never saved by this helper
 
   if (req.mode === 'navigate') {
     event.respondWith(pageStrategy(req));
