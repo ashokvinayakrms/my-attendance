@@ -3539,5 +3539,30 @@
     // Initialize icons on first paint
     if (window.lucide) lucide.createIcons();
   </script>
+  <div id="apk-update-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:9998;background:#1E293B;border:1px solid #FBBF24;color:#F8FAFC;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:12px;font-family:inherit;">
+  <div style="font-size:13px;line-height:1.3;">
+    <strong style="color:#FBBF24;display:block;">App Update Available</strong>
+    <span style="color:#CBD5E1;font-size:12px;">Tap to install the latest HRO Trichy app</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a id="apk-update-btn" href="#" style="background:#FBBF24;color:#0B1220;font-weight:800;font-size:12px;padding:8px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;">Update</a>
+    <button onclick="document.getElementById('apk-update-banner').style.display='none'" style="background:transparent;border:none;color:#94A3B8;font-size:18px;cursor:pointer;padding:2px 6px;">&times;</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const CURRENT_APK_VERSION = 1;
+  fetch('https://ashokvinayakrms.github.io/my-attendance/version.json?t=' + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.version > CURRENT_APK_VERSION && data.apkUrl) {
+        document.getElementById('apk-update-btn').href = data.apkUrl;
+        document.getElementById('apk-update-banner').style.display = 'flex';
+      }
+    })
+    .catch(() => {});
+})();
+</script>
 </body>
 </html>
