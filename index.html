@@ -3552,12 +3552,23 @@
 
 <script>
 (function() {
-  const CURRENT_APK_VERSION = 1;
+  const params = new URLSearchParams(window.location.search);
+  const urlVer = parseInt(params.get('v'), 10);
+  if (urlVer) {
+    localStorage.setItem('installed_apk_version', urlVer);
+  }
+  const installedVer = parseInt(localStorage.getItem('installed_apk_version') || '1', 10);
+
   fetch('https://ashokvinayakrms.github.io/my-attendance/version.json?t=' + Date.now())
     .then(r => r.ok ? r.json() : null)
     .then(data => {
-      if (data && data.version > CURRENT_APK_VERSION && data.apkUrl) {
-        document.getElementById('apk-update-btn').href = data.apkUrl;
+      if (data && data.version > installedVer && data.apkUrl) {
+        const btn = document.getElementById('apk-update-btn');
+        btn.href = data.apkUrl;
+        btn.onclick = function() {
+          localStorage.setItem('installed_apk_version', data.version);
+          document.getElementById('apk-update-banner').style.display = 'none';
+        };
         document.getElementById('apk-update-banner').style.display = 'flex';
       }
     })
