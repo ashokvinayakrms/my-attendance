@@ -3549,10 +3549,9 @@
 
 <script>
 (function() {
-  const params = new URLSearchParams(window.location.search);
-  const urlVer = parseInt(params.get('v'), 10);
-  if (urlVer) {
-    localStorage.setItem('apk_version_seen', urlVer);
+  const urlMatch = window.location.href.match(/[?&]v=(\d+)/);
+  if (urlMatch) {
+    localStorage.setItem('apk_version_seen', urlMatch[1]);
   }
   const installedVer = parseInt(localStorage.getItem('apk_version_seen') || '1', 10);
 
@@ -3563,7 +3562,7 @@
         const btn = document.getElementById('apk-update-btn');
         btn.href = data.apkUrl;
         btn.onclick = function() {
-          // Hide for now only. If the install is cancelled, the banner returns next time the app opens.
+          localStorage.setItem('apk_version_seen', data.version);
           document.getElementById('apk-update-banner').style.display = 'none';
         };
         document.getElementById('apk-update-banner').style.display = 'flex';
