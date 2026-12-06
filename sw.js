@@ -2,7 +2,7 @@
    Keeps a copy of the app and its libraries on the phone so the app opens without internet.
    Firebase data calls are never cached here; they always go to the network. */
 
-const CACHE_NAME = 'my-attendance-cache-v3';
+const CACHE_NAME = 'my-attendance-cache-v4';
 
 // Files of the app itself (same folder as this file)
 const APP_FILES = ['./', './index.html', './manifest.json'];
