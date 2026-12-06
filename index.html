@@ -69,6 +69,13 @@
           <span id="sync-label">Cloud Synced ✓</span>
         </div>
       </div>
+      <!-- Admin View-Only Staff Banner -->
+      <div id="view-only-banner" class="hidden mt-2.5 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-between gap-2 text-xs font-extrabold shadow-sm">
+        <span id="view-only-banner-text" class="truncate">Viewing Staff (View-Only)</span>
+        <button type="button" onclick="exitStaffViewOnly()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[10px] font-extrabold shrink-0 tap-scale">
+          Exit
+        </button>
+      </div>
     </header>
 
     <!-- Toast Notification Banner -->
@@ -453,12 +460,16 @@
         </div>
 
         <!-- Cloud Status & Sign Out -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+        <div id="prof-account-actions-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-600">Cloud Sync</span>
             <span id="prof-sync-detail" class="font-extrabold text-emerald-700">Cloud Synced ✓</span>
           </div>
-          <button type="button" onclick="handleSignOut()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200 transition">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">Last Cloud Synced</span>
+            <span id="prof-last-synced-time" class="font-bold text-slate-700">--</span>
+          </div>
+          <button type="button" id="prof-signout-btn" onclick="handleSignOut()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200 transition">
             Sign Out
           </button>
         </div>
@@ -1107,6 +1118,11 @@
     let unsubConfigDoc = null;
     let unsubHolidaysDoc = null;
     let unsubNoticesCol = null;
+    let adminOwnBackup = null;
+    let viewingStaffLastSync = null;
+    function isViewOnlyMode() {
+      return Boolean(adminOwnBackup);
+    }
 
     let appState = {
       profile: {
@@ -1144,6 +1160,8 @@
       ],
       directory: []
     };
+    const DEFAULT_PROFILE_STATE = JSON.parse(JSON.stringify(appState.profile));
+    const DEFAULT_OPENING_BALANCES = JSON.parse(JSON.stringify(appState.openingBalances));
 
     function getLocalAccounts() {
       try {
@@ -1693,6 +1711,10 @@
     }
 
     async function autoSaveStaffState(toastMsg = null) {
+      if (isViewOnlyMode()) {
+        showToast('View-Only Mode: Changes cannot be saved.', '🔒');
+        return;
+      }
       const empId = appState.profile.empId;
       if (!empId) return;
 
@@ -1724,16 +1746,22 @@
 
       setSyncStatus('syncing', 'Syncing Cloud...');
       try {
+        const syncedAt = new Date().toISOString();
         await writeFirestoreDocViaRest(
           `staff_records/${encodeURIComponent(empId)}`,
           {
             profile: appState.profile,
             openingBalances: appState.openingBalances,
             logs: appState.logs,
-            updatedAt: new Date().toISOString()
+            updatedAt: syncedAt
           },
           ['profile', 'openingBalances', 'logs', 'updatedAt']
         );
+        appState.profile.updatedAt = syncedAt;
+        const lastSyncLabel = document.getElementById('prof-last-synced-time');
+        if (lastSyncLabel && !isViewOnlyMode()) {
+          lastSyncLabel.textContent = new Date(syncedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        }
         clearPendingChanges(empId);
         setSyncStatus('synced', 'Cloud Synced ✓');
         if (toastMsg) showToast(toastMsg);
@@ -1748,6 +1776,7 @@
       detachCloudListeners();
 
       unsubStaffDoc = onSnapshot(doc(fbDb, 'staff_records', empId), (snap) => {
+        if (isViewOnlyMode()) return; // admin is looking at someone else's account
         if (snap.exists()) {
           if (hasPendingChanges(empId)) {
             // Unsynced changes made offline: send them to the cloud instead of overwriting them.
@@ -2090,6 +2119,7 @@
             }
             if (remoteStaff.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...remoteStaff.openingBalances };
             if (remoteStaff.logs) appState.logs = remoteStaff.logs;
+            if (remoteStaff.updatedAt) appState.profile.updatedAt = remoteStaff.updatedAt;
             ensureValidDefaultDuty(appState.profile);
             const autoMarked = applyAdlAutoDefaultDuties();
             if (autoMarked) {
@@ -2190,6 +2220,7 @@ function hideStartupSplash() {
      * =========================================================================
      */
     function hasAdminAccess() {
+      if (isViewOnlyMode()) return false;
       return isGuaranteedAdmin(appState.profile.empId) || Boolean(appState.profile.isAdmin);
     }
 
@@ -2230,11 +2261,17 @@ function hideStartupSplash() {
       renderAllViews();
     };
 
+    // Only accept genuine image data for photos, so a tampered record cannot inject code into the page.
+    function safePhotoUrl(u) {
+      return (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : '';
+    }
+
     function renderAvatarInto(containerId, photoUrl, name, empId) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      if (photoUrl) {
-        box.innerHTML = `<img src="${photoUrl}" alt="Profile" class="w-full h-full object-cover" />`;
+      const safePhoto = safePhotoUrl(photoUrl);
+      if (safePhoto) {
+        box.innerHTML = `<img src="${safePhoto}" alt="Profile" class="w-full h-full object-cover" />`;
       } else {
         box.innerHTML = `<span>${escapeHtml(getInitials(name, empId))}</span>`;
       }
@@ -2458,6 +2495,27 @@ function hideStartupSplash() {
      * =========================================================================
      */
     window.openDateSheet = function (ymd) {
+      if (isViewOnlyMode()) {
+        const entry = appState.logs[ymd];
+        const hol = getHolidayForDate(ymd);
+        const autoRest = isDateScheduledRest(ymd);
+        let desc = 'No entry';
+        if (entry?.kind === 'DUTY') {
+          desc = `${entry.setKey} • ${entry.roleTitle} (${entry.timing})${entry.hasSecondOt ? ' + 2nd OT' : ''}`;
+        } else if (entry?.kind === 'WO') {
+          desc = 'Weekly Off (WO)';
+        } else if (entry?.kind === 'FNO') {
+          desc = 'Fortnightly Off (FNO)';
+        } else if (entry?.kind === 'LEAVE') {
+          desc = `Leave: ${entry.leaveType}`;
+        } else if (autoRest) {
+          desc = 'Scheduled Rest Day';
+        } else if (hol) {
+          desc = `${hol.type}: ${hol.name}`;
+        }
+        showToast(`${formatDisplayDate(ymd)}: ${desc}`, '👁️');
+        return;
+      }
       selectedSheetDate = ymd;
       const p = appState.profile;
       const entry = appState.logs[ymd];
@@ -2981,6 +3039,8 @@ function hideStartupSplash() {
     };
 
     function renderBalancesView() {
+      const bulkCard = document.getElementById('bulk-leave-from')?.closest('.bg-white');
+      if (bulkCard) bulkCard.classList.toggle('hidden', isViewOnlyMode());
       renderBulkLeaveForm();
       const { cards, crEarnedLogs, crTotalEarned } = computeLeaveBalances();
       const grid = document.getElementById('balances-cards-grid');
@@ -3148,6 +3208,29 @@ function hideStartupSplash() {
             class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold bg-white" />
         </div>
       `).join('');
+
+      const ro = isViewOnlyMode();
+      const rawSync = ro ? viewingStaffLastSync : appState.profile.updatedAt;
+      const lastSyncEl = document.getElementById('prof-last-synced-time');
+      if (lastSyncEl) {
+        if (rawSync) {
+          const dt = new Date(rawSync);
+          lastSyncEl.textContent = isNaN(dt.getTime())
+            ? String(rawSync)
+            : dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        } else {
+          lastSyncEl.textContent = 'Not synced yet';
+        }
+      }
+
+      document.querySelectorAll('#view-profile input, #view-profile select').forEach(el => {
+        el.disabled = ro;
+      });
+      const photoLabel = document.querySelector('label[for="prof-photo-input"]');
+      if (photoLabel) photoLabel.classList.toggle('hidden', ro);
+      if (ro) document.getElementById('prof-remove-photo-btn').classList.add('hidden');
+      const signOutBtn = document.getElementById('prof-signout-btn');
+      if (signOutBtn) signOutBtn.classList.toggle('hidden', ro);
     }
 
     window.handleProfilePhotoUpload = function (e) {
@@ -3493,8 +3576,8 @@ function hideStartupSplash() {
       const dirBox = document.getElementById('admin-staff-directory');
       dirBox.innerHTML = list.map((item, idx) => {
         const prof = item.profile || {};
-        const avatarHtml = prof.photoUrl
-          ? `<img src="${prof.photoUrl}" class="w-10 h-10 rounded-full object-cover shrink-0" />`
+        const avatarHtml = safePhotoUrl(prof.photoUrl)
+          ? `<img src="${safePhotoUrl(prof.photoUrl)}" class="w-10 h-10 rounded-full object-cover shrink-0" />`
           : `<div class="w-10 h-10 rounded-full bg-red-800 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
         const dutySummary = (prof.dutyType === 'LR') ? 'LR' : (prof.defaultSet || '');
         return `
@@ -3515,36 +3598,51 @@ function hideStartupSplash() {
     window.adminInspectStaff = function (idx) {
       const item = appState.directory[idx];
       if (!item) return;
+
+      if (!adminOwnBackup) {
+        adminOwnBackup = {
+          profile: JSON.parse(JSON.stringify(appState.profile)),
+          openingBalances: JSON.parse(JSON.stringify(appState.openingBalances)),
+          logs: JSON.parse(JSON.stringify(appState.logs))
+        };
+      }
+
       const prof = item.profile || {};
-      const open = item.openingBalances || {};
-      const logCount = Object.keys(item.logs || {}).length;
-      const panel = document.getElementById('admin-staff-detail-panel');
+      appState.profile = {
+        ...DEFAULT_PROFILE_STATE,
+        ...prof,
+        empId: item.id,
+        isAdmin: false
+      };
+      ensureValidDefaultDuty(appState.profile);
+      appState.openingBalances = { ...DEFAULT_OPENING_BALANCES, ...(item.openingBalances || {}) };
+      appState.logs = JSON.parse(JSON.stringify(item.logs || {}));
+      viewingStaffLastSync = item.updatedAt || prof.updatedAt || null;
 
-      const photoHtml = prof.photoUrl
-        ? `<img src="${prof.photoUrl}" class="w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />`
-        : `<div class="w-16 h-16 rounded-2xl bg-red-800 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(getInitials(prof.name, item.id))}</div>`;
+      const banner = document.getElementById('view-only-banner');
+      const bannerTxt = document.getElementById('view-only-banner-text');
+      if (banner && bannerTxt) {
+        bannerTxt.textContent = `👁️ ${prof.name || item.id} (${item.id}) • View-Only`;
+        banner.classList.remove('hidden');
+      }
 
-      const dutyDetailLine = (prof.dutyType === 'LR')
-        ? 'Posting: LR (Leave Reserve — No Fixed Duty)'
-        : `Default Set: ${escapeHtml(prof.defaultUnit || '')} / ${escapeHtml(prof.defaultSet || '')} (${escapeHtml(prof.defaultBatch || 'Set A')})`;
+      switchNavTab('calendar');
+      showToast(`Viewing ${prof.name || item.id} in read-only mode`, '👁️');
+    };
 
-      panel.innerHTML = `
-        <div class="flex items-center gap-3">
-          ${photoHtml}
-          <div>
-            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(prof.name || item.id)}</div>
-            <div class="text-xs text-slate-600">Employee ID: <strong>${escapeHtml(item.id)}</strong></div>
-            <div class="text-[11px] text-slate-500">Cadre: ${escapeHtml(prof.cadre || 'SA')} • Gender: ${escapeHtml(prof.gender || 'Male')} • ${escapeHtml(prof.dutyType || 'ADL')}</div>
-            <div class="text-[11px] text-slate-500">${dutyDetailLine}</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>${logCount}</strong><div class="text-[9px] text-slate-500">Entries</div></div>
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>CL:${open.CL ?? 0} / EL:${open.EL ?? 0}</strong><div class="text-[9px] text-slate-500">Opening</div></div>
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><strong>HPL:${open.HPL ?? 0} / RH:${open.RH ?? 0}</strong><div class="text-[9px] text-slate-500">Opening</div></div>
-        </div>
-      `;
-      panel.classList.remove('hidden');
+    window.exitStaffViewOnly = function () {
+      if (!adminOwnBackup) return;
+      appState.profile = adminOwnBackup.profile;
+      appState.openingBalances = adminOwnBackup.openingBalances;
+      appState.logs = adminOwnBackup.logs;
+      adminOwnBackup = null;
+      viewingStaffLastSync = null;
+
+      const banner = document.getElementById('view-only-banner');
+      if (banner) banner.classList.add('hidden');
+
+      switchNavTab('admin');
+      showToast('Returned to Admin Console', '✅');
     };
 
     // Initialize icons on first paint
@@ -3603,8 +3701,7 @@ function hideStartupSplash() {
           const updateBtn = document.getElementById('apk-update-btn');
           updateBtn.href = data.apkUrl;
           updateBtn.onclick = function() {
-            localStorage.setItem('apk_version_seen', data.version);
-            refreshDisplayedApkVersion();
+            // Hide for now only. If the install is cancelled, the banner returns next time the app opens.
             document.getElementById('apk-update-banner').style.display = 'none';
           };
           document.getElementById('apk-update-banner').style.display = 'flex';
