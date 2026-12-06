@@ -2402,7 +2402,7 @@ function hideStartupSplash() {
 
           const statusTag = isCurrentTodayCycle
             ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Active</span>`
-            : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Cycle ${idx + 1}</span>`;
+            : '';
 
           return `
             <button type="button" onclick="selectCycleFocus('${c.startYMD}')" class="p-2.5 rounded-xl text-left transition tap-scale ${cardClass}">
