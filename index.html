@@ -228,18 +228,10 @@
         </div>
 
         <!-- Monthly Calendar Grid -->
-        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-2.5">
-            <button type="button" onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 tap-scale">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <div class="text-center">
-              <h3 id="cal-month-title" class="font-extrabold text-sm text-slate-900">December 2026</h3>
-              <p class="text-[10px] text-slate-500">Tap any date to Mark Duty, Off or Apply Leave</p>
-            </div>
-            <button type="button" onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 tap-scale">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
+        <div id="calendar-swipe-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm select-none" style="touch-action: pan-y pinch-zoom;">
+          <div class="text-center mb-2.5">
+            <h3 id="cal-month-title" class="font-extrabold text-sm text-slate-900">December 2026</h3>
+            <p class="text-[10px] text-slate-500">Swipe left or right to change month &bull; Tap a date to mark duty, off or leave</p>
           </div>
 
           <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
@@ -973,8 +965,8 @@
           'TMO/2': {
             type: 'DAY',
             roles: [
-              { id: 'TMO2_SA_MA11', cadre: 'SA', title: 'Mail Agent', timing: '11:00 AM – 07:00 PM', autoRest: false },
-              { id: 'TMO2_SA_MA1', cadre: 'SA', title: 'Mail Agent', timing: '01:00 PM – 09:00 PM', autoRest: false },
+              { id: 'TMO2_SA_MA11', cadre: 'SA', title: 'Mail Agent (11–7)', timing: '11:00 AM – 07:00 PM', autoRest: false },
+              { id: 'TMO2_SA_MA1', cadre: 'SA', title: 'Mail Agent (1–9)', timing: '01:00 PM – 09:00 PM', autoRest: false },
               { id: 'TMO2_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '02:00 PM – 10:00 PM', autoRest: false },
               { id: 'TMO2_MTS', cadre: 'MTS', title: 'MTS', timing: '01:00 PM – 09:00 PM', autoRest: false },
               { id: 'TMO2_GDS', cadre: 'GDS', title: 'GDS', timing: '03:30 PM – 08:30 PM', autoRest: false }
@@ -984,8 +976,8 @@
             type: 'NIGHT',
             roles: [
               { id: 'TMO3_SA_CMA', cadre: 'SA', title: 'Chief Mail Agent (CMA)', timing: '08:00 PM – 08:40 AM', autoRest: true },
-              { id: 'TMO3_SA_AMA', cadre: 'SA', title: 'Assistant Mail Agent (AMA)', timing: '07:00 PM – 07:40 AM', autoRest: true },
-              { id: 'TMO3_SA_AMA_8', cadre: 'SA', title: 'Assistant Mail Agent (AMA)', timing: '08:00 PM – 08:40 AM', autoRest: true },
+              { id: 'TMO3_SA_AMA', cadre: 'SA', title: 'Assistant Mail Agent (AMA 7:00–7:40)', timing: '07:00 PM – 07:40 AM', autoRest: true },
+              { id: 'TMO3_SA_AMA_8', cadre: 'SA', title: 'Assistant Mail Agent (AMA 8:00–8:40)', timing: '08:00 PM – 08:40 AM', autoRest: true },
               { id: 'TMO3_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '06:00 PM – 06:40 AM', autoRest: true },
               { id: 'TMO3_MTS_7', cadre: 'MTS', title: 'MTS (7:00–7:40)', timing: '07:00 PM – 07:40 AM', autoRest: true },
               { id: 'TMO3_MTS_8', cadre: 'MTS', title: 'MTS (8:00–8:40)', timing: '08:00 PM – 08:40 AM', autoRest: true },
@@ -2312,7 +2304,61 @@ function hideStartupSplash() {
       }
       focusedCycleStartYMD = null;
       renderCalendarView();
+
+      const gridEl = document.getElementById('calendar-grid');
+      const titleEl = document.getElementById('cal-month-title');
+      if (gridEl && gridEl.animate) {
+        const offset = delta > 0 ? 28 : -28;
+        gridEl.animate(
+          [{ transform: `translateX(${offset}px)`, opacity: 0.45 }, { transform: 'translateX(0)', opacity: 1 }],
+          { duration: 190, easing: 'ease-out' }
+        );
+      }
+      if (titleEl && titleEl.animate) {
+        const offset = delta > 0 ? 16 : -16;
+        titleEl.animate(
+          [{ transform: `translateX(${offset}px)`, opacity: 0.5 }, { transform: 'translateX(0)', opacity: 1 }],
+          { duration: 190, easing: 'ease-out' }
+        );
+      }
     };
+
+    // Google Calendar-style horizontal touch swipe on the calendar card
+    (function setupCalendarSwipe() {
+      const card = document.getElementById('calendar-swipe-card');
+      if (!card) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        // Trigger only on deliberate horizontal swipes (not vertical scroll or tap)
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          shiftCalendarMonth(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
+    // Desktop fallback: left/right arrow keys change the month while the Calendar tab is open
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const t = e.target;
+      if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+      const view = document.getElementById('view-calendar');
+      if (!view || view.classList.contains('hidden')) return;
+      shiftCalendarMonth(e.key === 'ArrowRight' ? 1 : -1);
+    });
 
     function renderCalendarView() {
       const p = appState.profile;
