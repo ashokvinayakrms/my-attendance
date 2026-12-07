@@ -4,6 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#B71C1C" />
+  <script>
+    // Theme: Light / Dark / Auto (follows the phone). Runs first so the page never flashes the wrong colours.
+    (function () {
+      var KEY = 'my_attendance_theme';
+      function savedMode() {
+        try { var m = localStorage.getItem(KEY); return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'auto'; }
+        catch (e) { return 'auto'; }
+      }
+      function systemDark() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+      function isDark(mode) { return mode === 'dark' || (mode === 'auto' && systemDark()); }
+      window.updateThemeButtons = function () {
+        var mode = savedMode();
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-theme-btn') === mode;
+          btns[i].className = 'theme-btn py-2 rounded-lg text-xs font-extrabold tap-scale ' + (on ? 'bg-white text-red-700 shadow-sm' : 'text-slate-600');
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      };
+      window.applyTheme = function () {
+        document.documentElement.classList.toggle('dark', isDark(savedMode()));
+        window.updateThemeButtons();
+      };
+      window.setThemeMode = function (mode) {
+        try { localStorage.setItem(KEY, mode); } catch (e) {}
+        window.applyTheme();
+      };
+      document.documentElement.classList.toggle('dark', isDark(savedMode()));
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { if (savedMode() === 'auto') window.applyTheme(); };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+      document.addEventListener('DOMContentLoaded', window.updateThemeButtons);
+    })();
+  </script>
   <title>My Attendance</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,6 +63,87 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .sheet-enter { animation: slideUp 0.22s ease-out forwards; }
+  </style>
+  <style id="dark-mode-css">
+html.dark{color-scheme:dark}
+html.dark body{color:#E2E8F0;background:#0B1220 !important}
+html.dark #app-root{background-color:#0F172A !important}
+html.dark input,html.dark select,html.dark textarea{color:#E2E8F0}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#64748B}
+html.dark option{background-color:#1E293B;color:#E2E8F0}
+html.dark #toast-box{background-color:#334155 !important;color:#F8FAFC;box-shadow:0 0 0 1px rgba(148,163,184,.35),0 10px 25px rgba(0,0,0,.5)}
+html.dark .bg-amber-100{background-color:rgba(245,158,11,0.18) !important}
+html.dark .bg-amber-50{background-color:rgba(245,158,11,0.1) !important}
+html.dark .bg-amber-50\/80{background-color:rgba(245,158,11,0.08) !important}
+html.dark .bg-cyan-100{background-color:rgba(6,182,212,0.18) !important}
+html.dark .bg-cyan-50{background-color:rgba(6,182,212,0.1) !important}
+html.dark .bg-emerald-100{background-color:rgba(16,185,129,0.18) !important}
+html.dark .bg-purple-100{background-color:rgba(168,85,247,0.18) !important}
+html.dark .bg-purple-50{background-color:rgba(168,85,247,0.1) !important}
+html.dark .bg-red-50{background-color:rgba(239,68,68,0.1) !important}
+html.dark .bg-rose-100{background-color:rgba(244,63,94,0.18) !important}
+html.dark .bg-rose-50{background-color:rgba(244,63,94,0.1) !important}
+html.dark .bg-slate-100{background-color:#141D2E !important}
+html.dark .bg-slate-200{background-color:#2A374B !important}
+html.dark .bg-slate-300{background-color:#3A4A61 !important}
+html.dark .bg-slate-50{background-color:#172236 !important}
+html.dark .bg-slate-50\/60{background-color:rgba(23,34,54,0.6) !important}
+html.dark .bg-slate-50\/70{background-color:rgba(23,34,54,0.7) !important}
+html.dark .bg-teal-50{background-color:rgba(20,184,166,0.1) !important}
+html.dark .bg-white{background-color:#1E293B !important}
+html.dark .border-amber-200{border-color:rgba(245,158,11,0.35) !important}
+html.dark .border-amber-300{border-color:rgba(245,158,11,0.45) !important}
+html.dark .border-cyan-200{border-color:rgba(6,182,212,0.35) !important}
+html.dark .border-cyan-300{border-color:rgba(6,182,212,0.45) !important}
+html.dark .border-purple-200{border-color:rgba(168,85,247,0.35) !important}
+html.dark .border-purple-300{border-color:rgba(168,85,247,0.45) !important}
+html.dark .border-rose-200{border-color:rgba(244,63,94,0.35) !important}
+html.dark .border-slate-100{border-color:#263248 !important}
+html.dark .border-slate-200{border-color:#334155 !important}
+html.dark .border-slate-300{border-color:#475569 !important}
+html.dark .hover\:bg-amber-100:hover{background-color:rgba(245,158,11,0.26) !important}
+html.dark .hover\:bg-rose-100:hover{background-color:rgba(244,63,94,0.26) !important}
+html.dark .hover\:bg-slate-100:hover{background-color:#1B2740 !important}
+html.dark .hover\:bg-slate-200:hover{background-color:#33425B !important}
+html.dark .hover\:bg-teal-100:hover{background-color:rgba(20,184,166,0.26) !important}
+html.dark .hover\:border-red-300:hover{border-color:rgba(239,68,68,0.45) !important}
+html.dark .hover\:text-rose-600:hover{color:#fb7185}
+html.dark .hover\:text-slate-800:hover{color:#F8FAFC}
+html.dark .text-amber-700{color:#fcd34d}
+html.dark .text-amber-800{color:#fcd34d}
+html.dark .text-amber-900{color:#fde68a}
+html.dark .text-amber-950{color:#fde68a}
+html.dark .text-cyan-700{color:#67e8f9}
+html.dark .text-cyan-800{color:#67e8f9}
+html.dark .text-cyan-900{color:#a5f3fc}
+html.dark .text-cyan-950{color:#a5f3fc}
+html.dark .text-emerald-700{color:#6ee7b7}
+html.dark .text-emerald-800{color:#6ee7b7}
+html.dark .text-indigo-700{color:#a5b4fc}
+html.dark .text-purple-700{color:#d8b4fe}
+html.dark .text-purple-800{color:#d8b4fe}
+html.dark .text-purple-900{color:#e9d5ff}
+html.dark .text-purple-950{color:#e9d5ff}
+html.dark .text-red-700{color:#fca5a5}
+html.dark .text-red-800{color:#fca5a5}
+html.dark .text-red-900{color:#fecaca}
+html.dark .text-red-950{color:#fecaca}
+html.dark .text-rose-600{color:#fb7185}
+html.dark .text-rose-700{color:#fda4af}
+html.dark .text-rose-800{color:#fda4af}
+html.dark .text-slate-400{color:#8391A7}
+html.dark .text-slate-500{color:#94A3B8}
+html.dark .text-slate-600{color:#B4C0D0}
+html.dark .text-slate-700{color:#CBD5E1}
+html.dark .text-slate-800{color:#E2E8F0}
+html.dark .text-slate-900{color:#F1F5F9}
+html.dark .text-slate-950{color:#F1F5F9}
+html.dark .text-teal-900{color:#99f6e4}
+html.dark .text-teal-950{color:#99f6e4}
+html.dark .bg-amber-400.text-slate-950{color:#020617}
+html.dark .bg-amber-400.text-red-950{color:#450a0a}
+html.dark .bg-amber-300.text-slate-950{color:#020617}
+html.dark .bg-amber-500.text-red-950{color:#450a0a}
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-slate-200/80" style="background:#0B1220;">
@@ -64,9 +184,14 @@
             <p id="header-subtitle" class="text-[11px] text-red-100 truncate">Trichy HRO • Cloud Auto-Sync</p>
           </div>
         </div>
-        <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-bold shrink-0">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="sync-label">Cloud Synced ✓</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-bold shrink-0">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="sync-label">Cloud Synced ✓</span>
+          </div>
+          <button type="button" id="refresh-btn" onclick="refreshAppFromCloud()" disabled aria-label="Refresh app" title="Refresh is available only when status is Cloud Synced" class="w-7 h-7 rounded-full bg-black/25 text-white flex items-center justify-center shrink-0 tap-scale transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
       <!-- Admin View-Only Staff Banner -->
@@ -474,6 +599,19 @@
             <p class="text-[11px] text-slate-500">Initial leave balances can only be edited here • Auto-saves to cloud</p>
           </div>
           <div id="opening-balances-editor" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Appearance (Light / Dark / Auto) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">Appearance</h3>
+            <p class="text-[11px] text-slate-500">Choose Light, Dark, or match your phone's setting</p>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" class="theme-btn py-2 rounded-lg text-xs font-extrabold tap-scale text-slate-600">☀️ Light</button>
+            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" class="theme-btn py-2 rounded-lg text-xs font-extrabold tap-scale text-slate-600">🌙 Dark</button>
+            <button type="button" data-theme-btn="auto" onclick="setThemeMode('auto')" class="theme-btn py-2 rounded-lg text-xs font-extrabold tap-scale text-slate-600">📱 Auto</button>
+          </div>
         </div>
 
         <!-- Cloud Status & Sign Out -->
@@ -1228,7 +1366,58 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
     }
 
+    // The Refresh button works only while the header says "Cloud Synced" (nothing waiting to be saved).
+    window.__syncState = { status: null, label: '', busy: false };
+    function updateRefreshButton() {
+      const btn = document.getElementById('refresh-btn');
+      if (!btn) return;
+      const st = window.__syncState;
+      const ready = st.status === 'synced' && /cloud synced/i.test(st.label || '') &&
+        navigator.onLine && !isViewOnlyMode() && !st.busy;
+      btn.disabled = !ready;
+      btn.title = ready
+        ? 'Refresh app (clears the saved copy and reloads)'
+        : 'Refresh is available only when status is Cloud Synced';
+    }
+
+    window.refreshAppFromCloud = async function () {
+      const btn = document.getElementById('refresh-btn');
+      if (!btn || btn.disabled) return;
+      if (!navigator.onLine) { showToast('No internet connection.', '📴'); return; }
+      if (currentUser && hasPendingChanges(currentUser.empId)) {
+        showToast('Changes are still waiting to sync.', '⏳');
+        return;
+      }
+      window.__syncState.busy = true;
+      updateRefreshButton();
+      const icon = btn.querySelector('svg');
+      if (icon) icon.classList.add('animate-spin');
+      showToast('Refreshing...', '🔄');
+      try {
+        // 1. Remove the app's saved copy (does NOT touch your sign-in or data)
+        if ('caches' in window) {
+          const names = await caches.keys();
+          await Promise.all(names.filter(n => n.startsWith('my-attendance-cache-')).map(n => caches.delete(n)));
+        }
+        // 2. Ask the browser to check for a newer offline helper
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) { try { await reg.update(); } catch (e) {} }
+        }
+        // 3. Fetch a fresh copy of this page, bypassing the browser's own saved copy
+        try { await fetch(location.pathname + location.search, { cache: 'reload' }); } catch (e) {}
+      } catch (err) {
+        console.warn('Refresh cleanup issue:', err);
+      }
+      location.reload();
+    };
+    window.addEventListener('online', updateRefreshButton);
+    window.addEventListener('offline', updateRefreshButton);
+
     function setSyncStatus(status, label) {
+      window.__syncState.status = status;
+      window.__syncState.label = label;
+      updateRefreshButton();
       const pill = document.getElementById('sync-status-pill');
       const dot = document.getElementById('sync-dot');
       const lbl = document.getElementById('sync-label');
@@ -3822,6 +4011,7 @@ function hideStartupSplash() {
         bannerTxt.textContent = `👁️ ${prof.name || item.id} (${item.id}) • View-Only`;
         banner.classList.remove('hidden');
       }
+      updateRefreshButton();
 
       switchNavTab('calendar');
       showToast(`Viewing ${prof.name || item.id} in read-only mode`, '👁️');
@@ -3837,6 +4027,7 @@ function hideStartupSplash() {
 
       const banner = document.getElementById('view-only-banner');
       if (banner) banner.classList.add('hidden');
+      updateRefreshButton();
 
       switchNavTab('admin');
       showToast('Returned to Admin Console', '✅');
