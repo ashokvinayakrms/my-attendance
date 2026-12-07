@@ -24,50 +24,28 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .sheet-enter { animation: slideUp 0.22s ease-out forwards; }
-    html.dark-mode body { background: #0B1220; color: #F1F5F9; }
-    html.dark-mode #app-root { background: #0F172A; }
-    html.dark-mode #main-app .bg-white,
-    html.dark-mode #auth-screen .bg-white,
-    html.dark-mode #date-sheet { background: #1E293B !important; border-color: #334155 !important; color: #F1F5F9 !important; }
-    html.dark-mode .bg-slate-50,
-    html.dark-mode .bg-slate-50\/70,
-    html.dark-mode .bg-slate-50\/60,
-    html.dark-mode .bg-slate-100 { background: #0F172A !important; border-color: #334155 !important; color: #E2E8F0 !important; }
-    html.dark-mode .bg-slate-200 { background: #334155 !important; color: #F1F5F9 !important; }
-    html.dark-mode .text-slate-900,
-    html.dark-mode .text-slate-800 { color: #F8FAFC !important; }
-    html.dark-mode .text-slate-700,
-    html.dark-mode .text-slate-600 { color: #CBD5E1 !important; }
-    html.dark-mode .text-slate-500,
-    html.dark-mode .text-slate-400 { color: #94A3B8 !important; }
-    html.dark-mode .border-slate-200,
-    html.dark-mode .border-slate-300,
-    html.dark-mode .border-slate-100 { border-color: #334155 !important; }
-    html.dark-mode input,
-    html.dark-mode select,
-    html.dark-mode textarea { background: #0F172A !important; color: #F8FAFC !important; border-color: #475569 !important; }
-    html.dark-mode #bottom-nav-bar { background: #1E293B !important; border-color: #334155 !important; }
-    html.dark-mode .bg-red-50 { background: rgba(183, 28, 28, 0.22) !important; color: #FCA5A5 !important; }
-    html.dark-mode .text-red-800,
-    html.dark-mode .text-red-700 { color: #FCA5A5 !important; }
-    html.dark-mode .bg-amber-50,
-    html.dark-mode .bg-amber-50\/80 { background: rgba(180, 83, 9, 0.22) !important; border-color: rgba(251, 191, 36, 0.35) !important; color: #FDE68A !important; }
-    html.dark-mode .text-amber-950,
-    html.dark-mode .text-amber-900,
-    html.dark-mode .text-amber-800 { color: #FDE68A !important; }
-    html.dark-mode .bg-purple-50 { background: rgba(126, 34, 206, 0.22) !important; border-color: rgba(192, 132, 252, 0.35) !important; color: #E9D5FF !important; }
-    html.dark-mode .text-purple-950,
-    html.dark-mode .text-purple-800,
-    html.dark-mode .text-purple-700 { color: #E9D5FF !important; }
-    html.dark-mode .bg-cyan-50 { background: rgba(14, 116, 144, 0.22) !important; border-color: rgba(34, 211, 238, 0.35) !important; color: #CFFAFE !important; }
-    html.dark-mode .text-cyan-950,
-    html.dark-mode .text-cyan-800,
-    html.dark-mode .text-cyan-700 { color: #CFFAFE !important; }
-    html.dark-mode .bg-rose-50 { background: rgba(190, 18, 60, 0.22) !important; border-color: rgba(251, 113, 133, 0.35) !important; color: #FECDD3 !important; }
-    html.dark-mode .text-rose-700 { color: #FDA4AF !important; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-slate-200/80" style="background:#0B1220;">
+  <!-- Startup loading screen: stays until we know if a user is already signed in -->
+  <div id="startup-splash" style="position:fixed;inset:0;z-index:9999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F8FAFC;font-family:inherit;overflow:hidden;">
+    <div style="position:relative;margin-bottom:18px;display:flex;justify-content:center;align-items:center;">
+      <div style="position:absolute;width:130px;height:130px;background:radial-gradient(circle, rgba(183,28,28,0.25) 0%, transparent 70%);border-radius:50%;animation:pulseGlow 2.5s infinite ease-in-out;"></div>
+      <img src="data:image/png;base64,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" alt="India Post" width="108" height="108" style="position:relative;width:108px;height:108px;display:block;" />
+    </div>
+    <div style="font-size:16px;font-weight:600;color:#F1F5F9;letter-spacing:0.04em;margin-bottom:2px;">भारतीय डाक</div>
+    <div style="font-size:18px;font-weight:800;color:#FBBF24;letter-spacing:0.03em;margin-bottom:14px;">India Post</div>
+    <div style="background:linear-gradient(135deg, #FFD700 0%, #B8860B 100%);color:#0B1220;font-weight:800;font-size:13px;letter-spacing:0.08em;padding:6px 20px;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,0.3);margin-bottom:45px;">
+      HRO TRICHY
+    </div>
+    <div style="width:36px;height:36px;border:3px solid rgba(251,191,36,0.15);border-top:3px solid #FBBF24;border-right:3px solid #B71C1C;border-radius:50%;animation:spinLoader 0.9s linear infinite;margin-bottom:10px;"></div>
+    <div style="font-size:12px;font-weight:500;color:#94A3B8;letter-spacing:0.05em;animation:fadeText 1.5s infinite alternate;">Connecting...</div>
+  </div>
+  <style>
+    @keyframes spinLoader { to { transform: rotate(360deg); } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(0.92); opacity: 0.3; } 50% { transform: scale(1.15); opacity: 0.6; } }
+    @keyframes fadeText { from { opacity: 0.6; } to { opacity: 1; } }
+  </style>
 
   <!-- App Shell Container -->
   <div id="app-root" class="w-full max-w-md min-h-screen bg-slate-50 shadow-2xl flex flex-col relative overflow-x-hidden">
@@ -86,14 +64,9 @@
             <p id="header-subtitle" class="text-[11px] text-red-100 truncate">Trichy HRO • Cloud Auto-Sync</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-bold shrink-0">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="sync-label">Cloud Synced ✓</span>
-          </div>
-          <button type="button" id="header-refresh-btn" onclick="clearCacheAndRefresh()" title="Clear Cache & Refresh" class="p-1.5 rounded-full bg-black/25 hover:bg-black/40 text-white transition tap-scale disabled:opacity-40 disabled:pointer-events-none">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          </button>
+        <div id="sync-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[10px] font-bold shrink-0">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="sync-label">Cloud Synced ✓</span>
         </div>
       </div>
       <!-- Admin View-Only Staff Banner -->
@@ -114,7 +87,7 @@
     <!-- =====================================================================
          SECTION 1: FIRST PAGE (LOGIN / SIGN UP) — APP_RULES.md §1
     ====================================================================== -->
-    <main id="auth-screen" class="flex-1 p-4 flex flex-col justify-center space-y-4">
+    <main id="auth-screen" class="hidden flex-1 p-4 flex flex-col justify-center space-y-4">
       <!-- App Name Cleanly Above Login Card -->
       <div class="text-center space-y-1.5 pt-2">
         <div class="w-14 h-14 rounded-2xl post-gradient text-amber-300 font-extrabold text-xl flex items-center justify-center mx-auto shadow-lg">
@@ -171,15 +144,6 @@
           <button type="submit" id="signin-btn" class="w-full py-3 rounded-2xl post-gradient text-white font-extrabold text-xs shadow-md tap-scale transition">
             Sign In
           </button>
-
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
-            <div class="text-slate-500">
-              Demo ID: <strong class="text-slate-800">10295777</strong> • Pass: <strong class="text-slate-800">123456</strong>
-            </div>
-            <button type="button" onclick="fillAndPreviewDemoUser()" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold text-[10px] shrink-0 tap-scale">
-              Quick Preview
-            </button>
-          </div>
         </form>
 
         <!-- Sign Up Form (Only Admin-Approved Employee IDs) -->
@@ -258,14 +222,12 @@
         <div id="cycle-banner-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">28-Day Cycles</span>
-            <button type="button" id="cycle-clear-focus-btn" onclick="clearCycleFocus()" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
-              Show All
-            </button>
+
           </div>
           <div id="cycle-cards-container" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Monthly Calendar Grid (Swipe left/right to change month) -->
+        <!-- Monthly Calendar Grid -->
         <div id="calendar-swipe-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm select-none" style="touch-action: pan-y pinch-zoom;">
           <div class="text-center mb-2.5">
             <h3 id="cal-month-title" class="font-extrabold text-sm text-slate-900">December 2026</h3>
@@ -355,7 +317,7 @@
         <!-- Comp-Off (CR) Earned Log -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-1.5">
-            <h3 class="text-xs font-extrabold text-slate-800">Comp-Off (CR) Log (+1 on Rest / EH / 2nd OT Duty)</h3>
+            <h3 class="text-xs font-extrabold text-slate-800">Comp-Off (CR) Log</h3>
             <span id="cr-total-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">0 CR</span>
           </div>
           <div id="compoff-log-list" class="space-y-1.5 text-[11px] text-slate-600"></div>
@@ -393,7 +355,7 @@
         <div id="notices-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- TAB 5: PROFILE (PHOTO, DEFAULT DUTY SET, FIXED WO/FNO, INITIAL LEAVE BALANCES, DARK MODE) -->
+      <!-- TAB 5: PROFILE (PHOTO, DEFAULT DUTY SET, INITIAL LEAVE BALANCES) -->
       <section id="view-profile" class="hidden p-3.5 space-y-3.5">
         <!-- Profile Picture & Particulars -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
@@ -455,7 +417,7 @@
 
           <!-- Default Duty Set Configuration (Hidden when LR is selected) -->
           <div id="prof-default-duty-section" class="pt-2.5 border-t border-slate-100 space-y-2.5">
-            <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar & Auto-Marked)</div>
+            <div class="text-xs font-extrabold text-slate-800">Default Duty Set (Pre-selected on Calendar & Auto-Marked Next Day)</div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Unit</label>
@@ -514,20 +476,30 @@
           <div id="opening-balances-editor" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- Appearance, Cloud Status & Sign Out -->
+        <!-- Cloud Status & Sign Out -->
         <div id="prof-account-actions-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-600">Dark Mode</span>
-            <button type="button" id="prof-darkmode-btn" onclick="toggleDarkMode()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] border border-slate-300 transition tap-scale">
-              Off
-            </button>
-          </div>
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-600">Cloud Sync</span>
             <span id="prof-sync-detail" class="font-extrabold text-emerald-700">Cloud Synced ✓</span>
           </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">Last Cloud Synced</span>
+            <span id="prof-last-synced-time" class="font-bold text-slate-700">--</span>
+          </div>
           <button type="button" id="prof-signout-btn" onclick="handleSignOut()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200 transition">
             Sign Out
+          </button>
+        </div>
+
+        <!-- About App & APK Updates -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-extrabold text-sm text-slate-900">About App</h3>
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">App Version</span>
+            <span id="prof-apk-version" class="font-extrabold text-slate-900">v1</span>
+          </div>
+          <button type="button" id="prof-check-update-btn" onclick="checkForApkUpdates()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs border border-slate-300 transition tap-scale">
+            Check for Updates
           </button>
         </div>
       </section>
@@ -625,7 +597,7 @@
               Refresh
             </button>
           </div>
-          <div id="admin-staff-directory" class="space-y-2"></div>
+          <div id="admin-staff-directory" class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar"></div>
           <div id="admin-staff-detail-panel" class="hidden pt-3 border-t border-slate-200 space-y-2.5"></div>
         </div>
       </section>
@@ -808,21 +780,200 @@
 
   </div>
 
-  <!-- Complete App Engine -->
+  <!-- Firebase v11 Modular SDK + Complete App Engine (APP_RULES.md) -->
   <script>
+    // Offline support: lets the app open without internet after it has been opened once online
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (err) {
+          console.warn('Offline support not available:', err && err.message);
+        });
+      });
+    }
+  </script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    /**
+     * =========================================================================
+     * 1. FIREBASE CONFIG, DIRECT REST PATCH (updateMask) & PRIMARY ADMIN
+     * =========================================================================
+     */
     const LOCAL_ACCOUNTS_KEY = 'my_attendance_local_accounts_v273';
     const LOCAL_WHITELIST_KEY = 'my_attendance_local_whitelist_v273';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9LSb5dic3nX5VboanSSLq3ZxH9ZcOmC4",
+      authDomain: "my-attendance-hro-trichy.firebaseapp.com",
+      projectId: "my-attendance-hro-trichy",
+      storageBucket: "my-attendance-hro-trichy.firebasestorage.app",
+      messagingSenderId: "226004163954",
+      appId: "1:226004163954:web:7880799f6569431ccf11eb"
+    };
+
     const GUARANTEED_ADMIN_IDS = ['10295777'];
     function isGuaranteedAdmin(empId) {
       return GUARANTEED_ADMIN_IDS.includes(String(empId || '').trim());
     }
 
     const STORAGE_KEY = 'my_attendance_v273_state';
-    const LAST_USER_KEY = 'my_attendance_last_empid_v273';
-    const DARK_MODE_KEY = 'my_attendance_dark_mode_v1';
     let sharedCycleStart = '2026-11-26';
 
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let firebaseReady = false;
+
+    try {
+      fbApp = initializeApp(firebaseConfig);
+      fbAuth = getAuth(fbApp);
+      fbDb = getFirestore(fbApp);
+      firebaseReady = true;
+    } catch (e) {
+      console.warn('Running in offline-first local mode:', e.message);
+    }
+
+    // Firestore REST Value Converters + Explicit updateMask.fieldPaths Writer
+    function jsToFirestoreVal(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      }
+      if (typeof val === 'string') return { stringValue: val };
+      if (Array.isArray(val)) {
+        return { arrayValue: { values: val.map(jsToFirestoreVal) } };
+      }
+      if (typeof val === 'object') {
+        const fields = {};
+        for (const [k, v] of Object.entries(val)) {
+          if (v !== undefined) fields[k] = jsToFirestoreVal(v);
+        }
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    function firestoreValToJs(fv) {
+      if (!fv || typeof fv !== 'object') return null;
+      if ('nullValue' in fv) return null;
+      if ('booleanValue' in fv) return Boolean(fv.booleanValue);
+      if ('integerValue' in fv) return Number(fv.integerValue);
+      if ('doubleValue' in fv) return Number(fv.doubleValue);
+      if ('stringValue' in fv) return String(fv.stringValue);
+      if ('arrayValue' in fv) {
+        return (fv.arrayValue.values || []).map(firestoreValToJs);
+      }
+      if ('mapValue' in fv) {
+        const out = {};
+        const fields = fv.mapValue.fields || {};
+        for (const [k, v] of Object.entries(fields)) {
+          out[k] = firestoreValToJs(v);
+        }
+        return out;
+      }
+      return null;
+    }
+
+    async function getAuthIdToken() {
+      if (!fbAuth || !fbAuth.currentUser) return null;
+      try {
+        return await fbAuth.currentUser.getIdToken();
+      } catch {
+        return null;
+      }
+    }
+
+    async function readFirestoreDocViaRest(docPath) {
+      const token = await getAuthIdToken();
+      const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${docPath}`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(url, { method: 'GET', headers });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          errMsg = errJson?.error?.message || errMsg;
+        } catch {}
+        throw new Error(errMsg);
+      }
+      const docJson = await res.json();
+      const fields = docJson.fields || {};
+      const out = {};
+      for (const [k, v] of Object.entries(fields)) {
+        out[k] = firestoreValToJs(v);
+      }
+      return out;
+    }
+
+    async function writeFirestoreDocViaRest(docPath, dataObj, fieldPaths = null) {
+      const token = await getAuthIdToken();
+      if (!token) throw new Error('Not authenticated with Firebase.');
+
+      const keys = Array.isArray(fieldPaths) && fieldPaths.length
+        ? fieldPaths
+        : Object.keys(dataObj);
+
+      const maskQuery = keys
+        .map(fp => `updateMask.fieldPaths=${encodeURIComponent(fp)}`)
+        .join('&');
+
+      const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${docPath}${maskQuery ? `?${maskQuery}` : ''}`;
+
+      const fields = {};
+      keys.forEach(k => {
+        if (dataObj[k] !== undefined) {
+          fields[k] = jsToFirestoreVal(dataObj[k]);
+        }
+      });
+
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ fields })
+      });
+
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          errMsg = errJson?.error?.message || errMsg;
+        } catch {}
+        throw new Error(errMsg);
+      }
+      return true;
+    }
+
+    /**
+     * =========================================================================
+     * 2. COMPLETE ROSTER & UNIT DIRECTORY (APP_RULES.md §3)
+     * =========================================================================
+     */
     const UNIT_ORDER = ['TMO', 'RMS', 'ICH', 'PH', 'HRO'];
+
     const ROSTER_UNITS = {
       TMO: {
         label: 'TMO',
@@ -839,8 +990,8 @@
           'TMO/2': {
             type: 'DAY',
             roles: [
-              { id: 'TMO2_SA_MA11', cadre: 'SA', title: 'Mail Agent (11–7)', timing: '11:00 AM – 07:00 PM', autoRest: false },
-              { id: 'TMO2_SA_MA1', cadre: 'SA', title: 'Mail Agent (1–9)', timing: '01:00 PM – 09:00 PM', autoRest: false },
+              { id: 'TMO2_SA_MA11', cadre: 'SA', title: 'Mail Agent', timing: '11:00 AM – 07:00 PM', autoRest: false },
+              { id: 'TMO2_SA_MA1', cadre: 'SA', title: 'Mail Agent', timing: '01:00 PM – 09:00 PM', autoRest: false },
               { id: 'TMO2_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '02:00 PM – 10:00 PM', autoRest: false },
               { id: 'TMO2_MTS', cadre: 'MTS', title: 'MTS', timing: '01:00 PM – 09:00 PM', autoRest: false },
               { id: 'TMO2_GDS', cadre: 'GDS', title: 'GDS', timing: '03:30 PM – 08:30 PM', autoRest: false }
@@ -851,9 +1002,10 @@
             roles: [
               { id: 'TMO3_SA_CMA', cadre: 'SA', title: 'Chief Mail Agent (CMA)', timing: '08:00 PM – 08:40 AM', autoRest: true },
               { id: 'TMO3_SA_AMA', cadre: 'SA', title: 'Assistant Mail Agent (AMA)', timing: '07:00 PM – 07:40 AM', autoRest: true },
+              { id: 'TMO3_SA_AMA_8', cadre: 'SA', title: 'Assistant Mail Agent (AMA)', timing: '08:00 PM – 08:40 AM', autoRest: true },
               { id: 'TMO3_SA_CSA', cadre: 'SA', title: 'Counter SA', timing: '06:00 PM – 06:40 AM', autoRest: true },
-              { id: 'TMO3_MTS_7', cadre: 'MTS', title: 'MTS (7:00–7:40)', timing: '07:00 PM – 07:40 AM', autoRest: true },
-              { id: 'TMO3_MTS_8', cadre: 'MTS', title: 'MTS (8:00–8:40)', timing: '08:00 PM – 08:40 AM', autoRest: true },
+              { id: 'TMO3_MTS_7', cadre: 'MTS', title: 'MTS', timing: '07:00 PM – 07:40 AM', autoRest: true },
+              { id: 'TMO3_MTS_8', cadre: 'MTS', title: 'MTS', timing: '08:00 PM – 08:40 AM', autoRest: true },
               { id: 'TMO3_GDS', cadre: 'GDS', title: 'GDS', timing: '04:00 PM – 08:00 PM', autoRest: false }
             ]
           },
@@ -862,8 +1014,8 @@
             roles: [
               { id: 'PHTMO_SA_MA', cadre: 'SA', title: 'Mail Agent', timing: '05:20 PM – 06:00 AM', autoRest: true },
               { id: 'PHTMO_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'PHTMO_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false },
-              { id: 'PHTMO_GDS_8', cadre: 'GDS', title: 'GDS (8 PM – 12 AM)', timing: '08:00 PM – 12:00 AM', autoRest: false }
+              { id: 'PHTMO_GDS_1', cadre: 'GDS', title: 'GDS', timing: '01:00 AM – 05:00 AM', autoRest: false },
+              { id: 'PHTMO_GDS_8', cadre: 'GDS', title: 'GDS', timing: '08:00 PM – 12:00 AM', autoRest: false }
             ]
           }
         }
@@ -883,8 +1035,8 @@
             type: 'NIGHT',
             roles: [
               { id: 'RMS2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'RMS2_MTS_520', cadre: 'MTS', title: 'MTS (5:20–6:00)', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'RMS2_MTS_720', cadre: 'MTS', title: 'MTS (7:20–8:00)', timing: '07:20 PM – 08:00 AM', autoRest: true },
+              { id: 'RMS2_MTS_520', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
+              { id: 'RMS2_MTS_720', cadre: 'MTS', title: 'MTS', timing: '07:20 PM – 08:00 AM', autoRest: true },
               { id: 'RMS2_GDS', cadre: 'GDS', title: 'GDS', timing: '01:00 AM – 05:00 AM', autoRest: false }
             ]
           }
@@ -905,10 +1057,10 @@
             type: 'NIGHT',
             roles: [
               { id: 'ICH2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'ICH2_SSA', cadre: 'SA', title: 'SSA (Daily Night Duty)', timing: '11:00 PM – 05:00 AM', autoRest: false },
+              { id: 'ICH2_SSA', cadre: 'SA', title: 'SSA', timing: '11:00 PM – 05:00 AM', autoRest: false },
               { id: 'ICH2_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'ICH2_GDS_8', cadre: 'GDS', title: 'GDS (8 PM – 12 AM)', timing: '08:00 PM – 12:00 AM', autoRest: false },
-              { id: 'ICH2_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false }
+              { id: 'ICH2_GDS_8', cadre: 'GDS', title: 'GDS', timing: '08:00 PM – 12:00 AM', autoRest: false },
+              { id: 'ICH2_GDS_1', cadre: 'GDS', title: 'GDS', timing: '01:00 AM – 05:00 AM', autoRest: false }
             ]
           }
         }
@@ -929,9 +1081,9 @@
             roles: [
               { id: 'PH2_SA', cadre: 'SA', title: 'SA', timing: '05:20 PM – 06:00 AM', autoRest: true },
               { id: 'PH2_MTS', cadre: 'MTS', title: 'MTS', timing: '05:20 PM – 06:00 AM', autoRest: true },
-              { id: 'PH2_SMTS', cadre: 'MTS', title: 'SMTS (Daily Night Duty)', timing: '11:00 PM – 05:00 AM', autoRest: false },
-              { id: 'PH2_GDS_6', cadre: 'GDS', title: 'GDS (6 PM – 11 PM)', timing: '06:00 PM – 11:00 PM', autoRest: false },
-              { id: 'PH2_GDS_1', cadre: 'GDS', title: 'GDS (1 AM – 5 AM)', timing: '01:00 AM – 05:00 AM', autoRest: false }
+              { id: 'PH2_SMTS', cadre: 'MTS', title: 'SMTS', timing: '11:00 PM – 05:00 AM', autoRest: false },
+              { id: 'PH2_GDS_6', cadre: 'GDS', title: 'GDS', timing: '06:00 PM – 11:00 PM', autoRest: false },
+              { id: 'PH2_GDS_1', cadre: 'GDS', title: 'GDS', timing: '01:00 AM – 05:00 AM', autoRest: false }
             ]
           }
         }
@@ -967,6 +1119,170 @@
       { date: '2026-12-25', type: 'EH', name: 'Christmas Day' }
     ];
 
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & STORAGE HELPERS
+     * =========================================================================
+     */
+    const TODAY_YMD = formatDateYMD(new Date());
+    let currentUser = null;
+    let currentViewYear = new Date().getFullYear();
+    let currentViewMonth = new Date().getMonth();
+    let focusedCycleStartYMD = null;
+    let selectedSheetDate = null;
+    let currentGdsDutyMode = 'REGULAR';
+    let unsubStaffDoc = null;
+    let unsubConfigDoc = null;
+    let unsubHolidaysDoc = null;
+    let unsubNoticesCol = null;
+    let adminOwnBackup = null;
+    let viewingStaffLastSync = null;
+    function isViewOnlyMode() {
+      return Boolean(adminOwnBackup);
+    }
+
+    let appState = {
+      profile: {
+        empId: '',
+        name: '',
+        cadre: 'SA',
+        gender: 'Male',
+        dutyType: 'ADL',
+        adlStartDate: TODAY_YMD,
+        photoUrl: '',
+        isAdmin: false,
+        defaultUnit: 'TMO',
+        defaultSet: 'TMO/1',
+        defaultRoleId: 'TMO1_SA_MA',
+        defaultBatch: 'Set A',
+        fixedOffType: 'NONE',
+        fixedOffDay: 0
+      },
+      openingBalances: {
+        CL: 8,
+        EL: 30,
+        HPL: 20,
+        RH: 2,
+        CR: 0,
+        PATERNITY: 15,
+        MATERNITY: 180,
+        CCL: 730,
+        EMERG: 5,
+        PL_H1: 10,
+        PL_H2: 10
+      },
+      logs: {},
+      holidays: [...DEFAULT_HOLIDAYS],
+      notices: [],
+      whitelist: [
+        { empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }
+      ],
+      directory: []
+    };
+    const DEFAULT_PROFILE_STATE = JSON.parse(JSON.stringify(appState.profile));
+    const DEFAULT_OPENING_BALANCES = JSON.parse(JSON.stringify(appState.openingBalances));
+
+    function getLocalAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalAccounts(accounts) {
+      localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    // Offline-mode passwords are stored as a salted SHA-256 hash, never as plain text.
+    async function hashLocalPassword(empId, pass) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Secure storage is not available in this browser. Please use HTTPS.');
+      }
+      const data = new TextEncoder().encode('my-attendance|' + String(empId).trim().toLowerCase() + '|' + pass);
+      const buf = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getLocalWhitelist() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(LOCAL_WHITELIST_KEY) || 'null');
+        if (Array.isArray(stored) && stored.length) return stored;
+      } catch {}
+      return [{ empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }];
+    }
+
+    function saveLocalWhitelist(list) {
+      localStorage.setItem(LOCAL_WHITELIST_KEY, JSON.stringify(list));
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      const ic = document.getElementById('toast-icon');
+      if (!box || !txt || !ic) return;
+      txt.textContent = msg;
+      ic.textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+    }
+
+    function setSyncStatus(status, label) {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      const profDetail = document.getElementById('prof-sync-detail');
+      if (!dot || !lbl) return;
+      lbl.textContent = label;
+      if (profDetail) {
+        profDetail.textContent = label;
+        profDetail.className = 'font-extrabold ' + (
+          status === 'error' ? 'text-rose-700' :
+          status === 'syncing' ? 'text-amber-700' : 'text-emerald-700'
+        );
+      }
+      if (pill) {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ' + (
+          status === 'error'
+            ? 'bg-rose-950/90 text-rose-200 border border-rose-400'
+            : 'bg-black/25 text-white'
+        );
+      }
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        status === 'synced' ? 'bg-emerald-400' :
+        status === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+      );
+    }
+
+    function toInternalEmail(empId) {
+      return `${String(empId).trim().toLowerCase()}@trichy-hro.app`;
+    }
+
+    function toLegacyInternalEmail(empId) {
+      return `${String(empId).trim().toLowerCase()}@trichy-hro.internal`;
+    }
+
+    function empIdFromEmail(email) {
+      return String(email || '').split('@')[0].trim();
+    }
+
+    function getInitials(name, empId) {
+      const clean = String(name || '').trim();
+      if (!clean) return String(empId || 'PO').slice(0, 2).toUpperCase();
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function formatDateYMD(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -990,161 +1306,11 @@
       return dt.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getInitials(name, empId) {
-      const clean = String(name || '').trim();
-      if (clean) {
-        const parts = clean.split(/\s+/).filter(Boolean);
-        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-        return clean.slice(0, 2).toUpperCase();
-      }
-      const idClean = String(empId || 'PO').trim();
-      return (idClean.slice(0, 2) || 'PO').toUpperCase();
-    }
-
-    const TODAY_YMD = formatDateYMD(new Date());
-    let currentUser = null;
-    let currentViewYear = new Date().getFullYear();
-    let currentViewMonth = new Date().getMonth();
-    let focusedCycleStartYMD = null;
-    let selectedSheetDate = null;
-    let currentGdsDutyMode = 'REGULAR';
-    let adminOwnBackup = null;
-    function isViewOnlyMode() { return Boolean(adminOwnBackup); }
-
-    let appState = {
-      profile: {
-        empId: '',
-        name: '',
-        cadre: 'SA',
-        gender: 'Male',
-        dutyType: 'ADL',
-        adlStartDate: TODAY_YMD,
-        photoUrl: '',
-        isAdmin: false,
-        defaultUnit: 'TMO',
-        defaultSet: 'TMO/1',
-        defaultRoleId: 'TMO1_SA_MA',
-        defaultBatch: 'Set A',
-        fixedOffType: 'NONE',
-        fixedOffDay: 0
-      },
-      openingBalances: {
-        CL: 8, EL: 30, HPL: 20, RH: 2, CR: 0,
-        PATERNITY: 15, MATERNITY: 180, CCL: 730,
-        EMERG: 5, PL_H1: 10, PL_H2: 10
-      },
-      logs: {},
-      holidays: [...DEFAULT_HOLIDAYS],
-      notices: [
-        {
-          id: 'welcome_notice',
-          title: 'Welcome to My Attendance – Trichy HRO Portal',
-          priority: 'Important',
-          body: 'Swipe left or right on the Calendar to switch months. Configure your Default Duty Set, Fixed WO/FNO, and Dark Mode in Profile.',
-          dateLabel: '07 Dec 2026',
-          createdAt: '2026-12-07T00:00:00.000Z'
-        }
-      ],
-      whitelist: [
-        { empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }
-      ],
-      directory: []
-    };
-    const DEFAULT_PROFILE_STATE = JSON.parse(JSON.stringify(appState.profile));
-    const DEFAULT_OPENING_BALANCES = JSON.parse(JSON.stringify(appState.openingBalances));
-
-    function getLocalAccounts() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}'); } catch { return {}; }
-    }
-    function saveLocalAccounts(accounts) {
-      localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
-    }
-    async function hashLocalPassword(empId, pass) {
-      if (!window.crypto || !window.crypto.subtle) {
-        return btoa('my-attendance|' + String(empId).trim().toLowerCase() + '|' + pass);
-      }
-      const data = new TextEncoder().encode('my-attendance|' + String(empId).trim().toLowerCase() + '|' + pass);
-      const buf = await window.crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    function getLocalWhitelist() {
-      try {
-        const stored = JSON.parse(localStorage.getItem(LOCAL_WHITELIST_KEY) || 'null');
-        if (Array.isArray(stored) && stored.length) return stored;
-      } catch {}
-      return [{ empId: '10295777', name: 'Admin (Trichy HRO)', isAdmin: true }];
-    }
-    function saveLocalWhitelist(list) {
-      localStorage.setItem(LOCAL_WHITELIST_KEY, JSON.stringify(list));
-    }
-
-    function showToast(msg, icon = '✅') {
-      const box = document.getElementById('toast-box');
-      const txt = document.getElementById('toast-text');
-      const ic = document.getElementById('toast-icon');
-      if (!box || !txt || !ic) return;
-      txt.textContent = msg;
-      ic.textContent = icon;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
-    }
-
-    function setSyncStatus(status, label) {
-      const dot = document.getElementById('sync-dot');
-      const lbl = document.getElementById('sync-label');
-      const profDetail = document.getElementById('prof-sync-detail');
-      const refreshBtn = document.getElementById('header-refresh-btn');
-      if (lbl) lbl.textContent = label;
-      if (profDetail) profDetail.textContent = label;
-      if (refreshBtn) {
-        const isSynced = status === 'synced' && /synced/i.test(String(label || ''));
-        refreshBtn.disabled = !isSynced;
-        refreshBtn.title = isSynced ? 'Clear Cache & Refresh' : 'Available only when Cloud Synced';
-      }
-      if (dot) {
-        dot.className = 'w-2 h-2 rounded-full ' + (
-          status === 'synced' ? 'bg-emerald-400' :
-          status === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
-        );
-      }
-    }
-
-    window.clearCacheAndRefresh = async function () {
-      const btn = document.getElementById('header-refresh-btn');
-      if (!btn || btn.disabled) return;
-      btn.disabled = true;
-      const iconEl = btn.querySelector('svg, i');
-      if (iconEl) iconEl.classList.add('animate-spin');
-      showToast('Clearing cache & refreshing...', '🔄');
-
-      try {
-        if ('caches' in window) {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map(name => caches.delete(name)));
-        }
-        if ('serviceWorker' in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(registrations.map(reg => reg.update()));
-        }
-      } catch (err) {
-        console.warn('Cache clear warning:', err);
-      }
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 350);
-    };
-
+    /**
+     * =========================================================================
+     * 4. ROSTER & CADRE FILTERING HELPERS (APP_RULES.md §2 & §3)
+     * =========================================================================
+     */
     function getEffectiveCadre(cadre, gdsMode = 'REGULAR') {
       if (cadre === 'GDS' && gdsMode === 'OFFG_MTS') return 'MTS';
       return cadre;
@@ -1205,6 +1371,7 @@
       }
     }
 
+    // Cycle start date is Set A, next day is Set B, alternating every day
     function getBatchSetForDate(ymd) {
       const target = parseYMD(ymd);
       const anchor = parseYMD(sharedCycleStart || '2026-11-26');
@@ -1228,9 +1395,11 @@
 
       if (offType === 'FNO') {
         const staffBatch = profile.defaultBatch || 'Set A';
+        // Day 1 of FNO: selected day of week falling under staff's batch set (Set A / Set B)
         if (parseYMD(ymd).getDay() === targetDow && getBatchSetForDate(ymd) === staffBatch) {
           return { kind: 'FNO', autoFixedOff: true };
         }
+        // Day 2 of FNO: the immediate next day after Day 1
         const prevYmd = addDaysYMD(ymd, -1);
         if (parseYMD(prevYmd).getDay() === targetDow && getBatchSetForDate(prevYmd) === staffBatch) {
           return { kind: 'FNO', isDay2: true, autoFixedOff: true };
@@ -1239,6 +1408,8 @@
       return null;
     }
 
+    // For ADL staff, automatically mark Fixed WO/FNO and Default Duty Set from adlStartDate up through TODAY_YMD
+    // Manual overrides (duty, leave, manual WO/FNO, or cleared dates) are always preserved.
     function applyAdlAutoDefaultDuties() {
       const p = appState.profile;
       if (!p || p.dutyType !== 'ADL') return false;
@@ -1292,6 +1463,7 @@
       return changed;
     }
 
+    // Re-syncs un-overwritten autoFixedOff entries from TODAY_YMD forward when staff changes Fixed WO/FNO settings (past dates are untouched)
     function rebuildAutoFixedOffEntries() {
       const p = appState.profile;
       let cursor = TODAY_YMD;
@@ -1309,6 +1481,11 @@
       }
     }
 
+    /**
+     * =========================================================================
+     * 5. 28-DAY CYCLE, HOLIDAYS & LEAVE BALANCE ENGINE (APP_RULES.md §2.8 & §4)
+     * =========================================================================
+     */
     function getCycleInfoForDate(ymd) {
       const target = parseYMD(ymd);
       const anchor = parseYMD(sharedCycleStart || '2026-11-26');
@@ -1325,7 +1502,9 @@
       for (let i = 0; i < 28; i++) {
         const dStr = addDaysYMD(startYMD, i);
         const entry = appState.logs[dStr];
-        if (entry && (entry.kind === 'WO' || entry.kind === 'FNO')) offUsed += 1;
+        if (entry && (entry.kind === 'WO' || entry.kind === 'FNO')) {
+          offUsed += 1;
+        }
       }
       return { cycleIndex, startYMD, endYMD, offUsed };
     }
@@ -1341,13 +1520,19 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const info = getCycleInfoForDate(ymd);
-        if (!map.has(info.startYMD)) map.set(info.startYMD, info);
+        if (!map.has(info.startYMD)) {
+          map.set(info.startYMD, info);
+        }
       }
       return Array.from(map.values());
     }
 
     window.selectCycleFocus = function (startYMD) {
-      focusedCycleStartYMD = (focusedCycleStartYMD === startYMD) ? null : startYMD;
+      if (focusedCycleStartYMD === startYMD) {
+        focusedCycleStartYMD = null;
+      } else {
+        focusedCycleStartYMD = startYMD;
+      }
       renderCalendarView();
     };
 
@@ -1363,8 +1548,10 @@
     function isDateScheduledRest(ymd) {
       const prevYMD = addDaysYMD(ymd, -1);
       const prevEntry = appState.logs[prevYMD];
-      if (!prevEntry || prevEntry.kind === 'AUTO_REST') return false;
-      return prevEntry.kind === 'DUTY' && prevEntry.autoRest === true;
+      if (!prevEntry) return false;
+      if (prevEntry.kind === 'AUTO_REST') return false;
+      if (prevEntry.kind === 'DUTY' && prevEntry.autoRest === true) return true;
+      return false;
     }
 
     function computeLeaveBalances() {
@@ -1377,6 +1564,7 @@
       };
       const crEarnedLogs = [];
 
+      // Collect all dates to evaluate (logged dates + any Rest Day falling on an EH)
       const evalDatesSet = new Set(Object.keys(appState.logs));
       appState.holidays.forEach(h => {
         if (h.type === 'EH' && h.date) evalDatesSet.add(h.date);
@@ -1389,8 +1577,13 @@
         const isRestDay = isDateScheduledRest(ymd);
 
         if (!entry) {
+          // Rule: Scheduled Rest Day falling on an Effective Holiday (EH) credits +1 CR
           if (isRestDay && hol?.type === 'EH') {
-            crEarnedLogs.push({ date: ymd, count: 1, reason: `Rest Day on EH (${hol.name})` });
+            crEarnedLogs.push({
+              date: ymd,
+              count: 1,
+              reason: `Rest Day on EH (${hol.name})`
+            });
           }
           return;
         }
@@ -1398,18 +1591,32 @@
         if (entry.kind === 'DUTY') {
           let earnedToday = 0;
           const reasons = [];
-          if (entry.workedOnRest || isRestDay) { earnedToday += 1; reasons.push('Rest Day Duty'); }
-          if (entry.workedOnEH || hol?.type === 'EH') { earnedToday += 1; reasons.push('EH Duty'); }
-          if (entry.hasSecondOt) { earnedToday += 1; reasons.push('2nd OT Duty'); }
-          if (earnedToday > 0) crEarnedLogs.push({ date: ymd, count: earnedToday, reason: reasons.join(' + ') });
+          if (entry.workedOnRest || isRestDay) {
+            earnedToday += 1;
+            reasons.push('Rest Day Duty');
+          }
+          if (entry.workedOnEH || hol?.type === 'EH') {
+            earnedToday += 1;
+            reasons.push('EH Duty');
+          }
+          if (entry.hasSecondOt) {
+            earnedToday += 1;
+            reasons.push('2nd OT Duty');
+          }
+          if (earnedToday > 0) {
+            crEarnedLogs.push({ date: ymd, count: earnedToday, reason: reasons.join(' + ') });
+          }
         } else if (entry.kind === 'LEAVE') {
           const lt = entry.leaveType;
-          if (lt === 'COMMUTED') used.HPL += 2;
-          else if (lt === 'PL') {
+          if (lt === 'COMMUTED') {
+            used.HPL += 2;
+          } else if (lt === 'PL') {
             const m = Number(ymd.split('-')[1] || 1);
             if (m <= 6) used.PL_H1 += 1;
             else used.PL_H2 += 1;
-          } else if (used[lt] !== undefined) used[lt] += 1;
+          } else if (used[lt] !== undefined) {
+            used[lt] += 1;
+          }
         }
       });
 
@@ -1423,13 +1630,49 @@
 
       if (cadre === 'GDS') {
         const list = [
-          { key: 'EMERG', label: 'Emergency Leave', badge: '5 Days / Yr', remaining: Math.max(0, (Number(open.EMERG) ?? 5) - used.EMERG), used: used.EMERG, color: 'rose' },
-          { key: 'PL_H1', label: 'Paid Leave (Jan–Jun)', badge: h1Expired ? 'Expired (15 Aug)' : 'Exp: 15 Aug', remaining: h1Expired ? 0 : Math.max(0, (Number(open.PL_H1) ?? 10) - used.PL_H1), used: used.PL_H1, color: 'amber', expired: h1Expired },
-          { key: 'PL_H2', label: 'Paid Leave (Jul–Dec)', badge: 'Exp: 15 Feb', remaining: Math.max(0, (Number(open.PL_H2) ?? 10) - used.PL_H2), used: used.PL_H2, color: 'amber' },
-          { key: 'CR', label: 'Comp-Off (CR)', badge: 'Offg / Rest / OT', remaining: crBalance, used: used.CR, color: 'purple' }
+          {
+            key: 'EMERG',
+            label: 'Emergency Leave',
+            badge: '5 Days / Yr',
+            remaining: Math.max(0, (Number(open.EMERG) ?? 5) - used.EMERG),
+            used: used.EMERG,
+            color: 'rose'
+          },
+          {
+            key: 'PL_H1',
+            label: 'Paid Leave (Jan–Jun)',
+            badge: h1Expired ? 'Expired (15 Aug)' : 'Exp: 15 Aug',
+            remaining: h1Expired ? 0 : Math.max(0, (Number(open.PL_H1) ?? 10) - used.PL_H1),
+            used: used.PL_H1,
+            color: 'amber',
+            expired: h1Expired
+          },
+          {
+            key: 'PL_H2',
+            label: 'Paid Leave (Jul–Dec)',
+            badge: 'Exp: 15 Feb',
+            remaining: Math.max(0, (Number(open.PL_H2) ?? 10) - used.PL_H2),
+            used: used.PL_H2,
+            color: 'amber'
+          },
+          {
+            key: 'CR',
+            label: 'Comp-Off (CR)',
+            badge: 'Offg / Rest / OT',
+            remaining: crBalance,
+            used: used.CR,
+            color: 'purple'
+          }
         ];
         if (gender === 'Female') {
-          list.push({ key: 'MATERNITY', label: 'Maternity Leave', badge: 'Female Staff', remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY), used: used.MATERNITY, color: 'pink' });
+          list.push({
+            key: 'MATERNITY',
+            label: 'Maternity Leave',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY),
+            used: used.MATERNITY,
+            color: 'pink'
+          });
         }
         return { cards: list, crEarnedLogs, crTotalEarned };
       }
@@ -1437,6 +1680,7 @@
       const cards = [
         { key: 'CL', label: 'Casual Leave (CL)', badge: 'Annual', remaining: Math.max(0, (Number(open.CL) ?? 8) - used.CL), used: used.CL, color: 'emerald' },
         (() => {
+          // Official CCS (Leave) Rules 300 + 15 EL Rule (Jan 1 & Jul 1 credit, 300 cap + up to 15 days half-year buffer)
           const refYear = Math.max(currentViewYear, new Date().getFullYear());
           const startYear = Number((sharedCycleStart || '2026-01-01').split('-')[0]) || refYear;
           let mainEl = Math.min(300, Math.max(0, Number(open.EL) ?? 30));
@@ -1469,7 +1713,9 @@
                 const remToDeduct = usedInHalf - fromExtra;
                 mainEl = Math.max(0, mainEl - remToDeduct);
               }
-              if (h.end < activeHalfEnd) extraEl = 0;
+              if (h.end < activeHalfEnd) {
+                extraEl = 0;
+              }
             });
           }
 
@@ -1488,16 +1734,42 @@
       ];
 
       if (gender === 'Male') {
-        cards.push({ key: 'PATERNITY', label: 'Paternity Leave', badge: 'Male Staff', remaining: Math.max(0, (Number(open.PATERNITY) ?? 15) - used.PATERNITY), used: used.PATERNITY, color: 'teal' });
+        cards.push({
+          key: 'PATERNITY',
+          label: 'Paternity Leave',
+          badge: 'Male Staff',
+          remaining: Math.max(0, (Number(open.PATERNITY) ?? 15) - used.PATERNITY),
+          used: used.PATERNITY,
+          color: 'teal'
+        });
       } else {
         cards.push(
-          { key: 'CCL', label: 'Child Care (CCL)', badge: 'Female Staff', remaining: Math.max(0, (Number(open.CCL) ?? 730) - used.CCL), used: used.CCL, color: 'pink' },
-          { key: 'MATERNITY', label: 'Maternity Leave', badge: 'Female Staff', remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY), used: used.MATERNITY, color: 'rose' }
+          {
+            key: 'CCL',
+            label: 'Child Care (CCL)',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.CCL) ?? 730) - used.CCL),
+            used: used.CCL,
+            color: 'pink'
+          },
+          {
+            key: 'MATERNITY',
+            label: 'Maternity Leave',
+            badge: 'Female Staff',
+            remaining: Math.max(0, (Number(open.MATERNITY) ?? 180) - used.MATERNITY),
+            used: used.MATERNITY,
+            color: 'rose'
+          }
         );
       }
       return { cards, crEarnedLogs, crTotalEarned };
     }
 
+    /**
+     * =========================================================================
+     * 6. CLOUD & LOCAL AUTO-SYNC ENGINE (EXPLICIT updateMask + REAL ERRORS)
+     * =========================================================================
+     */
     function persistLocalSnapshot() {
       if (!appState.profile.empId) return;
       try {
@@ -1509,6 +1781,16 @@
       } catch {}
     }
 
+    // Changes made while offline are flagged here, so they are sent to the cloud later instead of being overwritten.
+    function markPendingChanges(empId) {
+      try { localStorage.setItem('my_attendance_pending_' + empId, '1'); } catch {}
+    }
+    function clearPendingChanges(empId) {
+      try { localStorage.removeItem('my_attendance_pending_' + empId); } catch {}
+    }
+    function hasPendingChanges(empId) {
+      try { return localStorage.getItem('my_attendance_pending_' + empId) === '1'; } catch { return false; }
+    }
     function loadLocalSnapshot(empId) {
       try {
         const raw = localStorage.getItem(`${STORAGE_KEY}_${empId}`);
@@ -1529,10 +1811,139 @@
       ensureValidDefaultDuty(appState.profile);
       persistLocalSnapshot();
       renderAllViews();
-      setSyncStatus('synced', 'Saved Locally ✓');
-      if (toastMsg) showToast(toastMsg);
+
+      const savedOnPhoneOnly = (err = null) => {
+        markPendingChanges(empId);
+        setSyncStatus('error', 'Saved on phone, will sync');
+        const looksLikeNoInternet = !err || !navigator.onLine || /failed to fetch|network|load failed|timeout/i.test(String(err.message || ''));
+        if (looksLikeNoInternet) {
+          showToast('Saved on this phone. It will sync when internet returns.', '📴');
+        } else {
+          // Internet works but the cloud refused the save: show the real reason so it can be fixed.
+          showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+        }
+      };
+
+      if (!firebaseReady) {
+        setSyncStatus('synced', 'Saved Locally');
+        if (toastMsg) showToast(toastMsg);
+        return;
+      }
+      if (!fbAuth?.currentUser || !navigator.onLine) {
+        savedOnPhoneOnly();
+        return;
+      }
+
+      setSyncStatus('syncing', 'Syncing Cloud...');
+      try {
+        const syncedAt = new Date().toISOString();
+        await writeFirestoreDocViaRest(
+          `staff_records/${encodeURIComponent(empId)}`,
+          {
+            profile: appState.profile,
+            openingBalances: appState.openingBalances,
+            logs: appState.logs,
+            updatedAt: syncedAt
+          },
+          ['profile', 'openingBalances', 'logs', 'updatedAt']
+        );
+        appState.profile.updatedAt = syncedAt;
+        const lastSyncLabel = document.getElementById('prof-last-synced-time');
+        if (lastSyncLabel && !isViewOnlyMode()) {
+          lastSyncLabel.textContent = new Date(syncedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+        clearPendingChanges(empId);
+        setSyncStatus('synced', 'Cloud Synced ✓');
+        if (toastMsg) showToast(toastMsg);
+      } catch (err) {
+        console.error('Cloud Save Failed:', err);
+        savedOnPhoneOnly(err);
+      }
     }
 
+    function attachCloudListeners(empId) {
+      if (!firebaseReady || !fbDb) return;
+      detachCloudListeners();
+
+      unsubStaffDoc = onSnapshot(doc(fbDb, 'staff_records', empId), (snap) => {
+        if (isViewOnlyMode()) return; // admin is looking at someone else's account
+        if (snap.exists()) {
+          if (hasPendingChanges(empId)) {
+            // Unsynced changes made offline: send them to the cloud instead of overwriting them.
+            autoSaveStaffState('Offline changes synced ✓');
+            return;
+          }
+          const data = snap.data();
+          if (data.profile) {
+            appState.profile = { ...appState.profile, ...data.profile };
+            appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(data.profile.isAdmin);
+            ensureValidDefaultDuty(appState.profile);
+          }
+          if (data.openingBalances) {
+            appState.openingBalances = { ...appState.openingBalances, ...data.openingBalances };
+          }
+          if (data.logs) {
+            appState.logs = data.logs;
+          }
+          if (applyAdlAutoDefaultDuties()) {
+            autoSaveStaffState("Auto-marked default ADL duty");
+            return;
+          }
+          persistLocalSnapshot();
+          setSyncStatus('synced', 'Cloud Synced ✓');
+          renderAllViews();
+        }
+      }, (err) => {
+        setSyncStatus('error', 'Cloud Read Error');
+        showToast(`Cloud Read Error: ${err.message}`, '🚨');
+      });
+
+      unsubConfigDoc = onSnapshot(doc(fbDb, 'app_settings', 'global'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.cycleStart) sharedCycleStart = data.cycleStart;
+          if (Array.isArray(data.whitelist)) {
+            appState.whitelist = data.whitelist;
+            saveLocalWhitelist(data.whitelist);
+          }
+          renderAllViews();
+        }
+      }, (err) => {
+        console.warn('Global config listener error:', err.message);
+      });
+
+      unsubHolidaysDoc = onSnapshot(doc(fbDb, 'app_settings', 'holidays'), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().items)) {
+          appState.holidays = snap.data().items;
+          renderAllViews();
+        }
+      }, (err) => {
+        console.warn('Holidays listener error:', err.message);
+      });
+
+      unsubNoticesCol = onSnapshot(collection(fbDb, 'notices'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        appState.notices = list;
+        renderAllViews();
+      }, (err) => {
+        console.warn('Notices listener error:', err.message);
+      });
+    }
+
+    function detachCloudListeners() {
+      if (unsubStaffDoc) { unsubStaffDoc(); unsubStaffDoc = null; }
+      if (unsubConfigDoc) { unsubConfigDoc(); unsubConfigDoc = null; }
+      if (unsubHolidaysDoc) { unsubHolidaysDoc(); unsubHolidaysDoc = null; }
+      if (unsubNoticesCol) { unsubNoticesCol(); unsubNoticesCol = null; }
+    }
+
+    /**
+     * =========================================================================
+     * 7. AUTHENTICATION HANDLERS (APP_RULES.md §1)
+     * =========================================================================
+     */
     window.switchAuthMode = function (mode) {
       const signinForm = document.getElementById('signin-form');
       const signupForm = document.getElementById('signup-form');
@@ -1574,9 +1985,22 @@
     async function isEmployeeApproved(empId) {
       const cleanId = String(empId || '').trim();
       if (isGuaranteedAdmin(cleanId)) return { approved: true, isAdmin: true };
+
       const localList = getLocalWhitelist();
       const localMatch = localList.find(w => String(w.empId).trim() === cleanId);
       if (localMatch) return { approved: true, isAdmin: Boolean(localMatch.isAdmin) };
+
+      if (firebaseReady) {
+        try {
+          const remoteGlobal = await readFirestoreDocViaRest('app_settings/global');
+          if (remoteGlobal && Array.isArray(remoteGlobal.whitelist)) {
+            const remoteMatch = remoteGlobal.whitelist.find(w => String(w.empId).trim() === cleanId);
+            if (remoteMatch) return { approved: true, isAdmin: Boolean(remoteMatch.isAdmin) };
+          }
+        } catch (err) {
+          throw new Error(`Unable to verify whitelist (${err.message})`);
+        }
+      }
       return { approved: false, isAdmin: false };
     }
 
@@ -1591,21 +2015,50 @@
       btn.textContent = 'Signing In...';
 
       try {
-        if (empId === '10295777' && pass === '123456') {
-          await fillAndPreviewDemoUser();
-          return;
+        if (firebaseReady && fbAuth) {
+          try {
+            await signInWithEmailAndPassword(fbAuth, toInternalEmail(empId), pass);
+          } catch (primaryErr) {
+            if (primaryErr?.code === 'auth/user-not-found' || primaryErr?.code === 'auth/invalid-credential') {
+              await signInWithEmailAndPassword(fbAuth, toLegacyInternalEmail(empId), pass);
+            } else {
+              throw primaryErr;
+            }
+          }
+          showToast('Signed in to Cloud!', '✅');
+        } else {
+          const accounts = getLocalAccounts();
+          const acc = accounts[empId];
+          const enteredHash = await hashLocalPassword(empId, pass);
+          let passwordOk = false;
+          if (acc && acc.passwordHash) {
+            passwordOk = acc.passwordHash === enteredHash;
+          } else if (acc && typeof acc.password === 'string') {
+            // Older account saved with a plain-text password: check it once, then upgrade to a hash.
+            passwordOk = acc.password === pass;
+            if (passwordOk) {
+              acc.passwordHash = enteredHash;
+              delete acc.password;
+              saveLocalAccounts(accounts);
+            }
+          }
+          if (!passwordOk) {
+            throw new Error('Invalid Employee ID or Password.');
+          }
+          await bootAuthenticatedSession(empId, acc.profile);
+          showToast('Signed in!', '✅');
         }
-        const accounts = getLocalAccounts();
-        const acc = accounts[empId];
-        const enteredHash = await hashLocalPassword(empId, pass);
-        const passwordOk = acc && (acc.passwordHash === enteredHash || acc.password === pass);
-        if (!passwordOk) {
-          throw new Error('Invalid Employee ID or Password. Try Demo ID: 10295777 / 123456.');
-        }
-        await bootAuthenticatedSession(empId, acc.profile);
-        showToast('Signed in!', '✅');
       } catch (err) {
-        showToast(err?.message || 'Invalid Employee ID or Password.', '⚠️');
+        const code = err?.code || '';
+        let msg = 'Invalid Employee ID or Password.';
+        if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+          msg = 'Account not found or wrong password. If new, tap Sign Up first.';
+        } else if (code === 'auth/operation-not-allowed') {
+          msg = 'Enable Email/Password sign-in in Firebase Console -> Authentication.';
+        } else if (err?.message && !code) {
+          msg = err.message;
+        }
+        showToast(msg, '⚠️');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Sign In';
@@ -1619,37 +2072,67 @@
       const cadre = document.getElementById('signup-cadre').value;
       const gender = document.getElementById('signup-gender').value;
       const pass = document.getElementById('signup-pass').value;
+      const btn = document.getElementById('signup-btn');
+
       if (!empId || !name || !pass) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying Admin Approval...';
 
       try {
         const check = await isEmployeeApproved(empId);
         if (!check.approved) {
           throw new Error('Registration blocked: Your Employee ID must be approved by Admin first.');
         }
+
         const newProfile = {
-          empId, name, cadre, gender,
-          dutyType: 'ADL', adlStartDate: TODAY_YMD, photoUrl: '',
+          empId,
+          name,
+          cadre,
+          gender,
+          dutyType: 'ADL',
+          adlStartDate: TODAY_YMD,
+          photoUrl: '',
           isAdmin: check.isAdmin || isGuaranteedAdmin(empId),
-          defaultUnit: 'TMO', defaultSet: 'TMO/1',
+          defaultUnit: 'TMO',
+          defaultSet: 'TMO/1',
           defaultRoleId: cadre === 'SA' ? 'TMO1_SA_MA' : cadre === 'MTS' ? 'TMO1_MTS' : 'TMO1_GDS',
-          defaultBatch: 'Set A', fixedOffType: 'NONE', fixedOffDay: 0
+          defaultBatch: 'Set A'
         };
         ensureValidDefaultDuty(newProfile);
-        const accounts = getLocalAccounts();
-        accounts[empId] = { passwordHash: await hashLocalPassword(empId, pass), profile: newProfile };
-        saveLocalAccounts(accounts);
-        await bootAuthenticatedSession(empId, newProfile);
-        showToast('Registration complete!', '✅');
+
+        if (firebaseReady && fbAuth) {
+          await createUserWithEmailAndPassword(fbAuth, toInternalEmail(empId), pass);
+          appState.profile = newProfile;
+          await autoSaveStaffState('Account registered & synced!');
+        } else {
+          const accounts = getLocalAccounts();
+          if (accounts[empId]) {
+            throw new Error('Employee ID is already registered. Please Sign In.');
+          }
+          accounts[empId] = { passwordHash: await hashLocalPassword(empId, pass), profile: newProfile };
+          saveLocalAccounts(accounts);
+          await bootAuthenticatedSession(empId, newProfile);
+          showToast('Registration complete!', '✅');
+        }
       } catch (err) {
-        showToast(err?.message || 'Registration failed.', '⚠️');
+        const msg = err?.code === 'auth/email-already-in-use'
+          ? 'Employee ID already registered. Please Sign In.'
+          : (err?.message || 'Registration failed.');
+        showToast(msg, '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Approval & Sign Up';
       }
     };
 
     window.handleSignOut = async function () {
+      detachCloudListeners();
       currentUser = null;
-      adminOwnBackup = null;
-      try { localStorage.removeItem(LAST_USER_KEY); } catch {}
-      document.getElementById('view-only-banner')?.classList.add('hidden');
+      forgetLastUser();
+      if (firebaseReady && fbAuth) {
+        try { await signOut(fbAuth); } catch {}
+      }
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('bottom-nav-bar').classList.add('hidden');
@@ -1657,9 +2140,25 @@
       showToast('Signed out', '👋');
     };
 
+    const LAST_USER_KEY = 'my_attendance_last_user';
+    function rememberLastUser(empId) {
+      try { localStorage.setItem(LAST_USER_KEY, String(empId)); } catch {}
+    }
+    function forgetLastUser() {
+      try { localStorage.removeItem(LAST_USER_KEY); } catch {}
+    }
+    // Opens the app from the copy saved on this phone (used when there is no internet)
+    function resumeFromSavedCopy() {
+      let id = null;
+      try { id = localStorage.getItem(LAST_USER_KEY); } catch {}
+      if (!id || !loadLocalSnapshot(id)) return false;
+      bootAuthenticatedSession(id);
+      return true;
+    }
+
     async function bootAuthenticatedSession(empId, fallbackProfile = null) {
       currentUser = { empId };
-      try { localStorage.setItem(LAST_USER_KEY, String(empId)); } catch {}
+      rememberLastUser(empId);
       appState.whitelist = getLocalWhitelist();
 
       const localSnap = loadLocalSnapshot(empId);
@@ -1674,21 +2173,142 @@
         if (!appState.profile.name) appState.profile.name = `Staff (${empId})`;
       }
 
-      if (isGuaranteedAdmin(empId)) appState.profile.isAdmin = true;
+      if (isGuaranteedAdmin(empId)) {
+        appState.profile.isAdmin = true;
+      } else {
+        appState.profile.isAdmin = Boolean(appState.profile.isAdmin);
+      }
       ensureValidDefaultDuty(appState.profile);
-      if (applyAdlAutoDefaultDuties()) persistLocalSnapshot();
+      const localAutoMarked = applyAdlAutoDefaultDuties();
+      if (localAutoMarked) persistLocalSnapshot();
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-header').classList.remove('hidden');
       document.getElementById('main-app').classList.remove('hidden');
       document.getElementById('bottom-nav-bar').classList.remove('hidden');
+      hideStartupSplash();
 
       updateAdminNavVisibility();
+
       switchNavTab('calendar');
       renderAllViews();
-      setSyncStatus('synced', 'Saved Locally ✓');
+
+      if (!navigator.onLine) {
+        setSyncStatus('error', 'Offline');
+        showToast('You are offline. Showing your last saved data.', '📴');
+      } else if (firebaseReady && fbAuth?.currentUser) {
+        setSyncStatus('syncing', 'Syncing Cloud...');
+        try {
+          const remoteStaff = await readFirestoreDocViaRest(`staff_records/${encodeURIComponent(empId)}`);
+          if (hasPendingChanges(empId)) {
+            await autoSaveStaffState('Offline changes synced ✓');
+          } else if (remoteStaff) {
+            if (remoteStaff.profile) {
+              appState.profile = { ...appState.profile, ...remoteStaff.profile };
+              appState.profile.isAdmin = isGuaranteedAdmin(empId) || Boolean(remoteStaff.profile.isAdmin);
+            }
+            if (remoteStaff.openingBalances) appState.openingBalances = { ...appState.openingBalances, ...remoteStaff.openingBalances };
+            if (remoteStaff.logs) appState.logs = remoteStaff.logs;
+            if (remoteStaff.updatedAt) appState.profile.updatedAt = remoteStaff.updatedAt;
+            ensureValidDefaultDuty(appState.profile);
+            const autoMarked = applyAdlAutoDefaultDuties();
+            if (autoMarked) {
+              await autoSaveStaffState("Auto-marked default ADL duty");
+            } else {
+              persistLocalSnapshot();
+              setSyncStatus('synced', 'Cloud Synced ✓');
+            }
+          } else {
+            await autoSaveStaffState();
+          }
+
+          const remoteGlobal = await readFirestoreDocViaRest('app_settings/global').catch(() => null);
+          if (remoteGlobal) {
+            if (remoteGlobal.cycleStart) sharedCycleStart = remoteGlobal.cycleStart;
+            if (Array.isArray(remoteGlobal.whitelist)) {
+              appState.whitelist = remoteGlobal.whitelist;
+              saveLocalWhitelist(remoteGlobal.whitelist);
+            }
+          }
+
+          const remoteHolidays = await readFirestoreDocViaRest('app_settings/holidays').catch(() => null);
+          if (remoteHolidays && Array.isArray(remoteHolidays.items)) {
+            appState.holidays = remoteHolidays.items;
+          }
+
+          updateAdminNavVisibility();
+          if (hasAdminAccess()) {
+            refreshAdminDirectory();
+          }
+          renderAllViews();
+          attachCloudListeners(empId);
+        } catch (err) {
+          console.error('Cloud Read Error:', err);
+          setSyncStatus('error', 'Offline, saved copy');
+          showToast('Could not reach the cloud. Showing your last saved data.', '📴');
+        }
+      } else if (localAutoMarked) {
+        showToast("Auto-marked default ADL duty", '✅');
+      }
     }
 
+    const _splashShownAt = Date.now();
+function hideStartupSplash() {
+  const el = document.getElementById('startup-splash');
+  if (!el) return;
+  const wait = Math.max(0, 1200 - (Date.now() - _splashShownAt));
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.28s ease';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 290);
+  }, wait);
+}
+
+    function showLoginScreenNow() {
+      const main = document.getElementById('main-app');
+      if (main && !main.classList.contains('hidden')) return; // already signed in
+      document.getElementById('auth-screen').classList.remove('hidden');
+      hideStartupSplash();
+    }
+
+    let authAnswered = false;
+
+    window.addEventListener('online', () => {
+      if (currentUser && hasPendingChanges(currentUser.empId) && appState.profile.empId === currentUser.empId) {
+        autoSaveStaffState('Offline changes synced ✓');
+      }
+    });
+
+    // No internet at start: open straight from the copy saved on this phone.
+    if (!navigator.onLine) {
+      resumeFromSavedCopy();
+    }
+
+    if (firebaseReady && fbAuth) {
+      onAuthStateChanged(fbAuth, (user) => {
+        authAnswered = true;
+        if (user && user.email) {
+          const empId = empIdFromEmail(user.email);
+          if (!navigator.onLine && currentUser && currentUser.empId === empId) return; // already opened offline
+          bootAuthenticatedSession(empId);
+        } else {
+          showLoginScreenNow();
+        }
+      });
+      // Safety net: if the sign-in check takes too long, use the saved copy, or else show the login page.
+      setTimeout(() => {
+        if (authAnswered) return;
+        if (!resumeFromSavedCopy()) showLoginScreenNow();
+      }, 4000);
+    } else {
+      showLoginScreenNow();
+    }
+
+    /**
+     * =========================================================================
+     * 8. NAVIGATION & RENDER PIPELINE
+     * =========================================================================
+     */
     function hasAdminAccess() {
       if (isViewOnlyMode()) return false;
       return isGuaranteedAdmin(appState.profile.empId) || Boolean(appState.profile.isAdmin);
@@ -1702,12 +2322,16 @@
         adminBtn.classList.toggle('hidden', !allowed);
         adminBtn.style.display = allowed ? '' : 'none';
       }
-      if (!allowed && adminView) adminView.classList.add('hidden');
+      if (!allowed && adminView) {
+        adminView.classList.add('hidden');
+      }
     }
 
     window.switchNavTab = function (tabName) {
       updateAdminNavVisibility();
-      if (tabName === 'admin' && !hasAdminAccess()) tabName = 'calendar';
+      if (tabName === 'admin' && !hasAdminAccess()) {
+        tabName = 'calendar';
+      }
       const views = ['calendar', 'balances', 'holidays', 'notices', 'profile', 'admin'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -1721,10 +2345,13 @@
         }`;
       });
 
-      if (tabName === 'admin' && hasAdminAccess()) refreshAdminDirectory();
+      if (tabName === 'admin' && hasAdminAccess()) {
+        refreshAdminDirectory();
+      }
       renderAllViews();
     };
 
+    // Only accept genuine image data for photos, so a tampered record cannot inject code into the page.
     function safePhotoUrl(u) {
       return (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : '';
     }
@@ -1759,6 +2386,11 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    /**
+     * =========================================================================
+     * 9. CALENDAR VIEW & SUMMARY COUNTERS (WITH INTERACTIVE CYCLE CARDS)
+     * =========================================================================
+     */
     window.shiftCalendarMonth = function (delta) {
       currentViewMonth += delta;
       if (currentViewMonth < 0) {
@@ -1809,6 +2441,7 @@
         tracking = false;
         const dx = e.changedTouches[0].clientX - startX;
         const dy = e.changedTouches[0].clientY - startY;
+        // Trigger only on deliberate horizontal swipes (not vertical scroll or tap)
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           shiftCalendarMonth(dx < 0 ? 1 : -1);
         }
@@ -1850,8 +2483,7 @@
         ? (overlappingCycles.find(c => c.startYMD === focusedCycleStartYMD) || overlappingCycles[0])
         : (overlappingCycles.find(c => TODAY_YMD >= c.startYMD && TODAY_YMD <= c.endYMD) || overlappingCycles[0]);
 
-      const clearBtn = document.getElementById('cycle-clear-focus-btn');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !focusedCycleStartYMD);
+
 
       const cardsContainer = document.getElementById('cycle-cards-container');
       if (cardsContainer) {
@@ -1859,7 +2491,7 @@
           ? 'grid grid-cols-2 gap-2'
           : 'grid grid-cols-1 gap-2';
 
-        cardsContainer.innerHTML = overlappingCycles.map(c => {
+        cardsContainer.innerHTML = overlappingCycles.map((c, idx) => {
           const isFocused = focusedCycleStartYMD === c.startYMD;
           const isCurrentTodayCycle = TODAY_YMD >= c.startYMD && TODAY_YMD <= c.endYMD;
           const cardClass = isFocused
@@ -1902,6 +2534,7 @@
         const rawEntry = appState.logs[ymd];
         const entry = (rawEntry && rawEntry.kind !== 'CLEARED') ? rawEntry : null;
         const rawHol = getHolidayForDate(ymd);
+        // Rule: If fixed off falls on an EH and is not overwritten, EH is not considered (treated purely as off)
         const hol = (entry?.autoFixedOff && rawHol?.type === 'EH') ? null : rawHol;
         const autoRest = isDateScheduledRest(ymd);
         const isToday = ymd === TODAY_YMD;
@@ -1913,9 +2546,12 @@
 
         if (entry) {
           if (entry.kind === 'DUTY') {
-            bgClass = entry.setType === 'NIGHT'
-              ? 'bg-indigo-700 border-indigo-800 text-white'
-              : 'bg-emerald-600 border-emerald-700 text-white';
+            const isNight = entry.setType === 'NIGHT';
+            if (isNight) {
+              bgClass = 'bg-indigo-700 border-indigo-800 text-white';
+            } else {
+              bgClass = 'bg-emerald-600 border-emerald-700 text-white';
+            }
             tagHtml = `<span class="text-[8px] font-extrabold leading-tight truncate max-w-full px-0.5">${escapeHtml(entry.setKey)}</span>`;
             if (entry.hasSecondOt) {
               tagHtml += `<span class="text-[7px] font-extrabold px-1 rounded bg-amber-300 text-slate-950">+OT</span>`;
@@ -1969,7 +2605,7 @@
       for (let i = 0; i < 28; i++) {
         const cYmd = addDaysYMD(activeSummaryCycle.startYMD, i);
         const cEntry = appState.logs[cYmd];
-        if (!cEntry || cEntry.kind === 'CLEARED') continue;
+        if (!cEntry) continue;
         if (cEntry.kind === 'DUTY') {
           if (cEntry.setType === 'NIGHT') cycleNightDuties += 1;
           else cycleDayDuties += 1;
@@ -2000,6 +2636,11 @@
       `;
     }
 
+    /**
+     * =========================================================================
+     * 10. DATE BOTTOM SHEET (DUTY, 2ND OT, WO/FNO, SMART LEAVE GUARDS)
+     * =========================================================================
+     */
     window.openDateSheet = function (ymd) {
       if (isViewOnlyMode()) {
         const rawVo = appState.logs[ymd];
@@ -2008,21 +2649,28 @@
         const hol = (entry?.autoFixedOff && rawVoHol?.type === 'EH') ? null : rawVoHol;
         const autoRest = isDateScheduledRest(ymd);
         let desc = 'No entry';
-        if (entry?.kind === 'DUTY') desc = `${entry.setKey} • ${entry.roleTitle} (${entry.timing})${entry.hasSecondOt ? ' + 2nd OT' : ''}`;
-        else if (entry?.kind === 'WO') desc = 'Weekly Off (WO)';
-        else if (entry?.kind === 'FNO') desc = 'Fortnightly Off (FNO)';
-        else if (entry?.kind === 'LEAVE') desc = `Leave: ${entry.leaveType}`;
-        else if (autoRest) desc = 'Scheduled Rest Day';
-        else if (hol) desc = `${hol.type}: ${hol.name}`;
+        if (entry?.kind === 'DUTY') {
+          desc = `${entry.setKey} • ${entry.roleTitle} (${entry.timing})${entry.hasSecondOt ? ' + 2nd OT' : ''}`;
+        } else if (entry?.kind === 'WO') {
+          desc = 'Weekly Off (WO)';
+        } else if (entry?.kind === 'FNO') {
+          desc = 'Fortnightly Off (FNO)';
+        } else if (entry?.kind === 'LEAVE') {
+          desc = `Leave: ${entry.leaveType}`;
+        } else if (autoRest) {
+          desc = 'Scheduled Rest Day';
+        } else if (hol) {
+          desc = `${hol.type}: ${hol.name}`;
+        }
         showToast(`${formatDisplayDate(ymd)}: ${desc}`, '👁️');
         return;
       }
-
       selectedSheetDate = ymd;
       const p = appState.profile;
       const rawEntry = appState.logs[ymd];
       const entry = (rawEntry && rawEntry.kind !== 'CLEARED') ? rawEntry : null;
       const rawHol = getHolidayForDate(ymd);
+      // Rule: If fixed off falls on an EH and is not overwritten, EH is not considered (treated purely as off)
       const hol = (entry?.autoFixedOff && rawHol?.type === 'EH') ? null : rawHol;
       const autoRest = isDateScheduledRest(ymd);
       const cyc = getCycleInfoForDate(ymd);
@@ -2247,14 +2895,19 @@
         const otRoleId = document.getElementById('sheet-ot-shift').value;
         const otMeta = findRoleMeta(otUnit, otSet, otRoleId);
         otDuty = {
-          unitKey: otUnit, setKey: otSet, roleId: otRoleId,
-          title: otMeta?.title || 'OT Duty', timing: otMeta?.timing || ''
+          unitKey: otUnit,
+          setKey: otSet,
+          roleId: otRoleId,
+          title: otMeta?.title || 'OT Duty',
+          timing: otMeta?.timing || ''
         };
       }
 
       appState.logs[selectedSheetDate] = {
         kind: 'DUTY',
-        unitKey, setKey, roleId,
+        unitKey,
+        setKey,
+        roleId,
         roleTitle: (p.cadre === 'GDS' && currentGdsDutyMode === 'OFFG_MTS')
           ? `Officiating MTS (${roleMeta.title})`
           : roleMeta.title,
@@ -2263,7 +2916,10 @@
         autoRest: Boolean(roleMeta.autoRest),
         batch,
         gdsMode: p.cadre === 'GDS' ? currentGdsDutyMode : null,
-        workedOnRest, workedOnEH, hasSecondOt, otDuty
+        workedOnRest,
+        workedOnEH,
+        hasSecondOt,
+        otDuty
       };
 
       const crCount = (workedOnRest ? 1 : 0) + (workedOnEH ? 1 : 0) + (hasSecondOt ? 1 : 0);
@@ -2291,7 +2947,9 @@
       }
 
       appState.logs[selectedSheetDate] = { kind: offKind };
-      if (offKind === 'FNO') appState.logs[nextDate] = { kind: 'FNO', isDay2: true };
+      if (offKind === 'FNO') {
+        appState.logs[nextDate] = { kind: 'FNO', isDay2: true };
+      }
 
       closeDateSheet();
       await autoSaveStaffState(offKind === 'FNO' ? '2-Day FNO marked!' : '1-Day Weekly Off marked!');
@@ -2338,7 +2996,9 @@
           { value: 'COMMUTED', label: `Commuted Leave (Uses 2 HPL • ${balMap.HPL ?? 0} HPL left)`, disabled: (balMap.HPL ?? 0) < 2 },
           {
             value: 'RH',
-            label: isRhDate ? `Restricted Holiday (RH) (${balMap.RH ?? 0} left)` : `Restricted Holiday (RH) — Disabled (Not an RH Date)`,
+            label: isRhDate
+              ? `Restricted Holiday (RH) (${balMap.RH ?? 0} left)`
+              : `Restricted Holiday (RH) — Disabled (Not an RH Date)`,
             disabled: !isRhDate || (balMap.RH ?? 0) <= 0
           },
           { value: 'CR', label: `Comp-Off (CR) (${balMap.CR ?? 0} left)`, disabled: (balMap.CR ?? 0) <= 0 }
@@ -2373,7 +3033,12 @@
         showToast('Selected leave has 0 balance or is not allowed on this date.', '⚠️');
         return;
       }
-      appState.logs[selectedSheetDate] = { kind: 'LEAVE', leaveType: sel.value };
+
+      appState.logs[selectedSheetDate] = {
+        kind: 'LEAVE',
+        leaveType: sel.value
+      };
+
       closeDateSheet();
       await autoSaveStaffState(`${sel.value} leave applied!`);
     };
@@ -2390,6 +3055,11 @@
       await autoSaveStaffState('Date cleared');
     };
 
+    /**
+     * =========================================================================
+     * 11. LEAVE & BALANCES, HOLIDAYS & NOTICES VIEWS (WITH BULK LEAVE)
+     * =========================================================================
+     */
     function getBulkDateList(fromYmd, toYmd) {
       if (!fromYmd || !toYmd || toYmd < fromYmd) return [];
       const list = [];
@@ -2429,6 +3099,7 @@
       const balMap = {};
       cards.forEach(c => { balMap[c.key] = c.remaining; });
 
+      // EH is NEVER valid in bulk leave
       const options = [];
       if (p.cadre === 'GDS') {
         const m = Number((fromVal || TODAY_YMD).split('-')[1] || 1);
@@ -2480,9 +3151,18 @@
       const typeSel = document.getElementById('bulk-leave-type');
       const leaveType = typeSel.value;
 
-      if (!fromVal || !toVal) { showToast('Please select both From Date and To Date.', '⚠️'); return; }
-      if (toVal < fromVal) { showToast('To Date cannot be earlier than From Date.', '⚠️'); return; }
-      if (leaveType === 'EH') { showToast('EH is not valid for bulk leave.', '⚠️'); return; }
+      if (!fromVal || !toVal) {
+        showToast('Please select both From Date and To Date.', '⚠️');
+        return;
+      }
+      if (toVal < fromVal) {
+        showToast('To Date cannot be earlier than From Date.', '⚠️');
+        return;
+      }
+      if (leaveType === 'EH') {
+        showToast('EH is not valid for bulk leave.', '⚠️');
+        return;
+      }
 
       const selectedOpt = typeSel.options[typeSel.selectedIndex];
       if (!selectedOpt || selectedOpt.disabled) {
@@ -2495,11 +3175,18 @@
 
       dates.forEach(ymd => {
         const hol = getHolidayForDate(ymd);
+        // For CL, an EH inside the range stays an EH holiday and is not deducted as CL
         if (leaveType === 'CL' && hol?.type === 'EH') {
-          if (appState.logs[ymd]?.kind === 'LEAVE' && appState.logs[ymd]?.leaveType === 'EH') delete appState.logs[ymd];
+          if (appState.logs[ymd]?.kind === 'LEAVE' && appState.logs[ymd]?.leaveType === 'EH') {
+            delete appState.logs[ymd];
+          }
           return;
         }
-        appState.logs[ymd] = { kind: 'LEAVE', leaveType };
+        // For EL / HPL / Commuted / etc., every day in the spell is marked as that leave (never EH)
+        appState.logs[ymd] = {
+          kind: 'LEAVE',
+          leaveType
+        };
         appliedCount += 1;
       });
 
@@ -2523,7 +3210,6 @@
           <div class="text-2xl font-extrabold text-slate-900 mt-1">${c.remaining}</div>
           <div class="flex items-center justify-between mt-1 text-[10px] text-slate-500">
             <span>Used: ${c.used}</span>
-            <span class="font-bold text-slate-600">${escapeHtml(c.badge)}</span>
           </div>
         </div>
       `).join('');
@@ -2599,6 +3285,11 @@
       `).join('');
     }
 
+    /**
+     * =========================================================================
+     * 12. PROFILE VIEW (PHOTO, DEFAULT DUTY SET, INITIAL BALANCES)
+     * =========================================================================
+     */
     function renderProfileView() {
       const p = appState.profile;
       ensureValidDefaultDuty(p);
@@ -2606,6 +3297,8 @@
       document.getElementById('prof-display-name').textContent = p.name || p.empId;
       document.getElementById('prof-display-empid').textContent = `Employee ID: ${p.empId}${p.isAdmin ? ' • Admin' : ''}`;
       document.getElementById('prof-remove-photo-btn').classList.toggle('hidden', !p.photoUrl);
+      const apkVerEl = document.getElementById('prof-apk-version');
+      if (apkVerEl) apkVerEl.textContent = 'v' + (localStorage.getItem('apk_version_seen') || '1');
 
       document.getElementById('prof-name-input').value = p.name || '';
       document.getElementById('prof-cadre-select').value = p.cadre;
@@ -2613,7 +3306,9 @@
       document.getElementById('prof-duty-type-select').value = p.dutyType || 'ADL';
 
       const defaultDutySection = document.getElementById('prof-default-duty-section');
-      if (defaultDutySection) defaultDutySection.classList.toggle('hidden', p.dutyType === 'LR');
+      if (defaultDutySection) {
+        defaultDutySection.classList.toggle('hidden', p.dutyType === 'LR');
+      }
 
       const units = getUnitsForCadre(p.cadre, 'REGULAR');
       const unitSel = document.getElementById('prof-unit-select');
@@ -2656,8 +3351,8 @@
           } else {
             const dayName = fixedOffDaySel.options[fixedOffDaySel.selectedIndex]?.text || 'Sunday';
             fixedOffHint.textContent = offType === 'WO'
-              ? `Marks every ${dayName} as Weekly Off (WO) from today forward.`
-              : `Marks alternate ${dayName}s falling under ${p.defaultBatch || 'Set A'} (2-day FNO) from today forward.`;
+              ? `Marks every ${dayName} as Weekly Off (WO).`
+              : `Marks alternate ${dayName}s falling under ${p.defaultBatch || 'Set A'} (2-day FNO).`;
             fixedOffHint.classList.remove('hidden');
           }
         }
@@ -2694,7 +3389,22 @@
       `).join('');
 
       const ro = isViewOnlyMode();
-      document.querySelectorAll('#view-profile input, #view-profile select').forEach(el => { el.disabled = ro; });
+      const rawSync = ro ? viewingStaffLastSync : appState.profile.updatedAt;
+      const lastSyncEl = document.getElementById('prof-last-synced-time');
+      if (lastSyncEl) {
+        if (rawSync) {
+          const dt = new Date(rawSync);
+          lastSyncEl.textContent = isNaN(dt.getTime())
+            ? String(rawSync)
+            : dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        } else {
+          lastSyncEl.textContent = 'Not synced yet';
+        }
+      }
+
+      document.querySelectorAll('#view-profile input, #view-profile select').forEach(el => {
+        el.disabled = ro;
+      });
       const photoLabel = document.querySelector('label[for="prof-photo-input"]');
       if (photoLabel) photoLabel.classList.toggle('hidden', ro);
       if (ro) document.getElementById('prof-remove-photo-btn').classList.add('hidden');
@@ -2793,6 +3503,11 @@
       await autoSaveStaffState('Initial leave balance saved');
     };
 
+    /**
+     * =========================================================================
+     * 13. ADMIN CONSOLE FUNCTIONS (APP_RULES.md §5.2)
+     * =========================================================================
+     */
     function renderAdminView() {
       if (!appState.profile.isAdmin) return;
       document.getElementById('admin-cycle-start').value = sharedCycleStart;
@@ -2840,8 +3555,20 @@
       const val = document.getElementById('admin-cycle-start').value;
       if (!val) return;
       sharedCycleStart = val;
-      renderAllViews();
-      showToast('28-Day Cycle Start Date updated!', '✅');
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAllViews();
+        showToast('28-Day Cycle Start Date updated!', '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminAddHoliday = async function () {
@@ -2849,12 +3576,28 @@
       const date = document.getElementById('admin-hol-date').value;
       const type = document.getElementById('admin-hol-type').value;
       const name = document.getElementById('admin-hol-name').value.trim();
-      if (!date || !name) { showToast('Enter both holiday date and name.', '⚠️'); return; }
+      if (!date || !name) {
+        showToast('Enter both holiday date and name.', '⚠️');
+        return;
+      }
       appState.holidays = appState.holidays.filter(h => h.date !== date);
       appState.holidays.push({ date, type, name });
       document.getElementById('admin-hol-name').value = '';
-      renderAllViews();
-      showToast(`${type} holiday added!`, '✅');
+
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/holidays',
+            { items: appState.holidays },
+            ['items']
+          );
+        }
+        renderAllViews();
+        showToast(`${type} holiday added!`, '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminDeleteHoliday = async function (sortedIdx) {
@@ -2863,8 +3606,20 @@
       const target = sortedHols[sortedIdx];
       if (!target) return;
       appState.holidays = appState.holidays.filter(h => !(h.date === target.date && h.name === target.name));
-      renderAllViews();
-      showToast('Holiday removed', '🗑️');
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/holidays',
+            { items: appState.holidays },
+            ['items']
+          );
+        }
+        renderAllViews();
+        showToast('Holiday removed', '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminSaveNotice = async function () {
@@ -2873,11 +3628,17 @@
       const title = document.getElementById('admin-notice-title').value.trim();
       const priority = document.getElementById('admin-notice-priority').value;
       const body = document.getElementById('admin-notice-body').value.trim();
-      if (!title || !body) { showToast('Enter notice title and message.', '⚠️'); return; }
+      if (!title || !body) {
+        showToast('Enter notice title and message.', '⚠️');
+        return;
+      }
 
       const id = editId || `notice_${Date.now()}`;
       const payload = {
-        id, title, priority, body,
+        id,
+        title,
+        priority,
+        body,
         dateLabel: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
         createdAt: new Date().toISOString()
       };
@@ -2886,9 +3647,21 @@
       if (idx >= 0) appState.notices[idx] = payload;
       else appState.notices.unshift(payload);
 
-      adminCancelNoticeEdit();
-      renderAllViews();
-      showToast(editId ? 'Notice updated!' : 'Notice posted!', '📢');
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            `notices/${encodeURIComponent(id)}`,
+            payload,
+            ['id', 'title', 'priority', 'body', 'dateLabel', 'createdAt']
+          );
+        }
+        adminCancelNoticeEdit();
+        renderAllViews();
+        showToast(editId ? 'Notice updated!' : 'Notice posted!', '📢');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminStartEditNotice = function (id) {
@@ -2915,41 +3688,86 @@
     window.adminDeleteNotice = async function (id) {
       if (!appState.profile.isAdmin) return;
       appState.notices = appState.notices.filter(n => n.id !== id);
-      renderAllViews();
-      showToast('Notice deleted', '🗑️');
+      try {
+        if (firebaseReady && fbDb) {
+          await deleteDoc(doc(fbDb, 'notices', id));
+        }
+        renderAllViews();
+        showToast('Notice deleted', '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Delete Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminAddAllowedEmployee = async function () {
       if (!appState.profile.isAdmin) return;
       const empId = document.getElementById('admin-allow-empid').value.trim();
       const name = document.getElementById('admin-allow-name').value.trim() || 'Approved Staff';
-      if (!empId) { showToast('Enter Employee ID to approve.', '⚠️'); return; }
+      if (!empId) {
+        showToast('Enter Employee ID to approve.', '⚠️');
+        return;
+      }
       if (!appState.whitelist.some(w => String(w.empId) === empId)) {
         appState.whitelist.push({ empId, name, isAdmin: isGuaranteedAdmin(empId) });
       }
       saveLocalWhitelist(appState.whitelist);
       document.getElementById('admin-allow-empid').value = '';
       document.getElementById('admin-allow-name').value = '';
-      renderAdminView();
-      showToast(`Employee ID ${empId} approved for registration!`, '✅');
+
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAdminView();
+        showToast(`Employee ID ${empId} approved for registration!`, '✅');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.adminRemoveAllowedEmployee = async function (empId) {
       if (!appState.profile.isAdmin || isGuaranteedAdmin(empId)) return;
       appState.whitelist = appState.whitelist.filter(w => String(w.empId) !== String(empId));
       saveLocalWhitelist(appState.whitelist);
-      renderAdminView();
-      showToast(`Removed ${empId} from whitelist`, '🗑️');
+      try {
+        if (firebaseReady && fbAuth?.currentUser) {
+          await writeFirestoreDocViaRest(
+            'app_settings/global',
+            { cycleStart: sharedCycleStart, whitelist: appState.whitelist },
+            ['cycleStart', 'whitelist']
+          );
+        }
+        renderAdminView();
+        showToast(`Removed ${empId} from whitelist`, '🗑️');
+      } catch (err) {
+        setSyncStatus('error', 'Cloud Save Failed');
+        showToast(`Cloud Save Failed: ${err.message}`, '🚨');
+      }
     };
 
     window.refreshAdminDirectory = async function () {
       if (!appState.profile.isAdmin) return;
-      const list = [{
-        id: appState.profile.empId,
-        profile: appState.profile,
-        openingBalances: appState.openingBalances,
-        logs: appState.logs
-      }];
+      const list = [];
+      if (firebaseReady && fbDb) {
+        try {
+          const snap = await getDocs(collection(fbDb, 'staff_records'));
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        } catch {}
+      }
+      if (!list.length) {
+        list.push({
+          id: appState.profile.empId,
+          profile: appState.profile,
+          openingBalances: appState.openingBalances,
+          logs: appState.logs
+        });
+      }
       appState.directory = list;
 
       const dirBox = document.getElementById('admin-staff-directory');
@@ -2977,6 +3795,7 @@
     window.adminInspectStaff = function (idx) {
       const item = appState.directory[idx];
       if (!item) return;
+
       if (!adminOwnBackup) {
         adminOwnBackup = {
           profile: JSON.parse(JSON.stringify(appState.profile)),
@@ -2984,11 +3803,18 @@
           logs: JSON.parse(JSON.stringify(appState.logs))
         };
       }
+
       const prof = item.profile || {};
-      appState.profile = { ...DEFAULT_PROFILE_STATE, ...prof, empId: item.id, isAdmin: false };
+      appState.profile = {
+        ...DEFAULT_PROFILE_STATE,
+        ...prof,
+        empId: item.id,
+        isAdmin: false
+      };
       ensureValidDefaultDuty(appState.profile);
       appState.openingBalances = { ...DEFAULT_OPENING_BALANCES, ...(item.openingBalances || {}) };
       appState.logs = JSON.parse(JSON.stringify(item.logs || {}));
+      viewingStaffLastSync = item.updatedAt || prof.updatedAt || null;
 
       const banner = document.getElementById('view-only-banner');
       const bannerTxt = document.getElementById('view-only-banner-text');
@@ -2996,6 +3822,7 @@
         bannerTxt.textContent = `👁️ ${prof.name || item.id} (${item.id}) • View-Only`;
         banner.classList.remove('hidden');
       }
+
       switchNavTab('calendar');
       showToast(`Viewing ${prof.name || item.id} in read-only mode`, '👁️');
     };
@@ -3006,64 +3833,93 @@
       appState.openingBalances = adminOwnBackup.openingBalances;
       appState.logs = adminOwnBackup.logs;
       adminOwnBackup = null;
-      document.getElementById('view-only-banner')?.classList.add('hidden');
+      viewingStaffLastSync = null;
+
+      const banner = document.getElementById('view-only-banner');
+      if (banner) banner.classList.add('hidden');
+
       switchNavTab('admin');
       showToast('Returned to Admin Console', '✅');
     };
 
-    function applyDarkModeState(enabled) {
-      document.documentElement.classList.toggle('dark-mode', Boolean(enabled));
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', enabled ? '#0F172A' : '#B71C1C');
-      const btn = document.getElementById('prof-darkmode-btn');
-      if (btn) btn.textContent = enabled ? 'On' : 'Off';
-    }
-
-    window.toggleDarkMode = function () {
-      const next = !document.documentElement.classList.contains('dark-mode');
-      try { localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0'); } catch {}
-      applyDarkModeState(next);
-      showToast(next ? 'Dark mode enabled' : 'Light mode enabled', next ? '🌙' : '☀️');
-    };
-
-    try { applyDarkModeState(localStorage.getItem(DARK_MODE_KEY) === '1'); } catch {}
-
-    window.fillAndPreviewDemoUser = async function () {
-      const demoId = '10295777';
-      const demoPass = '123456';
-      const empInput = document.getElementById('signin-empid');
-      const passInput = document.getElementById('signin-pass');
-      if (empInput) empInput.value = demoId;
-      if (passInput) passInput.value = demoPass;
-
-      const accounts = getLocalAccounts();
-      if (!accounts[demoId]) {
-        accounts[demoId] = {
-          passwordHash: await hashLocalPassword(demoId, demoPass),
-          profile: {
-            empId: demoId,
-            name: 'Admin (Trichy HRO)',
-            cadre: 'SA',
-            gender: 'Male',
-            dutyType: 'ADL',
-            adlStartDate: TODAY_YMD,
-            photoUrl: '',
-            isAdmin: true,
-            defaultUnit: 'TMO',
-            defaultSet: 'TMO/1',
-            defaultRoleId: 'TMO1_SA_MA',
-            defaultBatch: 'Set A',
-            fixedOffType: 'NONE',
-            fixedOffDay: 0
-          }
-        };
-        saveLocalAccounts(accounts);
-      }
-      await bootAuthenticatedSession(demoId, accounts[demoId].profile);
-      showToast('Preview logged in as 10295777', '👁️');
-    };
-
+    // Initialize icons on first paint
     if (window.lucide) lucide.createIcons();
   </script>
+  <div id="apk-update-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:9998;background:#1E293B;border:1px solid #FBBF24;color:#F8FAFC;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:12px;font-family:inherit;">
+  <div style="font-size:13px;line-height:1.3;">
+    <strong style="color:#FBBF24;display:block;">App Update Available</strong>
+    <span style="color:#CBD5E1;font-size:12px;">Tap to install the latest HRO Trichy app</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a id="apk-update-btn" href="#" style="background:#FBBF24;color:#0B1220;font-weight:800;font-size:12px;padding:8px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;">Update</a>
+    <button onclick="document.getElementById('apk-update-banner').style.display='none'" style="background:transparent;border:none;color:#94A3B8;font-size:18px;cursor:pointer;padding:2px 6px;">&times;</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const urlMatch = window.location.href.match(/[?&]v=(\d+)/);
+  if (urlMatch) {
+    localStorage.setItem('apk_version_seen', urlMatch[1]);
+  }
+
+  function refreshDisplayedApkVersion() {
+    const verEl = document.getElementById('prof-apk-version');
+    if (verEl) {
+      verEl.textContent = 'v' + (localStorage.getItem('apk_version_seen') || '1');
+    }
+  }
+  refreshDisplayedApkVersion();
+
+  function showInlineToast(msg, icon) {
+    const box = document.getElementById('toast-box');
+    const txt = document.getElementById('toast-text');
+    const ic = document.getElementById('toast-icon');
+    if (!box || !txt || !ic) return;
+    txt.textContent = msg;
+    ic.textContent = icon || 'ℹ️';
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+  }
+
+  window.checkForApkUpdates = function(manual = true) {
+    const btn = document.getElementById('prof-check-update-btn');
+    if (manual && btn) {
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+    }
+    const installedVer = parseInt(localStorage.getItem('apk_version_seen') || '1', 10);
+
+    fetch('https://ashokvinayakrms.github.io/my-attendance/version.json?t=' + Date.now())
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.version > installedVer && data.apkUrl) {
+          const updateBtn = document.getElementById('apk-update-btn');
+          updateBtn.href = data.apkUrl;
+          updateBtn.onclick = function() {
+            // Hide for now only. If the install is cancelled, the banner returns next time the app opens.
+            document.getElementById('apk-update-banner').style.display = 'none';
+          };
+          document.getElementById('apk-update-banner').style.display = 'flex';
+          if (manual) showInlineToast('New update v' + data.version + ' available!', '⬆️');
+        } else if (manual) {
+          showInlineToast('You are on the latest version (v' + installedVer + ').', '✅');
+        }
+      })
+      .catch(() => {
+        if (manual) showInlineToast('Unable to check updates right now.', '📴');
+      })
+      .finally(() => {
+        if (manual && btn) {
+          btn.disabled = false;
+          btn.textContent = 'Check for Updates';
+        }
+      });
+  };
+
+  window.checkForApkUpdates(false);
+})();
+</script>
 </body>
 </html>
