@@ -434,10 +434,35 @@
             </div>
             <div id="prof-night-batch-box" class="hidden">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Night Set Group</label>
-              <select id="prof-batch-select" onchange="saveProfileFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <select id="prof-batch-select" onchange="onProfileBatchChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                 <option value="Set A">Set A</option>
                 <option value="Set B">Set B</option>
               </select>
+            </div>
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Fixed WO / FNO</label>
+                  <select id="prof-fixed-off-type" onchange="onProfileFixedOffChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="NONE">None</option>
+                    <option value="WO">WO (Weekly Off)</option>
+                    <option value="FNO">FNO (Fortnightly Off)</option>
+                  </select>
+                </div>
+                <div id="prof-fixed-off-day-box" class="hidden">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Day of Week</label>
+                  <select id="prof-fixed-off-day" onchange="onProfileFixedOffChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="0">Sunday</option>
+                    <option value="1">Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                  </select>
+                </div>
+              </div>
+              <p id="prof-fixed-off-hint" class="hidden text-[10px] text-slate-500"></p>
             </div>
           </div>
         </div>
@@ -1129,7 +1154,9 @@
         defaultUnit: 'TMO',
         defaultSet: 'TMO/1',
         defaultRoleId: 'TMO1_SA_MA',
-        defaultBatch: 'Set A'
+        defaultBatch: 'Set A',
+        fixedOffType: 'NONE',
+        fixedOffDay: 0
       },
       openingBalances: {
         CL: 8,
@@ -1338,16 +1365,57 @@
         profile.defaultRoleId = roles[0]?.id || '';
       }
       if (!profile.defaultBatch) profile.defaultBatch = 'Set A';
+      if (!profile.fixedOffType) profile.fixedOffType = 'NONE';
+      if (profile.fixedOffDay === undefined || profile.fixedOffDay === null || profile.fixedOffDay === '') {
+        profile.fixedOffDay = 0;
+      }
     }
 
-    // Option B: For ADL staff, automatically mark Default Duty Set for passed dates (adlStartDate <= date < TODAY_YMD)
+    // Cycle start date is Set A, next day is Set B, alternating every day
+    function getBatchSetForDate(ymd) {
+      const target = parseYMD(ymd);
+      const anchor = parseYMD(sharedCycleStart || '2026-11-26');
+      const diffDays = Math.floor((target - anchor) / 86400000);
+      return (((diffDays % 2) + 2) % 2 === 0) ? 'Set A' : 'Set B';
+    }
+
+    function getFixedOffForDate(ymd, profile) {
+      if (!profile || profile.dutyType !== 'ADL') return null;
+      const offType = profile.fixedOffType || 'NONE';
+      if (offType === 'NONE') return null;
+      const targetDow = Number(profile.fixedOffDay ?? 0);
+
+      if (offType === 'WO') {
+        if (parseYMD(ymd).getDay() === targetDow) {
+          return { kind: 'WO', autoFixedOff: true };
+        }
+        return null;
+      }
+
+      if (offType === 'FNO') {
+        const staffBatch = profile.defaultBatch || 'Set A';
+        // Day 1 of FNO: selected day of week falling under staff's batch set (Set A / Set B)
+        if (parseYMD(ymd).getDay() === targetDow && getBatchSetForDate(ymd) === staffBatch) {
+          return { kind: 'FNO', autoFixedOff: true };
+        }
+        // Day 2 of FNO: the immediate next day after Day 1
+        const prevYmd = addDaysYMD(ymd, -1);
+        if (parseYMD(prevYmd).getDay() === targetDow && getBatchSetForDate(prevYmd) === staffBatch) {
+          return { kind: 'FNO', isDay2: true, autoFixedOff: true };
+        }
+      }
+      return null;
+    }
+
+    // For ADL staff, automatically mark Fixed WO/FNO and Default Duty Set from adlStartDate up through TODAY_YMD
+    // Manual overrides (duty, leave, manual WO/FNO, or cleared dates) are always preserved.
     function applyAdlAutoDefaultDuties() {
       const p = appState.profile;
       if (!p || p.dutyType !== 'ADL') return false;
       ensureValidDefaultDuty(p);
 
       const startYMD = p.adlStartDate || TODAY_YMD;
-      if (startYMD >= TODAY_YMD) return false;
+      if (startYMD > TODAY_YMD) return false;
 
       const roleMeta = findRoleMeta(p.defaultUnit, p.defaultSet, p.defaultRoleId);
       if (!roleMeta) return false;
@@ -1356,32 +1424,62 @@
       let cursor = startYMD;
       let safety = 0;
 
-      while (cursor < TODAY_YMD && safety < 730) {
+      while (cursor <= TODAY_YMD && safety < 730) {
         safety += 1;
-        if (!appState.logs[cursor] && !isDateScheduledRest(cursor)) {
-          const hol = getHolidayForDate(cursor);
-          appState.logs[cursor] = {
-            kind: 'DUTY',
-            unitKey: p.defaultUnit,
-            setKey: p.defaultSet,
-            roleId: roleMeta.id,
-            roleTitle: roleMeta.title,
-            timing: roleMeta.timing,
-            setType: roleMeta.setType,
-            autoRest: Boolean(roleMeta.autoRest),
-            batch: roleMeta.setType === 'NIGHT' ? (p.defaultBatch || 'Set A') : null,
-            gdsMode: p.cadre === 'GDS' ? 'REGULAR' : null,
-            workedOnRest: false,
-            workedOnEH: hol?.type === 'EH',
-            hasSecondOt: false,
-            otDuty: null,
-            autoMarkedAdl: true
-          };
-          changed = true;
+        const existing = appState.logs[cursor];
+        if (!existing) {
+          const fixedOff = getFixedOffForDate(cursor, p);
+          if (fixedOff) {
+            const cyc = getCycleInfoForDate(cursor);
+            if (cyc.offUsed < 4) {
+              appState.logs[cursor] = fixedOff;
+              changed = true;
+            }
+          } else if (!isDateScheduledRest(cursor)) {
+            const hol = getHolidayForDate(cursor);
+            appState.logs[cursor] = {
+              kind: 'DUTY',
+              unitKey: p.defaultUnit,
+              setKey: p.defaultSet,
+              roleId: roleMeta.id,
+              roleTitle: roleMeta.title,
+              timing: roleMeta.timing,
+              setType: roleMeta.setType,
+              autoRest: Boolean(roleMeta.autoRest),
+              batch: roleMeta.setType === 'NIGHT' ? (p.defaultBatch || 'Set A') : null,
+              gdsMode: p.cadre === 'GDS' ? 'REGULAR' : null,
+              workedOnRest: false,
+              workedOnEH: hol?.type === 'EH',
+              hasSecondOt: false,
+              otDuty: null,
+              autoMarkedAdl: true
+            };
+            changed = true;
+          }
         }
         cursor = addDaysYMD(cursor, 1);
       }
       return changed;
+    }
+
+    // Re-syncs un-overwritten autoFixedOff entries when staff changes Fixed WO/FNO day, type, or Set A/B
+    function rebuildAutoFixedOffEntries() {
+      const p = appState.profile;
+      const startYMD = p.adlStartDate || TODAY_YMD;
+      let cursor = startYMD;
+      let safety = 0;
+      while (cursor <= TODAY_YMD && safety < 730) {
+        safety += 1;
+        const existing = appState.logs[cursor];
+        // Remove previous autoFixedOff entries (and any autoMarkedAdl duties on new fixed off dates) so they recalculate cleanly
+        if (existing?.autoFixedOff || (existing?.autoMarkedAdl && getFixedOffForDate(cursor, p))) {
+          delete appState.logs[cursor];
+        }
+        cursor = addDaysYMD(cursor, 1);
+      }
+      if (p.dutyType === 'ADL') {
+        applyAdlAutoDefaultDuties();
+      }
     }
 
     /**
@@ -1474,7 +1572,8 @@
       });
 
       Array.from(evalDatesSet).sort().forEach(ymd => {
-        const entry = appState.logs[ymd];
+        const rawEntry = appState.logs[ymd];
+        const entry = (rawEntry && rawEntry.kind !== 'CLEARED') ? rawEntry : null;
         const hol = getHolidayForDate(ymd);
         const isRestDay = isDateScheduledRest(ymd);
 
@@ -1788,7 +1887,7 @@
             appState.logs = data.logs;
           }
           if (applyAdlAutoDefaultDuties()) {
-            autoSaveStaffState('Auto-marked default duty for passed ADL day(s)');
+            autoSaveStaffState("Auto-marked default ADL duty");
             return;
           }
           persistLocalSnapshot();
@@ -2115,7 +2214,7 @@
             ensureValidDefaultDuty(appState.profile);
             const autoMarked = applyAdlAutoDefaultDuties();
             if (autoMarked) {
-              await autoSaveStaffState('Auto-marked default duty for passed ADL day(s)');
+              await autoSaveStaffState("Auto-marked default ADL duty");
             } else {
               persistLocalSnapshot();
               setSyncStatus('synced', 'Cloud Synced ✓');
@@ -2150,7 +2249,7 @@
           showToast('Could not reach the cloud. Showing your last saved data.', '📴');
         }
       } else if (localAutoMarked) {
-        showToast('Auto-marked default duty for passed ADL day(s)', '✅');
+        showToast("Auto-marked default ADL duty", '✅');
       }
     }
 
@@ -2433,8 +2532,11 @@ function hideStartupSplash() {
 
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = `${currentViewYear}-${String(currentViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const entry = appState.logs[ymd];
-        const hol = getHolidayForDate(ymd);
+        const rawEntry = appState.logs[ymd];
+        const entry = (rawEntry && rawEntry.kind !== 'CLEARED') ? rawEntry : null;
+        const rawHol = getHolidayForDate(ymd);
+        // Rule: If fixed off falls on an EH and is not overwritten, EH is not considered (treated purely as off)
+        const hol = (entry?.autoFixedOff && rawHol?.type === 'EH') ? null : rawHol;
         const autoRest = isDateScheduledRest(ymd);
         const isToday = ymd === TODAY_YMD;
         const cellCycle = getCycleInfoForDate(ymd);
@@ -2542,8 +2644,10 @@ function hideStartupSplash() {
      */
     window.openDateSheet = function (ymd) {
       if (isViewOnlyMode()) {
-        const entry = appState.logs[ymd];
-        const hol = getHolidayForDate(ymd);
+        const rawVo = appState.logs[ymd];
+        const entry = (rawVo && rawVo.kind !== 'CLEARED') ? rawVo : null;
+        const rawVoHol = getHolidayForDate(ymd);
+        const hol = (entry?.autoFixedOff && rawVoHol?.type === 'EH') ? null : rawVoHol;
         const autoRest = isDateScheduledRest(ymd);
         let desc = 'No entry';
         if (entry?.kind === 'DUTY') {
@@ -2564,8 +2668,11 @@ function hideStartupSplash() {
       }
       selectedSheetDate = ymd;
       const p = appState.profile;
-      const entry = appState.logs[ymd];
-      const hol = getHolidayForDate(ymd);
+      const rawEntry = appState.logs[ymd];
+      const entry = (rawEntry && rawEntry.kind !== 'CLEARED') ? rawEntry : null;
+      const rawHol = getHolidayForDate(ymd);
+      // Rule: If fixed off falls on an EH and is not overwritten, EH is not considered (treated purely as off)
+      const hol = (entry?.autoFixedOff && rawHol?.type === 'EH') ? null : rawHol;
       const autoRest = isDateScheduledRest(ymd);
       const cyc = getCycleInfoForDate(ymd);
 
@@ -2939,7 +3046,12 @@ function hideStartupSplash() {
 
     window.clearSheetEntry = async function () {
       if (!selectedSheetDate) return;
-      delete appState.logs[selectedSheetDate];
+      const prev = appState.logs[selectedSheetDate];
+      if (prev?.autoFixedOff || prev?.autoMarkedAdl) {
+        appState.logs[selectedSheetDate] = { kind: 'CLEARED' };
+      } else {
+        delete appState.logs[selectedSheetDate];
+      }
       closeDateSheet();
       await autoSaveStaffState('Date cleared');
     };
@@ -3225,6 +3337,28 @@ function hideStartupSplash() {
         batchBox.classList.add('hidden');
       }
 
+      const fixedOffTypeSel = document.getElementById('prof-fixed-off-type');
+      const fixedOffDayBox = document.getElementById('prof-fixed-off-day-box');
+      const fixedOffDaySel = document.getElementById('prof-fixed-off-day');
+      const fixedOffHint = document.getElementById('prof-fixed-off-hint');
+      if (fixedOffTypeSel && fixedOffDayBox && fixedOffDaySel) {
+        const offType = p.fixedOffType || 'NONE';
+        fixedOffTypeSel.value = offType;
+        fixedOffDaySel.value = String(p.fixedOffDay ?? 0);
+        fixedOffDayBox.classList.toggle('hidden', offType === 'NONE');
+        if (fixedOffHint) {
+          if (offType === 'NONE') {
+            fixedOffHint.classList.add('hidden');
+          } else {
+            const dayName = fixedOffDaySel.options[fixedOffDaySel.selectedIndex]?.text || 'Sunday';
+            fixedOffHint.textContent = offType === 'WO'
+              ? `Marks every ${dayName} as Weekly Off (WO).`
+              : `Marks alternate ${dayName}s falling under ${p.defaultBatch || 'Set A'} (2-day FNO).`;
+            fixedOffHint.classList.remove('hidden');
+          }
+        }
+      }
+
       const open = appState.openingBalances;
       const fields = p.cadre === 'GDS'
         ? [
@@ -3326,6 +3460,7 @@ function hideStartupSplash() {
       appState.profile.dutyType = document.getElementById('prof-duty-type-select').value;
       if (appState.profile.dutyType === 'ADL') {
         appState.profile.adlStartDate = TODAY_YMD;
+        applyAdlAutoDefaultDuties();
       }
       await autoSaveStaffState(`Posting type updated to ${appState.profile.dutyType}`);
     };
@@ -3345,6 +3480,21 @@ function hideStartupSplash() {
     window.onProfileDutyChange = async function () {
       appState.profile.defaultRoleId = document.getElementById('prof-duty-select').value;
       await autoSaveStaffState('Default duty updated');
+    };
+
+    window.onProfileBatchChange = async function () {
+      appState.profile.defaultBatch = document.getElementById('prof-batch-select').value;
+      if (appState.profile.dutyType === 'ADL') {
+        rebuildAutoFixedOffEntries();
+      }
+      await autoSaveStaffState('Night set group updated');
+    };
+
+    window.onProfileFixedOffChange = async function () {
+      appState.profile.fixedOffType = document.getElementById('prof-fixed-off-type').value;
+      appState.profile.fixedOffDay = Number(document.getElementById('prof-fixed-off-day').value);
+      rebuildAutoFixedOffEntries();
+      await autoSaveStaffState('Fixed WO / FNO updated');
     };
 
     window.updateOpeningBalance = async function (key, val) {
