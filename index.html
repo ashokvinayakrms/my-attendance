@@ -1383,6 +1383,7 @@
       if (!profile || profile.dutyType !== 'ADL') return null;
       const offType = profile.fixedOffType || 'NONE';
       if (offType === 'NONE') return null;
+      if (profile.fixedOffStartDate && ymd < profile.fixedOffStartDate) return null;
       const targetDow = Number(profile.fixedOffDay ?? 0);
 
       if (offType === 'WO') {
@@ -1462,16 +1463,14 @@
       return changed;
     }
 
-    // Re-syncs un-overwritten autoFixedOff entries when staff changes Fixed WO/FNO day, type, or Set A/B
+    // Re-syncs un-overwritten autoFixedOff entries from TODAY_YMD forward when staff changes Fixed WO/FNO settings (past dates are untouched)
     function rebuildAutoFixedOffEntries() {
       const p = appState.profile;
-      const startYMD = p.adlStartDate || TODAY_YMD;
-      let cursor = startYMD;
+      let cursor = TODAY_YMD;
       let safety = 0;
       while (cursor <= TODAY_YMD && safety < 730) {
         safety += 1;
         const existing = appState.logs[cursor];
-        // Remove previous autoFixedOff entries (and any autoMarkedAdl duties on new fixed off dates) so they recalculate cleanly
         if (existing?.autoFixedOff || (existing?.autoMarkedAdl && getFixedOffForDate(cursor, p))) {
           delete appState.logs[cursor];
         }
@@ -3485,6 +3484,7 @@ function hideStartupSplash() {
     window.onProfileBatchChange = async function () {
       appState.profile.defaultBatch = document.getElementById('prof-batch-select').value;
       if (appState.profile.dutyType === 'ADL') {
+        appState.profile.fixedOffStartDate = TODAY_YMD;
         rebuildAutoFixedOffEntries();
       }
       await autoSaveStaffState('Night set group updated');
@@ -3493,8 +3493,9 @@ function hideStartupSplash() {
     window.onProfileFixedOffChange = async function () {
       appState.profile.fixedOffType = document.getElementById('prof-fixed-off-type').value;
       appState.profile.fixedOffDay = Number(document.getElementById('prof-fixed-off-day').value);
+      appState.profile.fixedOffStartDate = TODAY_YMD;
       rebuildAutoFixedOffEntries();
-      await autoSaveStaffState('Fixed WO / FNO updated');
+      await autoSaveStaffState('Fixed WO / FNO updated (applies from today forward)');
     };
 
     window.updateOpeningBalance = async function (key, val) {
