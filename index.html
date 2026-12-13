@@ -1871,7 +1871,8 @@ html.dark .bg-amber-500.text-red-950{color:#450a0a}
         (() => {
           // Official CCS (Leave) Rules 300 + 15 EL Rule (Jan 1 & Jul 1 credit, 300 cap + up to 15 days half-year buffer)
           const refYear = Math.max(currentViewYear, new Date().getFullYear());
-          const startYear = Number((sharedCycleStart || '2026-01-01').split('-')[0]) || refYear;
+          const asOfDate = sharedCycleStart || '2026-01-01'; // the Initial EL balance is taken as it stood on this date
+          const startYear = Number(asOfDate.split('-')[0]) || refYear;
           let mainEl = Math.min(300, Math.max(0, Number(open.EL) ?? 30));
           let extraEl = Math.max(0, (Number(open.EL) ?? 30) - 300);
 
@@ -1879,9 +1880,12 @@ html.dark .bg-amber-500.text-red-950{color:#450a0a}
             .filter(d => appState.logs[d]?.kind === 'LEAVE' && appState.logs[d]?.leaveType === 'EL')
             .sort();
 
-          const activeHalfEnd = (currentViewYear > now.getFullYear() || (currentViewYear === now.getFullYear() && currentViewMonth >= 6))
-            ? `${currentViewYear}-12-31`
-            : `${Math.max(currentViewYear, now.getFullYear())}-${(currentViewYear > now.getFullYear() ? currentViewMonth : now.getMonth()) >= 6 ? '12-31' : '06-30'}`;
+          // The balance runs up to the end of the half-year of today, or of the month being viewed if that is later.
+          const viewIsFuture = currentViewYear > now.getFullYear() ||
+            (currentViewYear === now.getFullYear() && currentViewMonth > now.getMonth());
+          const refHalfYear = viewIsFuture ? currentViewYear : now.getFullYear();
+          const refHalfMonth = viewIsFuture ? currentViewMonth : now.getMonth();
+          const activeHalfEnd = `${refHalfYear}-${refHalfMonth >= 6 ? '12-31' : '06-30'}`;
 
           for (let yr = startYear; yr <= refYear; yr++) {
             const halves = [
@@ -1890,19 +1894,23 @@ html.dark .bg-amber-500.text-red-950{color:#450a0a}
             ];
             halves.forEach(h => {
               if (h.start > activeHalfEnd) return;
-              if (h.creditDate >= `${startYear}-01-01` && yr > startYear) {
+              if (h.creditDate > asOfDate) { // 15 days are credited on 1 Jan and 1 Jul, but only those after the opening date
                 const totalAfterCredit = mainEl + 15;
                 mainEl = Math.min(300, totalAfterCredit);
                 extraEl = Math.max(0, totalAfterCredit - 300);
               }
               const usedInHalf = elDates.filter(d => d >= h.start && d <= h.end).length;
               if (usedInHalf > 0) {
-                const fromExtra = Math.min(extraEl, usedInHalf);
+                // The extra 15 (the part above 300) belongs to the half-year that contains the opening date.
+                // Leave taken in an earlier half-year cannot use it.
+                const fromExtra = h.end >= asOfDate ? Math.min(extraEl, usedInHalf) : 0;
                 extraEl -= fromExtra;
                 const remToDeduct = usedInHalf - fromExtra;
                 mainEl = Math.max(0, mainEl - remToDeduct);
               }
-              if (h.end < activeHalfEnd) {
+              // The extra 15 lapses when its half-year ends. Half-years that ended BEFORE the opening
+              // balance date are history: they must not wipe an extra 15 that is part of the opening balance.
+              if (h.end < activeHalfEnd && h.end >= asOfDate) {
                 extraEl = 0;
               }
             });
@@ -3557,7 +3565,7 @@ function hideStartupSplash() {
           ]
         : [
             { key: 'CL', label: 'Casual Leave (CL)' },
-            { key: 'EL', label: 'Earned Leave (EL)' },
+            { key: 'EL', label: 'Earned Leave (EL)', hint: 'Enter 315 if you hold the extra 15 (300 + 15)' },
             { key: 'HPL', label: 'Half Pay Leave (HPL)' },
             { key: 'RH', label: 'Restricted Holiday (RH)' },
             { key: 'CR', label: 'Initial Comp-Off (CR)' },
@@ -3574,6 +3582,7 @@ function hideStartupSplash() {
           <label class="block text-[10px] font-bold text-slate-600 mb-1">${escapeHtml(f.label)}</label>
           <input type="number" min="0" value="${open[f.key] ?? 0}" onchange="updateOpeningBalance('${f.key}', this.value)"
             class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold bg-white" />
+          ${f.hint ? `<p class="text-[9px] leading-tight text-slate-500 mt-1">${escapeHtml(f.hint)}</p>` : ''}
         </div>
       `).join('');
 
