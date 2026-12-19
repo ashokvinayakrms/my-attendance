@@ -4121,57 +4121,5 @@ function hideStartupSplash() {
   window.checkForApkUpdates(false);
 })();
 </script>
-  <script>
-(function () {
-  const STORAGE_KEY = "apt_pending_portal_leaves";
-
-  function parsePortalDate(raw) {
-    if (!raw) return "";
-    const s = String(raw).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    const m = s.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
-    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
-  }
-
-  function expandDates(fromRaw, toRaw) {
-    const start = parsePortalDate(fromRaw);
-    const end = parsePortalDate(toRaw || fromRaw);
-    if (!start) return [];
-    if (!end || end < start) return [start];
-    const out = [];
-    const cur = new Date(start + "T00:00:00");
-    const last = new Date(end + "T00:00:00");
-    while (cur <= last && out.length < 60) {
-      out.push(cur.toISOString().slice(0, 10));
-      cur.setDate(cur.getDate() + 1);
-    }
-    return out;
-  }
-
-  function handlePendingLeaves(items) {
-    if (!Array.isArray(items) || !items.length) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
-
-    const summary = items
-      .map((it) => `${it.action === "withdraw" ? "Withdraw" : "Apply"}: ${it.leaveType || "Leave"} (${it.fromDate || "?"} → ${it.toDate || it.fromDate || "?"})`)
-      .join("\n");
-
-    const ok = confirm(`Portal leave received:\n\n${summary}\n\nClick OK to mark these dates.`);
-    if (!ok) return;
-
-    items.forEach((item) => {
-      const dates = expandDates(item.fromDate, item.toDate);
-      const code = item.action === "withdraw" ? "P" : (item.leaveType || "L");
-      window.dispatchEvent(new CustomEvent("hro-roster-apply-leave", { detail: { ...item, dates, code } }));
-    });
-
-    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-  }
-
-  window.addEventListener("apt-pending-leaves", (e) => {
-    handlePendingLeaves(e.detail || []);
-  });
-})();
-</script>
 </body>
 </html>
